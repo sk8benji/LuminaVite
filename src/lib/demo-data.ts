@@ -67,7 +67,7 @@ export const DEMO_ISABELLA: InvitationData = {
   tipoEvento: "QUINCEANERA",
   estiloPlantilla: "ELEGANT_ROSE",
   titulo: "Isabella Cordero",
-  subtitulo: "BLG 2UPT Elegant Rose Themed Quinceanera",
+  subtitulo: "Quinceañera",
   frasePersonalizada: "Celebrating Fifteen Amazing Years—The Best Is Yet to Come.",
   fechaEvento: new Date("2026-07-18T16:00:00Z"),
   fechaTextoPersonalizada: "SUNDAY, JULY 18 • 4:00 PM",
