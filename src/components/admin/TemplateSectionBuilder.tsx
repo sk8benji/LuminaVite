@@ -321,8 +321,12 @@ export default function TemplateSectionBuilder({
         fotoUrl?: string;
       }>
     | undefined);
+  // hitosVida undefined (nunca tocado) = los 5 originales; [] explícito
+  // = lista vacía (la sección Historia no se muestra en la invitación).
+  // Antes el [] volvía a los defaults en el editor y el invitado veía
+  // hitos aunque se hubieran borrado todos.
   const hitosEditor =
-    hitosGuardadosEditor && hitosGuardadosEditor.length > 0
+    hitosGuardadosEditor !== undefined
       ? hitosGuardadosEditor
       : ELEGANT_ROSE_HITOS_DEFAULTS.map((d) => ({
           anio: d.fecha,
@@ -1146,6 +1150,27 @@ export default function TemplateSectionBuilder({
                           </div>
                         </div>
                       </div>
+
+                      {/* Dedicatoria del arco del héroe — solo Elegant Rose:
+                          autorBendicion existe en schema y el template lo lee
+                          en la curva superior, pero ningún input lo editaba. */}
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                          Dedicatoria del arco (ES)
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.autorBendicion || ""}
+                          onChange={(e) => updateField("autorBendicion", e.target.value)}
+                          placeholder="Ej. MR & MRS RODRÍGUEZ"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 focus:outline-none focus:border-[#7A002A] focus:ring-1 focus:ring-[#7A002A] text-sm"
+                        />
+                        <p className="text-[11px] text-gray-400 mt-1">
+                          Se muestra en la curva superior del héroe, en ambos idiomas. Si queda vacío se usan los padres de la Corte de Honor (Sección 11); si tampoco hay, la curva no aparece.
+                        </p>
+                      </div>
+                      )}
 
                       {/* Foto de fondo del sobre cerrado — solo Elegant Rose */}
                       {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
@@ -3260,7 +3285,7 @@ export default function TemplateSectionBuilder({
                       </p>
                       {hitosEditor.length === 0 && (
                         <p className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                          Sin hitos guardados: se muestran los 5 originales del template. Agrega uno para empezar a personalizar.
+                          Sin hitos guardados: la sección Historia no se mostrará en la invitación. Agrega uno para empezar a personalizar.
                         </p>
                       )}
                       <div className="space-y-3">

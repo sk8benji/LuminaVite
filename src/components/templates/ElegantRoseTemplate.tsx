@@ -108,6 +108,23 @@ export default function ElegantRoseTemplate({
     }
   };
 
+  // Botones Skip del reproductor: atrás reinicia, adelante avanza 10 s.
+  // Sin metadatos cargados (readyState 0) asignar currentTime lanza
+  // InvalidStateError en Chrome: se ignora hasta que el audio cargue.
+  const skipBack = () => {
+    const a = audioRef.current;
+    if (!a || a.readyState === 0) return;
+    try { a.currentTime = 0; } catch { /* aún sin metadatos */ }
+  };
+  const skipForward = () => {
+    const a = audioRef.current;
+    if (!a || a.readyState === 0) return;
+    try {
+      const dur = Number.isFinite(a.duration) ? a.duration : Infinity;
+      a.currentTime = Math.min(a.currentTime + 10, dur);
+    } catch { /* aún sin metadatos */ }
+  };
+
   // Cuenta regresiva calculada en tiempo real
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
@@ -166,8 +183,11 @@ export default function ElegantRoseTemplate({
   const heroPhotoUrl = data.fotoPortadaUrl || ELEGANT_ROSE_ASSETS.heroPhoto;
 
   // "Growing Up": hitos editables desde el admin (Sección 15: Historia).
-  // Sin hitos guardados se usan los 5 por defecto del template; cada hito
-  // guardado pisa solo los campos que trae (foto, fecha, título, texto).
+  // - hitosVida undefined (nunca tocado) = los 5 por defecto del template.
+  // - hitosVida [] explícito = sección oculta (no se restauran los defaults).
+  // - Un hito guardado en blanco (sin foto, fecha, título ni texto) se
+  //   SALTA: ya no se rellena con el hito default por índice. Un hito con
+  //   algún dato usa solo sus datos (foto vacía = foto de portada).
   const hitosGuardados = ((data.configPlantilla as any)?.hitosVida as
     | Array<{
         anio: string;
@@ -178,28 +198,26 @@ export default function ElegantRoseTemplate({
         fotoUrl?: string;
       }>
     | undefined);
-  const hitosBase =
-    hitosGuardados && hitosGuardados.length > 0 ? hitosGuardados : null;
-  const hitos = (hitosBase
-    ? hitosBase.map((c, i) => {
-        const d = ELEGANT_ROSE_HITOS_DEFAULTS[i];
-        return {
-          foto: c.fotoUrl || d?.foto || heroPhotoUrl,
-          fecha: c.anio || d?.fecha || "",
-          titulo: isEn
-            ? c.tituloEn || c.titulo || d?.tituloEn || ""
-            : c.titulo || d?.tituloEs || "",
-          texto: isEn
-            ? c.textoEn || c.texto || d?.textoEn || ""
-            : c.texto || d?.textoEs || "",
-        };
-      })
-    : ELEGANT_ROSE_HITOS_DEFAULTS.map((d) => ({
-        foto: d.foto || heroPhotoUrl,
-        fecha: d.fecha,
-        titulo: isEn ? d.tituloEn : d.tituloEs,
-        texto: isEn ? d.textoEn : d.textoEs,
-      })));
+  const hitos =
+    hitosGuardados === undefined
+      ? ELEGANT_ROSE_HITOS_DEFAULTS.map((d) => ({
+          foto: d.foto || heroPhotoUrl,
+          fecha: d.fecha,
+          titulo: isEn ? d.tituloEn : d.tituloEs,
+          texto: isEn ? d.textoEn : d.textoEs,
+        }))
+      : hitosGuardados
+          .filter((c) =>
+            [c.fotoUrl, c.anio, c.titulo, c.tituloEn, c.texto, c.textoEn].some(
+              (v) => (v || "").trim() !== ""
+            )
+          )
+          .map((c) => ({
+            foto: c.fotoUrl || heroPhotoUrl,
+            fecha: c.anio || "",
+            titulo: isEn ? c.tituloEn || c.titulo || "" : c.titulo || "",
+            texto: isEn ? c.textoEn || c.texto || "" : c.texto || "",
+          }));
 
   // Foto de fondo del sobre cerrado (editable en Portada). Vacío = foto principal.
   const fotoFondoSobre = (data.configPlantilla as any)?.fotoFondoSobre as
@@ -263,9 +281,21 @@ export default function ElegantRoseTemplate({
   // Línea debajo de la nota: mismo origen que el input del editor
   // (configPlantilla, con respaldo a la columna dressCodeColoresReservados).
   const coloresReservadosTexto = isEn
-    ? ((data.configPlantilla as any)?.coloresReservadosEn ?? "")
+    ? ((data.configPlantilla as any)?.coloresReservadosEn ??
+      (data as any).dressCodeColoresReservados ??
+      "")
     : ((data.configPlantilla as any)?.coloresReservados ??
       (data as any).dressCodeColoresReservados ?? "");
+
+  // Subtítulo del héroe (editable en Sec. 1 "Subtítulo / Rol"): antes el
+  // héroe mostraba fijo "Quinceañera". Sin tocar = "Quinceañera";
+  // "" explícito = la línea no aparece. No existe subtituloEn en schema.
+  const subtituloTexto = data.subtitulo ?? "Quinceañera";
+  // Encabezado del countdown (editable en Sec. 12): antes era fijo
+  // "The Countdown" hasta en ES. Sin tocar = "La Cuenta Regresiva" / "The Countdown".
+  const countdownEncabezadoTexto = isEn
+    ? (data.countdownEncabezado ?? "The Countdown")
+    : (data.countdownEncabezado ?? "La Cuenta Regresiva");
 
   // Dedicatoria (editable en Sección 3): mismos campos que Quince Rosado.
   const dedicatoriaMensaje = isEn
@@ -276,28 +306,11 @@ export default function ElegantRoseTemplate({
     !!data.fotoInfanciaUrl ||
     !!data.fotoActualUrl;
 
-  const corteHonor = data.corteHonorJson || {
-    padrinos: ["Miguel Herrera", "Daniela Herrera"],
-    chambelan: "Emilio Salazar",
-    damas: [
-      "Isabella Cordero",
-      "Valeria Morales",
-      "Sofia Villanueva",
-      "Emilia Rodriguez",
-      "Camila Aguilar",
-      "Maria Paz Leon",
-      "Alondra Jimenez",
-      "Regina Castro",
-      "Natalia Sanchez",
-    ],
-    chambelanes: [
-      "Diego Alvarez",
-      "Santiago Lopez",
-      "Francisco Ruiz",
-      "Mateo Ramírez",
-      "Alejandro Torres",
-    ],
-  };
+  // Sin corte guardada no hay corte ficticia: antes un corteHonorJson
+  // nulo mostraba nombres inventados (Miguel & Daniela Herrera, Emilio
+  // Salazar, 9 damas, 5 chambelanes). Ahora {}: solo se muestra lo que
+  // tenga dato guardado (los renglones ya se ocultan si están vacíos).
+  const corteHonor = data.corteHonorJson || {};
 
   // Las 9 selecciones de la Sección 11 (Corte de Honor). Antes el template
   // no leía NINGUNA: mostraba a todos siempre, aunque la casilla estuviera
@@ -365,6 +378,28 @@ export default function ElegantRoseTemplate({
     `${data.recepcionNombre || ""} ${data.recepcionDireccion || ""}`.trim()
   );
 
+  // Medallón de fecha: el interruptor de sección oculta TODO el bloque;
+  // el switch "Mostrar Hora" (mostrarFechaPlacaHora) solo oculta la hora.
+  // (Antes el switch apagaba todo el bloque porque isSectionActive
+  // caía al fallback de la columna.)
+  const medallonActivo =
+    (data.configPlantilla as any)?.secciones?.medallonFecha?.enabled !== undefined
+      ? Boolean((data.configPlantilla as any).secciones.medallonFecha.enabled)
+      : true;
+  const mostrarHoraMedallon = data.mostrarFechaPlacaHora !== false;
+
+  // Venue del héroe: respeta mostrarCeremonia / mostrarRecepcion.
+  const ceremoniaVisible = data.mostrarCeremonia !== false;
+  const recepcionVisible = data.mostrarRecepcion !== false;
+  const venueHeroEsRecepcion = recepcionVisible && !!data.recepcionNombre;
+  const venueHeroNombre = venueHeroEsRecepcion
+    ? data.recepcionNombre
+    : ceremoniaVisible && data.ceremoniaNombre
+      ? data.ceremoniaNombre
+      : "";
+  // Botón GOOGLE MAPS del héroe: el mapa del venue que se muestra.
+  const heroMapUrl = venueHeroEsRecepcion ? ballroomMapUrl : churchMapUrl;
+
   // Plan de la Fiesta (Sección 9) dinámico: si el evento tiene itinerarioJson
   // se renderiza esa lista (hora + título ES/EN + icono por tipo); si está
   // vacío se muestran los 5 bloques fijos de siempre para no cambiar ninguna
@@ -414,7 +449,10 @@ export default function ElegantRoseTemplate({
         )}
       </>
     );
-    const botonMapa = (href: string) => (
+    // Sin URL de mapa (getMapDirectionsUrl devuelve "#") el botón no se
+    // muestra: antes aparecía muerto.
+    const botonMapa = (href: string) =>
+      href === "#" ? null : (
       <a
         href={href}
         target="_blank"
@@ -425,7 +463,7 @@ export default function ElegantRoseTemplate({
       </a>
     );
     if (icono === "church") {
-      if (data.mostrarCeremonia === false) return null;
+      if (data.mostrarCeremonia === false || !isSectionActive("ubicaciones")) return null;
       return (
         <div key={key} className="flex flex-col items-center w-full">
           <div className="grid grid-cols-2 items-center gap-2 w-full text-center">
@@ -449,7 +487,7 @@ export default function ElegantRoseTemplate({
       );
     }
     if (icono === "car") {
-      if (data.mostrarRecepcion === false) return null;
+      if (data.mostrarRecepcion === false || !isSectionActive("ubicaciones")) return null;
       return (
         <div key={key} className="flex flex-col items-center w-full">
           <div className="grid grid-cols-2 items-center gap-2 w-full text-center">
@@ -553,8 +591,9 @@ export default function ElegantRoseTemplate({
         />
       )}
 
-      {/* Intro del Sobre */}
-      {!skipIntro && (
+      {/* Intro del Sobre: gateada por Portada (antes se mostraba aunque
+          la sección estuviera apagada). */}
+      {!skipIntro && isSectionActive("portada") && (
         <EnvelopeIntro
           titulo={data.titulo}
           tipoEvento={data.tipoEvento}
@@ -631,13 +670,13 @@ export default function ElegantRoseTemplate({
             {/* 1. Texto en Arco Curvo Superior (SVG textPath) con espacio amplio.
                 Los padres solo aparecen aquí: la casilla "Mis Padres" de la
                 Sección 11 (showParents) oculta toda la curva. */}
-            {showParents && (
+            {showParents && (data.autorBendicion || parentsName) && (
             <div className="w-full flex justify-center -mb-2">
               <svg viewBox="0 0 380 70" className="w-[310px] sm:w-[340px] h-[55px] overflow-visible">
                 <path id="curvePath" d="M 15,55 Q 190,12 365,55" fill="transparent" />
                 <text className="font-['Cinzel'] text-[13px] sm:text-[14px] font-bold tracking-[0.22em] fill-white uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
                   <textPath href="#curvePath" startOffset="50%" textAnchor="middle">
-                    {data.autorBendicion || data.corteHonorJson?.parents || "MR & MRS RODRÍGUEZ"}
+                    {data.autorBendicion || parentsName}
                   </textPath>
                 </text>
               </svg>
@@ -653,6 +692,7 @@ export default function ElegantRoseTemplate({
             </p>
 
             {/* 3. Quinceañera con Resplandor Blanco */}
+            {subtituloTexto !== "" && (
             <h1
               className="font-['Alex_Brush'] text-6xl sm:text-7xl text-white my-1 leading-tight select-none"
               style={{
@@ -660,8 +700,9 @@ export default function ElegantRoseTemplate({
                   "drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.65)) drop-shadow(0 4px 8px rgba(0,0,0,0.5))",
               }}
             >
-              Quinceañera
+              {subtituloTexto}
             </h1>
+            )}
 
             {/* 4. Subtítulo Central */}
             <p className="font-['Cinzel'] text-xs sm:text-sm tracking-[0.3em] uppercase text-white font-bold my-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
@@ -680,7 +721,7 @@ export default function ElegantRoseTemplate({
             </h2>
 
             {/* 6. Bloque de Fecha Horizontal Elegante */}
-            {isSectionActive("medallonFecha") && (
+            {medallonActivo && (
               <div className="w-full max-w-[300px] mx-auto mt-4 pt-2">
               {/* Mes Arqueado */}
               <div className="w-full flex justify-center -mb-1">
@@ -711,30 +752,35 @@ export default function ElegantRoseTemplate({
                 </div>
 
                 <div className="flex-1 flex flex-col justify-center items-center px-1">
-                  <div className="w-full border-t border-white/70 mb-1" />
-                  <span className="font-['Cinzel'] text-xs sm:text-sm tracking-[0.22em] uppercase text-white font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] text-center">
-                    {eventTime}
-                  </span>
-                  <div className="w-full border-b border-white/70 mt-1" />
+                  {mostrarHoraMedallon && (
+                    <>
+                      <div className="w-full border-t border-white/70 mb-1" />
+                      <span className="font-['Cinzel'] text-xs sm:text-sm tracking-[0.22em] uppercase text-white font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] text-center">
+                        {eventTime}
+                      </span>
+                      <div className="w-full border-b border-white/70 mt-1" />
+                    </>
+                  )}
                 </div>
               </div>
 
               {/* Dirección / Locación */}
-              {(data.recepcionNombre || data.ceremoniaNombre) && isSectionActive("ubicaciones") && (
+              {venueHeroNombre !== "" && isSectionActive("ubicaciones") && (
                 <p className="font-['Cinzel'] text-xs sm:text-sm tracking-[0.22em] uppercase text-white font-bold mt-3 leading-relaxed drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                  {data.recepcionNombre || data.ceremoniaNombre}
+                  {venueHeroNombre}
                 </p>
               )}
-              {data.recepcionDireccion && isSectionActive("ubicaciones") && (
+              {venueHeroEsRecepcion && data.recepcionDireccion && isSectionActive("ubicaciones") && (
                 <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-[0.18em] uppercase text-white font-semibold mt-1 leading-relaxed drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                   {data.recepcionDireccion}
                 </p>
               )}
 
-              {/* Botón Google Maps elegante y legible a juego con Canva */}
-              {isSectionActive("ubicaciones") && (
+              {/* Botón Google Maps elegante y legible a juego con Canva:
+                  el mapa del venue que se muestra; sin URL no aparece. */}
+              {isSectionActive("ubicaciones") && venueHeroNombre !== "" && heroMapUrl !== "#" && (
                 <a
-                href={churchMapUrl}
+                href={heroMapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-3.5 bg-[#BE8A87] hover:bg-[#b07b78] text-white font-['Cinzel'] text-[10px] sm:text-[11px] tracking-[0.2em] uppercase py-1.5 px-6 rounded-full font-bold shadow-md transition inline-block drop-shadow active:scale-95 cursor-pointer"
@@ -751,7 +797,7 @@ export default function ElegantRoseTemplate({
         {/* ══════════════════════════════════════════════════════════
             2. REPRODUCTOR DE MÚSICA CON FONDO DE ROSAS BLANCAS
         ══════════════════════════════════════════════════════════ */}
-        {isSectionActive("musica") && (
+        {isSectionActive("musica") && data.musicaUrl && (
         <section
           className="relative w-full bg-cover bg-center overflow-hidden"
           style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.rosesBg})` }}
@@ -788,7 +834,7 @@ export default function ElegantRoseTemplate({
 
               {/* Botones de control */}
               <div className="flex items-center justify-center gap-5 text-stone-700 py-1">
-                <button type="button" className="hover:text-stone-900 transition cursor-pointer">
+                <button type="button" onClick={skipBack} className="hover:text-stone-900 transition cursor-pointer" aria-label="Reiniciar canción">
                   <SkipBack className="w-4 h-4" />
                 </button>
                 <button
@@ -798,7 +844,7 @@ export default function ElegantRoseTemplate({
                 >
                   {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
                 </button>
-                <button type="button" className="hover:text-stone-900 transition cursor-pointer">
+                <button type="button" onClick={skipForward} className="hover:text-stone-900 transition cursor-pointer" aria-label="Adelantar 10 segundos">
                   <SkipForward className="w-4 h-4" />
                 </button>
               </div>
@@ -875,7 +921,7 @@ export default function ElegantRoseTemplate({
         {/* ══════════════════════════════════════════════════════════
             3. GROWING UP: CASTILLO & TIRAS DE PELÍCULA NEGATIVAS
         ══════════════════════════════════════════════════════════ */}
-        {isSectionActive("historia") && (
+        {isSectionActive("historia") && hitos.length > 0 && (
         <section
           id="growing-up"
           className="relative w-full bg-cover bg-top overflow-hidden"
@@ -943,6 +989,14 @@ export default function ElegantRoseTemplate({
                     {hito.fecha}
                   </p>
 
+                  {/* Título del hito (editable en Sec. 15): antes solo iba
+                      al alt de la foto. Vacío = no se muestra la línea. */}
+                  {hito.titulo !== "" && (
+                    <p className="font-['Cinzel'] text-[11px] sm:text-xs tracking-[0.3em] uppercase text-rose-200 font-bold mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                      {hito.titulo}
+                    </p>
+                  )}
+
                   {/* Descripción altamente legible */}
                   <p className="font-['Cormorant_Garamond',serif] text-sm sm:text-[15px] text-white font-medium leading-relaxed mt-1.5 px-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                     {hito.texto}
@@ -972,9 +1026,11 @@ export default function ElegantRoseTemplate({
           style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.rosesBg})` }}
         >
           <WavyColumn className="py-12">
-            <h3 className="font-['Alex_Brush'] text-5xl text-rose-100 select-none">
-              The Countdown
-            </h3>
+            {countdownEncabezadoTexto !== "" && (
+              <h3 className="font-['Alex_Brush'] text-5xl text-rose-100 select-none">
+                {countdownEncabezadoTexto}
+              </h3>
+            )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={ELEGANT_ROSE_ASSETS.crown}

@@ -61,22 +61,27 @@ const DEMO_ITINERARIO = [
   { hora: "7:00 PM", titulo: "Cena & Brindis", tipoIcono: "dinner" },
   { hora: "8:30 PM", titulo: "Vals y Fiesta", tipoIcono: "waltz" },
 ];
+// Corte vacía con la que arrancan los eventos nuevos: antes venía con
+// nombres de ejemplo (Magdalena, Jeremiah, ...) que se publicaban si la
+// Sec. 11 no se tocaba. La quinceañera se muestra desde el título
+// (el template usa corteHonor.quinceanera || titulo y el input de la
+// Sec. 11 toma el título como valor inicial).
 const DEMO_CORTE_HONOR = {
-  quinceanera: "Magdalena",
+  quinceanera: "",
   showQuinceanera: true,
-  miniQuinceanera: "Elsy",
+  miniQuinceanera: "",
   showMiniQuinceanera: true,
-  chambelan: "Jeremiah",
+  chambelan: "",
   showChambelan: true,
-  miniChambelan: "Jose",
+  miniChambelan: "",
   showMiniChambelan: true,
-  damas: ["Violeta", "Zoe", "Elsy Magdalena", "Tania", "Yani"],
+  damas: [],
   showDamas: true,
-  damitasHojitas: ["Violet", "Zoe", "Green"],
+  damitasHojitas: [],
   showDamitasHojitas: true,
-  parents: "Magdalena & Adrian",
+  parents: "",
   showParents: true,
-  padrinos: ["Tania", "Carl"],
+  padrinos: [],
   showPadrinos: true,
 };
 
