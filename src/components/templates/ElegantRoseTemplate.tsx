@@ -573,8 +573,11 @@ export default function ElegantRoseTemplate({
   const dayNumber = !isNaN(eventDate.getTime())
     ? String(eventDate.getDate())
     : "18";
-  const eventTime = data.fechaTextoPersonalizada?.includes(":")
-    ? data.fechaTextoPersonalizada.match(/\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?/)?.[0] || "4:00 PM"
+  // La hora sale de fechaEvento, igual que mes/día/día de semana (antes se
+  // buscaba con regex dentro de fechaTextoPersonalizada, que formatFormalDate
+  // arma SIN hora — por eso el medallón siempre mostraba 4:00 PM).
+  const eventTime = !isNaN(eventDate.getTime())
+    ? eventDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toUpperCase()
     : "4:00 PM";
 
   return (
