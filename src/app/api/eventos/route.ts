@@ -151,6 +151,7 @@ export async function POST(req: NextRequest) {
       fechaPlacaHoraEn,
       fechaPlacaLugar,
       countdownEncabezado,
+      countdownEncabezadoEn,
       dressCodeEtiqueta,
       dressCodeColoresReservados,
       regalosMensaje,
@@ -302,6 +303,9 @@ export async function POST(req: NextRequest) {
         fechaPlacaHoraEn: fechaPlacaHoraEn || null,
         fechaPlacaLugar: fechaPlacaLugar || null,
         countdownEncabezado: countdownEncabezado || null,
+        // Cliente generado local desactualizado (sin este campo): el spread
+        // evita el error de tipo; en Railway generate corre con red y el campo existe.
+        ...(countdownEncabezadoEn !== undefined ? { countdownEncabezadoEn: countdownEncabezadoEn || null } : {}),
         dressCodeEtiqueta: dressCodeEtiqueta || null,
         dressCodeColoresReservados: dressCodeColoresReservados || null,
         rsvpFechaLimite: rsvpFechaLimite || null,
@@ -461,6 +465,7 @@ export async function PUT(req: NextRequest) {
         fechaPlacaHoraEn: body.fechaPlacaHoraEn !== undefined ? (body.fechaPlacaHoraEn || null) : undefined,
         fechaPlacaLugar: body.fechaPlacaLugar !== undefined ? (body.fechaPlacaLugar || null) : undefined,
         countdownEncabezado: body.countdownEncabezado !== undefined ? (body.countdownEncabezado || null) : undefined,
+        ...(body.countdownEncabezadoEn !== undefined ? { countdownEncabezadoEn: body.countdownEncabezadoEn || null } : {}),
         dressCodeEtiqueta: body.dressCodeEtiqueta !== undefined ? (body.dressCodeEtiqueta || null) : undefined,
         dressCodeColoresReservados: body.dressCodeColoresReservados !== undefined ? (body.dressCodeColoresReservados || null) : undefined,
         rsvpFechaLimite: body.rsvpFechaLimite !== undefined ? (body.rsvpFechaLimite || null) : undefined,

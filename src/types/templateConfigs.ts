@@ -99,6 +99,29 @@ export interface ElegantRoseConfig {
       "" explícito = oculta el título. Se edita en Sección 8. */
   regalosTitulo?: string;
   regalosTituloEn?: string;
+  /** Títulos de sección editables ES/EN (Abraham, 30 nov 2026: todos los
+      títulos se pueden cambiar en inglés y español). Sin tocar = el texto
+      que se ve hoy; "" explícito = el encabezado se oculta. */
+  historiaTitulo?: string;
+  historiaTituloEn?: string;
+  dedicatoriaTitulo?: string;
+  dedicatoriaTituloEn?: string;
+  itinerarioTitulo?: string;
+  itinerarioTituloEn?: string;
+  detailsTitulo?: string;
+  detailsTituloEn?: string;
+  dressCodeEncabezado?: string;
+  dressCodeEncabezadoEn?: string;
+  accommodationTitulo?: string;
+  accommodationTituloEn?: string;
+  cortePadrinosTitulo?: string;
+  cortePadrinosTituloEn?: string;
+  corteChambelanTitulo?: string;
+  corteChambelanTituloEn?: string;
+  despedidaTitulo?: string;
+  despedidaTituloEn?: string;
+  musicaEncabezado?: string;
+  musicaEncabezadoEn?: string;
 }
 
 export interface FairytaleChateauConfig {

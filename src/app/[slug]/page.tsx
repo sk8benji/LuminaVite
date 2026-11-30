@@ -154,6 +154,7 @@ async function getEventoData(rawSlug: string): Promise<InvitationData | null> {
       fechaPlacaHoraEn: (dbEvento as any).fechaPlacaHoraEn ?? null,
       fechaPlacaLugar: (dbEvento as any).fechaPlacaLugar,
       countdownEncabezado: (dbEvento as any).countdownEncabezado,
+      countdownEncabezadoEn: (dbEvento as any).countdownEncabezadoEn,
       dressCodeEtiqueta: (dbEvento as any).dressCodeEtiqueta,
       dressCodeColoresReservados: (dbEvento as any).dressCodeColoresReservados,
       regalosMensaje: (dbEvento as any).regalosMensaje,

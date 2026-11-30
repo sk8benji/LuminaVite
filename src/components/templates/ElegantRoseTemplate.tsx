@@ -291,10 +291,10 @@ export default function ElegantRoseTemplate({
   // héroe mostraba fijo "Quinceañera". Sin tocar = "Quinceañera";
   // "" explícito = la línea no aparece. No existe subtituloEn en schema.
   const subtituloTexto = data.subtitulo ?? "Quinceañera";
-  // Encabezado del countdown (editable en Sec. 12): antes era fijo
-  // "The Countdown" hasta en ES. Sin tocar = "La Cuenta Regresiva" / "The Countdown".
+  // Encabezado del countdown (editable en Sec. 12): antes era UN solo campo
+  // para los dos idiomas. Sin tocar = "La Cuenta Regresiva" / "The Countdown".
   const countdownEncabezadoTexto = isEn
-    ? (data.countdownEncabezado ?? "The Countdown")
+    ? (data.countdownEncabezadoEn ?? data.countdownEncabezado ?? "The Countdown")
     : (data.countdownEncabezado ?? "La Cuenta Regresiva");
 
   // Dedicatoria (editable en Sección 3): mismos campos que Quince Rosado.
@@ -305,6 +305,44 @@ export default function ElegantRoseTemplate({
     dedicatoriaMensaje !== "" ||
     !!data.fotoInfanciaUrl ||
     !!data.fotoActualUrl;
+
+  // Títulos de sección editables ES/EN (configPlantilla, Sec. 3/7/9/11/14/15/18):
+  // sin tocar = el texto que se ve hoy; "" explícito = el encabezado se oculta.
+  // El default en ES es el texto actual en ES (sin inventar traducciones).
+  const historiaTituloTexto = isEn
+    ? ((data.configPlantilla as any)?.historiaTituloEn ?? "Growing Up")
+    : ((data.configPlantilla as any)?.historiaTitulo ?? "Growing Up");
+  // "Growing Up" se compone en dos líneas (script): primera palabra arriba, resto abajo.
+  const historiaTituloLineas = historiaTituloTexto.trim().split(/\s+/);
+  const historiaTituloLinea1 = historiaTituloLineas[0] ?? "";
+  const historiaTituloLinea2 = historiaTituloLineas.slice(1).join(" ");
+  const dedicatoriaTituloTexto = isEn
+    ? ((data.configPlantilla as any)?.dedicatoriaTituloEn ?? "With Love")
+    : ((data.configPlantilla as any)?.dedicatoriaTitulo ?? "Con Amor");
+  const itinerarioTituloTexto = isEn
+    ? ((data.configPlantilla as any)?.itinerarioTituloEn ?? "The Day")
+    : ((data.configPlantilla as any)?.itinerarioTitulo ?? "The Day");
+  const detailsTituloTexto = isEn
+    ? ((data.configPlantilla as any)?.detailsTituloEn ?? "Details")
+    : ((data.configPlantilla as any)?.detailsTitulo ?? "Details");
+  const dressCodeEncabezadoTexto = isEn
+    ? ((data.configPlantilla as any)?.dressCodeEncabezadoEn ?? "DRESS CODE")
+    : ((data.configPlantilla as any)?.dressCodeEncabezado ?? "DRESS CODE");
+  const accommodationTituloTexto = isEn
+    ? ((data.configPlantilla as any)?.accommodationTituloEn ?? "ACCOMMODATION")
+    : ((data.configPlantilla as any)?.accommodationTitulo ?? "ACCOMMODATION");
+  const cortePadrinosTituloTexto = isEn
+    ? ((data.configPlantilla as any)?.cortePadrinosTituloEn ?? "Padrinos")
+    : ((data.configPlantilla as any)?.cortePadrinosTitulo ?? "Padrinos");
+  const corteChambelanTituloTexto = isEn
+    ? ((data.configPlantilla as any)?.corteChambelanTituloEn ?? "Quince Court")
+    : ((data.configPlantilla as any)?.corteChambelanTitulo ?? "Quince Court");
+  const despedidaTituloTexto = isEn
+    ? ((data.configPlantilla as any)?.despedidaTituloEn ?? "Thank you!")
+    : ((data.configPlantilla as any)?.despedidaTitulo ?? "Thank you!");
+  const musicaEncabezadoTexto = isEn
+    ? ((data.configPlantilla as any)?.musicaEncabezadoEn ?? "Official Quince Song")
+    : ((data.configPlantilla as any)?.musicaEncabezado ?? "Canción Oficial");
 
   // Sin corte guardada no hay corte ficticia: antes un corteHonorJson
   // nulo mostraba nombres inventados (Miguel & Daniela Herrera, Emilio
@@ -822,9 +860,11 @@ export default function ElegantRoseTemplate({
                   {data.musicaTitulo}
                 </p>
               )}
-              <p className="text-xs text-stone-600 font-medium truncate">
-                {isEn ? "Official Quince Song" : "Canción Oficial"}
-              </p>
+              {musicaEncabezadoTexto !== "" && (
+                <p className="text-xs text-stone-600 font-medium truncate">
+                  {musicaEncabezadoTexto}
+                </p>
+              )}
 
               {/* Barra de progreso */}
               <div className="w-full bg-stone-200 h-1.5 rounded-full my-2.5 overflow-hidden">
@@ -869,9 +909,11 @@ export default function ElegantRoseTemplate({
             <p className="font-['Cinzel'] text-[11px] tracking-[0.35em] uppercase text-[#D4AF37] font-bold select-none">
               {isEn ? "Dedication" : "Dedicatoria"}
             </p>
-            <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 drop-shadow-md select-none leading-none mt-1">
-              {isEn ? "With Love" : "Con Amor"}
-            </h3>
+            {dedicatoriaTituloTexto !== "" && (
+              <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 drop-shadow-md select-none leading-none mt-1">
+                {dedicatoriaTituloTexto}
+              </h3>
+            )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={ELEGANT_ROSE_ASSETS.crown}
@@ -931,12 +973,18 @@ export default function ElegantRoseTemplate({
           style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.castlePhoto})` }}
         >
           <WavyColumn className="py-12">
-            <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 drop-shadow-md select-none leading-none">
-              Growing
-            </h3>
-            <p className="font-['Alex_Brush'] text-4xl sm:text-5xl text-rose-200 drop-shadow-md select-none -mt-2">
-              Up
-            </p>
+            {historiaTituloTexto.trim() !== "" && (
+              <>
+                <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 drop-shadow-md select-none leading-none">
+                  {historiaTituloLinea1}
+                </h3>
+                {historiaTituloLinea2 !== "" && (
+                  <p className="font-['Alex_Brush'] text-4xl sm:text-5xl text-rose-200 drop-shadow-md select-none -mt-2">
+                    {historiaTituloLinea2}
+                  </p>
+                )}
+              </>
+            )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={ELEGANT_ROSE_ASSETS.crown}
@@ -1109,6 +1157,7 @@ export default function ElegantRoseTemplate({
                 alt=""
                 className="absolute -top-4 left-1/2 -translate-x-1/2 w-[340px] max-w-none h-auto pointer-events-none opacity-85 select-none"
               />
+              {itinerarioTituloTexto !== "" && (
               <div className="relative flex items-center justify-center gap-2.5 z-10">
                 <h3
                   className="font-['Alex_Brush'] text-5xl sm:text-6xl text-white select-none leading-none"
@@ -1117,7 +1166,7 @@ export default function ElegantRoseTemplate({
                       "drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.6)) drop-shadow(0 4px 8px rgba(0,0,0,0.6))",
                   }}
                 >
-                  The Day
+                  {itinerarioTituloTexto}
                 </h3>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -1129,6 +1178,7 @@ export default function ElegantRoseTemplate({
                   className="w-12 sm:w-14 h-auto object-contain -mt-3 drop-shadow-md select-none"
                 />
               </div>
+              )}
             </div>
 
             {/* Contenedor de Itinerario (dinámico: lo que se edita en la Sección 9) */}
@@ -1175,9 +1225,11 @@ export default function ElegantRoseTemplate({
             {/* Padrinos */}
             {showPadrinos && (
               <>
+                {cortePadrinosTituloTexto !== "" && (
                 <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
-                  Padrinos
+                  {cortePadrinosTituloTexto}
                 </h3>
+                )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={ELEGANT_ROSE_ASSETS.crown} alt="Crown" className="w-7 h-auto my-1.5 opacity-90 drop-shadow" />
                 <p className="font-['Cinzel'] text-sm sm:text-base uppercase tracking-widest text-white font-bold mb-8 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -1189,9 +1241,11 @@ export default function ElegantRoseTemplate({
             {/* Quince Court */}
             {showChambelan && (
               <>
+                {corteChambelanTituloTexto !== "" && (
                 <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
-                  Quince Court
+                  {corteChambelanTituloTexto}
                 </h3>
+                )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={ELEGANT_ROSE_ASSETS.crown} alt="Crown" className="w-7 h-auto my-1.5 opacity-90 drop-shadow" />
                 <p className="font-['Cinzel'] text-sm sm:text-base uppercase tracking-widest text-white font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -1282,18 +1336,22 @@ export default function ElegantRoseTemplate({
           style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.bouquetBg})` }}
         >
           <WavyColumn className="py-12">
+            {detailsTituloTexto !== "" && (
             <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
-              Details
+              {detailsTituloTexto}
             </h3>
+            )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={ELEGANT_ROSE_ASSETS.crown} alt="Crown" className="w-7 h-auto my-1.5 opacity-90 drop-shadow" />
 
             {/* Dress Code */}
             {isSectionActive("dressCode") && (
             <div className="mt-6 mb-6">
+              {dressCodeEncabezadoTexto !== "" && (
               <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm">
-                DRESS CODE
+                {dressCodeEncabezadoTexto}
               </p>
+              )}
               <div className="w-24 h-auto mx-auto my-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -1376,9 +1434,11 @@ export default function ElegantRoseTemplate({
             {/* Accommodation */}
             {isSectionActive("accommodation") && accommodationTexto !== "" && (
             <div className="my-6">
+              {accommodationTituloTexto !== "" && (
               <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm">
-                ACCOMMODATION
+                {accommodationTituloTexto}
               </p>
+              )}
               <div
                 className="text-xs sm:text-[13px] text-white font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] [&>p]:mb-3 [&>p:last-child]:mb-0"
                 dangerouslySetInnerHTML={{ __html: accommodationHtml }}
@@ -1391,9 +1451,11 @@ export default function ElegantRoseTemplate({
               <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-widest uppercase text-white/95 mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] font-semibold">
                 We can’t wait to celebrate with you!
               </p>
+              {despedidaTituloTexto !== "" && (
               <h4 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
-                Thank you!
+                {despedidaTituloTexto}
               </h4>
+              )}
             </div>
           </WavyColumn>
         </section>
