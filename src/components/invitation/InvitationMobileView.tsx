@@ -66,6 +66,7 @@ export interface InvitationData {
 
   // Protocolo, Regalos y RSVP (Paso 4)
   countdownEncabezado?: string | null;
+  countdownEncabezadoEn?: string | null;
   dressCodeEtiqueta?: string | null;
   dressCodeColoresReservados?: string | null;
   regalosMensaje?: string | null;

@@ -1320,6 +1320,47 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "dedicatoria" && (
                     <div className="space-y-4">
+                                            {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Dedicatoria (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.dedicatoriaTitulo || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.dedicatoriaTitulo = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Con Amor"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Dedicatoria (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.dedicatoriaTituloEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.dedicatoriaTituloEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. With Love"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = Con Amor / With Love. Borrar el texto oculta el título en la invitación.
+                          </p>
+                        </div>
+                      )}
                       {/* Texto Emocional ES y EN */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -2005,6 +2046,89 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "dressCode" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de la sección Details (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.detailsTitulo || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.detailsTitulo = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Details"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de la sección Details (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.detailsTituloEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.detailsTituloEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Details"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = Details. Borrar el texto oculta el título en la invitación.
+                          </p>
+                        </div>
+                      )}
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Etiqueta DRESS CODE (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.dressCodeEncabezado || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.dressCodeEncabezado = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. DRESS CODE"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Etiqueta DRESS CODE (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.dressCodeEncabezadoEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.dressCodeEncabezadoEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. DRESS CODE"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = DRESS CODE. Borrar el texto oculta la etiqueta en la invitación.
+                          </p>
+                        </div>
+                      )}
+
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
@@ -2270,6 +2394,48 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "itinerario" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de El Plan de la Fiesta (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.itinerarioTitulo || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.itinerarioTitulo = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. The Day"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de El Plan de la Fiesta (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.itinerarioTituloEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.itinerarioTituloEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. The Day"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = The Day. Borrar el texto oculta el título en la invitación.
+                          </p>
+                        </div>
+                      )}
+
                       <div className="flex items-center justify-between gap-3">
                         <p className="text-xs text-gray-500">
                           Línea de tiempo decorada con rosas en la plantilla. Puedes agregar, editar horas y títulos en ES y EN.
@@ -2624,6 +2790,89 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "corteHonor" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Padrinos (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.cortePadrinosTitulo || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.cortePadrinosTitulo = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Padrinos"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Padrinos (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.cortePadrinosTituloEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.cortePadrinosTituloEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Padrinos"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = Padrinos. Borrar el texto oculta el título en la invitación.
+                          </p>
+                        </div>
+                      )}
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Quince Court (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.corteChambelanTitulo || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.corteChambelanTitulo = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Quince Court"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Quince Court (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.corteChambelanTituloEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.corteChambelanTituloEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Quince Court"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = Quince Court. Borrar el texto oculta el título en la invitación.
+                          </p>
+                        </div>
+                      )}
+
                       <p className="text-xs text-gray-500">
                         Configura individualmente la visibilidad y nombres de cada integrante de la corte de honor y familia:
                       </p>
@@ -3086,18 +3335,34 @@ export default function TemplateSectionBuilder({
                   {sec.id === "cuentaRegresiva" && (
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                          Encabezado de Cierre
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.countdownEncabezado || ""}
-                          onChange={(e) => updateField("countdownEncabezado", e.target.value)}
-                          placeholder="Faltan sólo... / Counting down..."
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
-                        />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                              Encabezado de Cierre (🇲🇽 ES)
+                            </label>
+                            <input
+                              type="text"
+                              value={formData.countdownEncabezado || ""}
+                              onChange={(e) => updateField("countdownEncabezado", e.target.value)}
+                              placeholder="Faltan sólo..."
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                              Encabezado de Cierre (🇺🇸 EN)
+                            </label>
+                            <input
+                              type="text"
+                              value={formData.countdownEncabezadoEn || ""}
+                              onChange={(e) => updateField("countdownEncabezadoEn", e.target.value)}
+                              placeholder="Counting down..."
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                            />
+                          </div>
+                        </div>
                         <p className="text-[11px] text-gray-400 mt-1">
-                          Calcula automáticamente los días, horas, minutos y segundos hacia la fecha del evento, e ilustra el mes con un lazo en el día de la celebración.
+                          Sin tocar = La Cuenta Regresiva / The Countdown. Borrar el texto oculta el encabezado en ese idioma. Calcula automáticamente los días, horas, minutos y segundos hacia la fecha del evento, e ilustra el mes con un lazo en el día de la celebración.
                         </p>
                       </div>
                     </div>
@@ -3178,6 +3443,48 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "musica" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Etiqueta del reproductor (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.musicaEncabezado || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.musicaEncabezado = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Canción Oficial"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Etiqueta del reproductor (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.musicaEncabezadoEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.musicaEncabezadoEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Official Quince Song"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = Canción Oficial / Official Quince Song. Borrar el texto oculta la etiqueta en la invitación.
+                          </p>
+                        </div>
+                      )}
+
                       <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border border-dashed border-stone-200 bg-stone-50">
                         <div className="w-12 h-12 rounded-full bg-[#7A002A] text-white flex items-center justify-center shrink-0 shadow-md">
                           <Music className="w-6 h-6" />
@@ -3283,6 +3590,48 @@ export default function TemplateSectionBuilder({
                       <p className="text-xs text-gray-500">
                         Los marcos de película de "Growing Up": cambia la foto, la fecha, el título y el texto de cada hito en español e inglés. Sin hitos guardados se muestran los 5 originales del template.
                       </p>
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Historia (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.historiaTitulo || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.historiaTitulo = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Growing Up"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Historia (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.historiaTituloEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.historiaTituloEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Growing Up"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = Growing Up. El título se compone en dos líneas (primera palabra arriba, resto abajo). Borrar el texto oculta el título en la invitación.
+                          </p>
+                        </div>
+                      )}
+
                       {hitosEditor.length === 0 && (
                         <p className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
                           Sin hitos guardados: la sección Historia no se mostrará en la invitación. Agrega uno para empezar a personalizar.
@@ -3517,6 +3866,48 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "accommodation" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Hospedaje (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.accommodationTitulo || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.accommodationTitulo = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. ACCOMMODATION"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de Hospedaje (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.accommodationTituloEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.accommodationTituloEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. ACCOMMODATION"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = ACCOMMODATION. Borrar el texto oculta el título en la invitación.
+                          </p>
+                        </div>
+                      )}
+
                       <p className="text-xs text-gray-500">
                         Se muestra formateado en la invitación. Usa la barra de formato (negrita, cursiva, salto de línea, párrafo, alineación) o escribe HTML directamente. Vacío = el bloque no se muestra en la invitación.
                       </p>
@@ -3556,6 +3947,47 @@ export default function TemplateSectionBuilder({
                           className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
                         />
                       </div>
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de despedida (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.despedidaTitulo || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.despedidaTitulo = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Thank you!"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Título de despedida (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.despedidaTituloEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.despedidaTituloEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Thank you!"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            Sin tocar = Thank you!. Borrar el texto oculta el título en la invitación.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

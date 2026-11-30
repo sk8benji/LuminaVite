@@ -149,6 +149,7 @@ model Evento {
 
   // Protocolo, Regalos y RSVP (Paso 4)
   countdownEncabezado String?        // Fallback: "Faltan sólo..."
+  countdownEncabezadoEn String?      // Título del countdown en inglés (si vacío, usa countdownEncabezado)
   dressCodeEtiqueta  String?         // Ej: "Formal & Rigurosa Etiqueta"
   dressCodeColoresReservados String? // Ej: "Tonos azul celeste y blanco reservados exclusivamente para la quinceañera"
   regalosMensaje     String?         // Mensaje del cofre o lluvia de sobres
