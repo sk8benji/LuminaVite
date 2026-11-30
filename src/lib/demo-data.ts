@@ -69,7 +69,7 @@ export const DEMO_ISABELLA: InvitationData = {
   titulo: "Isabella Cordero",
   subtitulo: "Quinceañera",
   frasePersonalizada: "Celebrating Fifteen Amazing Years—The Best Is Yet to Come.",
-  fechaEvento: new Date("2026-07-18T16:00:00Z"),
+  fechaEvento: new Date("2026-07-18T23:00:00Z"), // 4:00 PM hora de Los Ángeles (antes 16:00Z = 9:00 AM LA; el medallón mostraba 4:00 PM solo por el fallback)
   fechaTextoPersonalizada: "SUNDAY, JULY 18 • 4:00 PM",
   fotoPortadaUrl: "/assets/template-rose/51d8fb6fdca05936497b8c7f02e14280.webp",
   fotoInfanciaUrl: "/assets/template-rose/722d78548334333072ad7200e4f8233e.webp",
