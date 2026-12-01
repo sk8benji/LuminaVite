@@ -122,6 +122,9 @@ export interface ElegantRoseConfig {
   despedidaTituloEn?: string;
   musicaEncabezado?: string;
   musicaEncabezadoEn?: string;
+  /** Brillo dorado (sparkle) sobre el título del itinerario (Sec. 9).
+      Sin tocar / true = se ve como hoy; false explícito = no se renderiza. */
+  mostrarBrilloItinerario?: boolean;
   /** Fondos de sección editables (Abraham, 1 dic 2026). Sin tocar = el fondo
       de hoy; color solo = sólido en vez de la imagen; imagen sola = reemplaza
       la imagen de hoy; ambas = imagen encima, color detrás. Vaciar = default. */

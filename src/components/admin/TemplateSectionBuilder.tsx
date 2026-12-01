@@ -2647,6 +2647,39 @@ export default function TemplateSectionBuilder({
                         />
                       )}
                       {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3">
+                          <div>
+                            <p className="text-xs font-bold text-[#7A002A]">
+                              Brillo dorado sobre el título
+                            </p>
+                            <p className="text-[11px] text-gray-500">
+                              Apágalo si el brillo tapa las letras del título.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={(formData.configPlantilla as any)?.mostrarBrilloItinerario !== false}
+                            onClick={() => {
+                              const cp = { ...((formData as any).configPlantilla || {}) };
+                              cp.mostrarBrilloItinerario = (formData.configPlantilla as any)?.mostrarBrilloItinerario === false ? true : false;
+                              updateField("configPlantilla", cp);
+                            }}
+                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                              (formData.configPlantilla as any)?.mostrarBrilloItinerario !== false ? "bg-[#7A002A]" : "bg-gray-300"
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                (formData.configPlantilla as any)?.mostrarBrilloItinerario !== false
+                                  ? "translate-x-6"
+                                  : "translate-x-1"
+                              }`}
+                            />
+                          </button>
+                        </div>
+                      )}
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
                         <div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>

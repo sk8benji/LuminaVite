@@ -1168,7 +1168,10 @@ export default function ElegantRoseTemplate({
           <WavyColumn className="py-12">
             {/* Header: The Day + Corona + Sparkle Dust */}
             <div className="relative w-full flex items-center justify-center pt-2 pb-6">
-              {/* Sparkle dust across the header */}
+              {/* Sparkle dust across the header (Sec. 9: mostrarBrilloItinerario;
+                  sin tocar / true = se ve como hoy; false = no se renderiza). */}
+              {cpFondos.mostrarBrilloItinerario !== false && (
+              <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={ELEGANT_ROSE_ASSETS.sparkleDust}
@@ -1178,6 +1181,8 @@ export default function ElegantRoseTemplate({
                 alt=""
                 className="absolute -top-4 left-1/2 -translate-x-1/2 w-[340px] max-w-none h-auto pointer-events-none opacity-85 select-none"
               />
+              </>
+              )}
               {itinerarioTituloTexto !== "" && (
               <div className="relative flex items-center justify-center gap-2.5 z-10">
                 <h3
