@@ -195,6 +195,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    // Legal (EN; en vivo pero fuera del sitemap — /privacy ya recibe impresiones en GSC)
+    {
+      url: `${baseUrl}/privacy`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/terms`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
     // Blog (arquitectura 2026-11-02)
     {
       url: `${baseUrl}/blog`,
