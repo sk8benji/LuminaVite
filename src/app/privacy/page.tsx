@@ -2,8 +2,8 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Click & Love",
-  description: "Privacy Policy for Click & Love digital invitation and guest management platform.",
+  title: "Privacy Policy",
+  description: "Privacy Policy for the digital invitation and guest management platform.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
               1. Our Commitment to Privacy
             </h2>
             <p>
-              Click &amp; Love LLC (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) respects the privacy of our hosts and their celebration guests. We do not sell guest lists, phone numbers, or personal details to third parties or advertising networks.
+              The company (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) respects the privacy of our hosts and their celebration guests. We do not sell guest lists, phone numbers, or personal details to third parties or advertising networks.
             </p>
           </section>
 
