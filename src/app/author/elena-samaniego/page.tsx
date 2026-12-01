@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import AuthorHeroOrbit from "@/components/author/AuthorHeroOrbit";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 
 // Página de autora — ficha de identidad verificable (E-E-A-T).
@@ -116,63 +116,7 @@ export default function ElenaSamaniegoAuthorPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Encabezado: foto + H1 + rol */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-10 text-center">
-        <Image
-          src="/elena-samaniego.webp"
-          alt="Elena Samaniego, Founder of Click & Love"
-          width={640}
-          height={640}
-          priority
-          className="mx-auto w-40 h-40 sm:w-48 sm:h-48 rounded-full object-cover"
-        />
-        <h1 className="mt-8 text-4xl sm:text-5xl font-bold tracking-tight text-[#2B0A18]">
-          Elena Samaniego
-        </h1>
-        <p className="mt-3 text-lg sm:text-xl text-[#7A002A] font-semibold">
-          Founder &amp; Event Etiquette Specialist at{" "}
-          <Link href="/about-us" className="underline">
-            Click &amp; Love
-          </Link>
-        </p>
-      </section>
-
-      {/* Biografía (108 palabras) */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-12">
-        <p className="text-lg leading-relaxed text-[#5A3C46]">
-          Elena Samaniego founded{" "}
-          <Link href="/about-us" className="font-semibold text-[#7A002A] underline">
-            Click &amp; Love
-          </Link>{" "}
-          in Los Angeles to help bilingual families design custom 3D digital
-          invitations and manage guest lists without stress. Working directly
-          with hundreds of hosts each month, she reviews invitation wording,
-          ceremony schedules, and family pass setups for{" "}
-          <Link
-            href="/quince-invitations"
-            className="font-semibold text-[#7A002A] underline"
-          >
-            quinceañera invitations
-          </Link>{" "}
-          and{" "}
-          <Link
-            href="/wedding-invitations-los-angeles"
-            className="font-semibold text-[#7A002A] underline"
-          >
-            wedding invitations
-          </Link>{" "}
-          across the United States.
-        </p>
-        <p className="mt-4 text-lg leading-relaxed text-[#5A3C46]">
-          Her writing focuses on clear, copy-and-paste etiquette for
-          dual-language celebrations — covering traditional Catholic Mass
-          phrasing, <em>padrinos de honor</em> credits,{" "}
-          <em>lluvia de sobres</em> wording, and SMS RSVP workflows. She writes
-          these guides so bilingual families can copy wording that works —
-          formal Mass phrasing, padrinos credits, gift lines and SMS
-          confirmations — instead of guessing what to write.
-        </p>
-      </section>
+      <AuthorHeroOrbit />
 
       {/* Áreas de especialización */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-12">
