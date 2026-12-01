@@ -42,7 +42,7 @@ const COPY = {
       "That is why every Click & Love invitation is handcrafted by our team as a complete service, never an empty template: the design, the music, the RSVPs and the guest list are all handled for you, and there is always a real person to talk to — in English or Spanish.",
     founderSignature: "Elena Samaniego",
     founderSignatureRole: "Founder, Click & Love",
-    founderGuides: "Read Elena's guides on quinceañera etiquette and bilingual invitation wording.",
+    founderGuides: "Read Elena's etiquette guides →",
     glanceTitle: "At a glance",
     glance: [
       {
@@ -119,7 +119,7 @@ const COPY = {
       "Por eso cada invitación de Click & Love la hace nuestro equipo a mano, como un servicio completo, nunca una plantilla vacía: el diseño, la música, las confirmaciones y la lista de invitados quedan en nuestras manos, y siempre hay una persona real con quien hablar — en inglés o en español.",
     founderSignature: "Elena Samaniego",
     founderSignatureRole: "Fundadora, Click & Love",
-    founderGuides: "Lee las guías de Elena sobre etiqueta de quinceañera y redacción bilingüe de invitaciones.",
+    founderGuides: "Lee las guías de etiqueta de Elena →",
     glanceTitle: "De un vistazo",
     glance: [
       {
