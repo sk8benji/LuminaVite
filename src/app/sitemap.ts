@@ -32,6 +32,33 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       },
     },
+    // About Us (EN + ES; estaban en vivo pero fuera del sitemap)
+    {
+      url: `${baseUrl}/about-us`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.8,
+      alternates: {
+        languages: {
+          en: `${baseUrl}/about-us`,
+          es: `${baseUrl}/es/nosotros`,
+          "x-default": `${baseUrl}/about-us`,
+        },
+      },
+    },
+    {
+      url: `${baseUrl}/es/nosotros`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.8,
+      alternates: {
+        languages: {
+          en: `${baseUrl}/about-us`,
+          es: `${baseUrl}/es/nosotros`,
+          "x-default": `${baseUrl}/about-us`,
+        },
+      },
+    },
     {
       url: `${baseUrl}/demo`,
       lastModified,
@@ -167,6 +194,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,
+    },
+    // Legal (EN; en vivo pero fuera del sitemap — /privacy ya recibe impresiones en GSC)
+    {
+      url: `${baseUrl}/privacy`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/terms`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
     },
     // Blog (arquitectura 2026-11-02)
     {
