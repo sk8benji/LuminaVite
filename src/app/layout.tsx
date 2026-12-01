@@ -119,6 +119,7 @@ const MARKETING_PAGES = new Set([
   "/save-the-date",
   "/pricing",
   "/about-us",
+  "/author/elena-samaniego",
   "/privacy",
   "/terms",
   "/gracias",
