@@ -344,6 +344,27 @@ export default function ElegantRoseTemplate({
     ? ((data.configPlantilla as any)?.musicaEncabezadoEn ?? "Official Quince Song")
     : ((data.configPlantilla as any)?.musicaEncabezado ?? "Canción Oficial");
 
+  // Fondos de sección editables (configPlantilla, Abraham 1 dic 2026).
+  // Sin tocar = el fondo de hoy; color solo = sólido en vez de la imagen;
+  // imagen sola = reemplaza la imagen de hoy; ambas = imagen encima y el
+  // color queda detrás como respaldo. Vaciar el campo = vuelve el default.
+  const cpFondos = (data.configPlantilla as any) || {};
+  const fondoSeccion = (
+    imgDefault: string,
+    imgCustom?: string,
+    colorCustom?: string
+  ): React.CSSProperties =>
+    imgCustom
+      ? {
+          backgroundImage: `url(${imgCustom})`,
+          ...(colorCustom ? { backgroundColor: colorCustom } : {}),
+        }
+      : colorCustom
+        ? { backgroundColor: colorCustom }
+        : { backgroundImage: `url(${imgDefault})` };
+  // Color de fondo general de la invitación (contenedor principal).
+  const fondoGeneral = cpFondos.fondoGeneral || "#1C1016";
+
   // Sin corte guardada no hay corte ficticia: antes un corteHonorJson
   // nulo mostraba nombres inventados (Miguel & Daniela Herrera, Emilio
   // Salazar, 9 damas, 5 chambelanes). Ahora {}: solo se muestra lo que
@@ -648,7 +669,7 @@ export default function ElegantRoseTemplate({
       )}
 
       {/* Contenedor Principal Móvil (430px) */}
-      <main className="relative w-full max-w-[430px] mx-auto min-h-screen text-white select-none overflow-x-hidden font-['Montserrat',sans-serif] shadow-2xl bg-[#1C1016]">
+      <main className="relative w-full max-w-[430px] mx-auto min-h-screen text-white select-none overflow-x-hidden font-['Montserrat',sans-serif] shadow-2xl" style={{ backgroundColor: fondoGeneral }}>
         {/* ══════════════════════════════════════════════════════════
             1. HERO SECTION: PORTADA EXACTA (SOPHIE DESIGN STUDIO)
                Silueta curva ondulada desde el borde superior absoluto (top-0),
@@ -841,7 +862,7 @@ export default function ElegantRoseTemplate({
         {isSectionActive("musica") && data.musicaUrl && (
         <section
           className="relative w-full bg-cover bg-center overflow-hidden"
-          style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.rosesBg})` }}
+          style={fondoSeccion(ELEGANT_ROSE_ASSETS.rosesBg, cpFondos.musicaFondoImagen, cpFondos.musicaFondoColor)}
         >
           <WavyColumn>
             {/* Tarjeta Álbum Polaroid con Mariposas */}
@@ -902,7 +923,7 @@ export default function ElegantRoseTemplate({
         {isSectionActive("dedicatoria") && dedicatoriaHayContenido && (
         <section
           className="relative w-full bg-cover bg-center overflow-hidden"
-          style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.rosesBg})` }}
+          style={fondoSeccion(ELEGANT_ROSE_ASSETS.rosesBg, cpFondos.dedicatoriaFondoImagen, cpFondos.dedicatoriaFondoColor)}
         >
           <div className="absolute inset-0 bg-[#1C1016]/60" />
           <WavyColumn className="py-12">
@@ -970,7 +991,7 @@ export default function ElegantRoseTemplate({
         <section
           id="growing-up"
           className="relative w-full bg-cover bg-top overflow-hidden"
-          style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.castlePhoto})` }}
+          style={fondoSeccion(ELEGANT_ROSE_ASSETS.castlePhoto, cpFondos.historiaFondoImagen, cpFondos.historiaFondoColor)}
         >
           <WavyColumn className="py-12">
             {historiaTituloTexto.trim() !== "" && (
@@ -1074,7 +1095,7 @@ export default function ElegantRoseTemplate({
         {isSectionActive("cuentaRegresiva") && (
         <section
           className="relative w-full bg-cover bg-center overflow-hidden"
-          style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.rosesBg})` }}
+          style={fondoSeccion(ELEGANT_ROSE_ASSETS.rosesBg, cpFondos.countdownFondoImagen, cpFondos.countdownFondoColor)}
         >
           <WavyColumn className="py-12">
             {countdownEncabezadoTexto !== "" && (
@@ -1142,7 +1163,7 @@ export default function ElegantRoseTemplate({
         {isSectionActive("itinerario") && (
         <section
           className="relative w-full bg-cover bg-bottom overflow-hidden select-none"
-          style={{ backgroundImage: `url(${heroPhotoUrl})` }}
+          style={fondoSeccion(heroPhotoUrl, cpFondos.itinerarioFondoImagen, cpFondos.itinerarioFondoColor)}
         >
           <WavyColumn className="py-12">
             {/* Header: The Day + Corona + Sparkle Dust */}
@@ -1195,7 +1216,7 @@ export default function ElegantRoseTemplate({
         {isSectionActive("corteHonor") && (
         <section
           className="relative w-full bg-cover bg-center overflow-hidden"
-          style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.peachBg})` }}
+          style={fondoSeccion(ELEGANT_ROSE_ASSETS.peachBg, cpFondos.corteFondoImagen, cpFondos.corteFondoColor)}
         >
           <WavyColumn className="py-12">
             {/* Quinceañera */}
@@ -1333,7 +1354,7 @@ export default function ElegantRoseTemplate({
         ══════════════════════════════════════════════════════════ */}
         <section
           className="relative w-full bg-cover bg-center overflow-hidden"
-          style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.bouquetBg})` }}
+          style={fondoSeccion(ELEGANT_ROSE_ASSETS.bouquetBg, cpFondos.detailsFondoImagen, cpFondos.detailsFondoColor)}
         >
           <WavyColumn className="py-12">
             {detailsTituloTexto !== "" && (
@@ -1467,7 +1488,7 @@ export default function ElegantRoseTemplate({
         <section
           id="rsvp"
           className="relative w-full bg-cover bg-center overflow-hidden"
-          style={{ backgroundImage: `url(${ELEGANT_ROSE_ASSETS.petalsBg})` }}
+          style={fondoSeccion(ELEGANT_ROSE_ASSETS.petalsBg, cpFondos.rsvpFondoImagen, cpFondos.rsvpFondoColor)}
         >
           <WavyColumn className="py-12">
             <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
