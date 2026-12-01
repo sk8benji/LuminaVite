@@ -10,6 +10,7 @@ export type BlogSection = {
   paragraphs: string[];
   bullets?: string[];
   table?: { headers: string[]; rows: string[][] };
+  quotes?: string[];
 };
 
 export type BlogPost = {
@@ -17,10 +18,13 @@ export type BlogPost = {
   title: string;
   description: string;
   datePublished: string;
+  dateModified?: string;
   readMinutes: number;
   lang?: "es" | "en";
   landing: { href: string; label: string };
+  intro?: string[];
   sections: BlogSection[];
+  faqs?: { question: string; answer: string }[];
 };
 
 export const BLOG_POSTS: BlogPost[] = [
@@ -99,64 +103,153 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Wording examples for quinceañera invitations in English and Spanish: formal, family and casual texts you can copy, plus what every invitation must include.",
     datePublished: "2026-11-02",
-    readMinutes: 5,
+    dateModified: "2026-11-30",
+    readMinutes: 9,
     landing: {
       href: "/quince-invitations",
       label: "Quince Invitations in Los Angeles",
     },
+    intro: [
+      "Quinceañera invitation wording is the text that tells guests who is celebrating, who is hosting, when and where the Mass and reception happen, and how to reply. Good wording clearly answers those five questions in one short paragraph, in the language your guests read best.",
+      "Every example below is ready to copy, in English and Spanish, and works as written in our [bilingual digital quinceañera invitations](https://clickandlove.app/quince-invitations), where the RSVP link travels with the text so guests confirm from the same message they just read. Swap the names, the date and the venues, and the wording is yours.",
+    ],
     sections: [
       {
-        heading: "Start with the facts, then pick the tone",
+        heading: "What should a quinceañera invitation say?",
         paragraphs: [
-          "Every quinceañera wording answers the same five questions: who is celebrating, when, where, how to confirm, and what to wear. Once those facts are in place, the tone is a choice: formal, warm and family, or casual. The examples below are ready to copy and adapt to your own [quinceañera invitation](https://clickandlove.app/quince-invitations).",
+          "Every quinceañera invitation must name the quinceañera, the hosts, the date and time, the Mass and reception venues, and how to reply by a clear deadline. Those five facts let any guest plan the whole day. Tone, gifts, dress code and reserved colors are optional lines that answer the questions guests ask most.",
+          "No matter the tone, do not leave these out:",
         ],
-      },
-      {
-        heading: "Formal wording (English)",
-        paragraphs: [
-          "Mr. and Mrs. Garcia request the honor of your presence at the Quinceañera of their daughter, Sofia Garcia, on Saturday, June 12th, 2027, at six in the evening, at Renaissance Banquet Hall, Glendale, California. Reception to follow. Kindly confirm your attendance through the invitation link. Formal attire requested.",
-        ],
+        table: {
+          headers: ["Tone", "Best for", "Opening line", "RSVP line"],
+          rows: [
+            [
+              "Formal",
+              "Mass + reception, grandparents and padrinos attending",
+              "\"Mr. and Mrs. García request the honor of your presence…\"",
+              "\"Kindly confirm your attendance through the invitation link.\"",
+            ],
+            [
+              "Warm & family",
+              "Party-focused celebration, close family and friends",
+              "\"With hearts full of joy, our family invites you…\"",
+              "\"Please confirm through the invitation link so we can save your seats.\"",
+            ],
+            [
+              "SMS / WhatsApp",
+              "Reminders and guests who read everything on their phone",
+              "\"You're invited to Sofía's Quinceañera…\"",
+              "\"Confirm here: [your invitation link].\"",
+            ],
+          ],
+        },
         bullets: [
-          "Use full names and the full date for formal invitations.",
-          "Put the RSVP instruction in the same text, not on a separate card.",
+          "Name, date, time, venues: the four facts nobody can guess.",
+          "RSVP instruction: one link beats a phone number nobody calls — and you can [track RSVPs by text](https://clickandlove.app/blog/how-to-track-event-rsvps-via-sms) as replies come in, instead of counting calls.",
+          "Dress code and reserved colors: prevents the most common guest question.",
+          "Hosts: usually the parents, named as they wish to be known — plus the padrinos de honor when they are hosting with them.",
         ],
       },
       {
-        heading: "Formal wording (Spanish)",
+        heading: "How do you word a formal invitation with padrinos de honor?",
         paragraphs: [
-          "Los señores García tienen el honor de invitarle a la celebración de los quince años de su hija, Sofía García, el sábado 12 de junio de 2027, a las seis de la tarde, en Renaissance Banquet Hall, Glendale, California. Recepción a continuación. Favor de confirmar su asistencia por el enlace de la invitación. Vestimenta formal.",
+          "Name the parents first, then the padrinos de honor on the same opening line, so no one has to guess who is hosting. Keep their full names and one shared verb — \"request the honor of your presence\" — and put the Mass, reception and RSVP link in the same text.",
+          "If the padrinos are sponsoring one element — the cake, the music, the dress — name that element in a short line after the main text instead of crowding the opening: \"With gratitude to our padrinos de honor for the music.\" Use full names and the full date for formal invitations, and put the RSVP instruction in the same text, not on a separate card.",
+        ],
+        quotes: [
+          "Mr. and Mrs. García, together with the padrinos de honor, Mr. and Mrs. Ruiz, request the honor of your presence at the Quinceañera of their daughter, Sofía García, on Saturday, June 12th, 2027, at six in the evening, at St. Mary Church. Reception to follow at the Rosewood Ballroom. Kindly confirm your attendance through the invitation link. Formal attire requested.",
+          "Los señores García, junto con los padrinos de honor, los señores Ruiz, tienen el honor de invitarle a la celebración de los quince años de su hija, Sofía García, el sábado 12 de junio de 2027, a las seis de la tarde, en la iglesia Santa María. Recepción a continuación en el salón Rosewood. Favor de confirmar su asistencia por el enlace de la invitación. Vestimenta formal.",
         ],
       },
       {
         heading: "Warm and family wording",
         paragraphs: [
-          "With hearts full of joy, our family invites you to celebrate fifteen years of Sofia. Join us for mass, the waltz and a night of dancing on Saturday, June 12th, 2027, at six in the evening. Your presence is the best gift. Please confirm through the invitation link so we can save your seats. See a design that fits this tone in the [Vintage Quinceanera demo](https://clickandlove.app/demo/isabella-xv).",
+          "This tone works when the party matters more than the protocol: one warm sentence, the facts, and the RSVP link. Keep the venue names short — guests tap the invitation for the address and the map, they do not memorize it from the text.",
+        ],
+        quotes: [
+          "With hearts full of joy, our family invites you to celebrate fifteen years of Sofía. Join us for mass, the waltz and a night of dancing on Saturday, June 12th, 2027, at six in the evening. Your presence is the best gift. Please confirm through the invitation link so we can save your seats. See a design that fits this tone in the [Vintage Quinceanera demo](https://clickandlove.app/demo/isabella-xv).",
         ],
       },
       {
-        heading: "Texts ready to copy and paste",
+        heading: "What do you write about gifts and lluvia de sobres?",
         paragraphs: [
-          "Short version for SMS: \"You are invited to Sofia's Quinceañera on Saturday, June 12th, 2027, at 6 PM at Renaissance Banquet Hall, Glendale. Confirm here: [your invitation link]. Formal attire.\"",
-          "Family version for WhatsApp: \"With joy, our family invites you to celebrate Sofia's fifteen years: mass, waltz and dancing on Saturday, June 12th, 2027, at 6 PM. Your presence is the best gift. Please confirm through the invitation link so we can save your seats.\"",
-          "Copy the text, swap the names, date and venue, and paste it into your invitation or your message. Keep the RSVP link in the same message: a text without a link is a text nobody answers.",
+          "Say it in one gentle line near the end: your presence is the best gift, and a monetary gift in an envelope is welcome. Never name an amount, and never make the gift sound required. In Spanish, \"lluvia de sobres\" is the phrase families recognize; in English, \"monetary gift\" says the same thing without awkwardness.",
+          "Put the gift line after the RSVP instruction, never before it. Guests decide about the gift after they know they are coming.",
         ],
-      },
-      {
-        heading: "What every quinceañera invitation must include",
-        paragraphs: [
-          "No matter the tone, do not leave these out: the quinceañera's full name, the date and time, the ceremony and reception venues, the RSVP link or instruction, and the dress code. Families also appreciate one extra line: which colors are reserved for the quinceañera, so guests do not show up in the same dress color.",
+        quotes: [
+          "Your presence is the best gift. If you wish to honor Sofía with a gift, a monetary gift in an envelope is deeply appreciated and will help her begin this new chapter.",
+          "Su presencia es el mejor regalo. Si desea honrar a Sofía con un detalle, un sobre con su aportación será profundamente agradecido y le ayudará a comenzar esta nueva etapa.",
         ],
         bullets: [
-          "Name, date, time, venues: the four facts nobody can guess.",
-          "RSVP instruction: one link beats a phone number nobody calls.",
-          "Dress code and reserved colors: prevents the most common guest question.",
+          "English: \"In lieu of gifts, please consider a monetary gift (lluvia de sobres) to help Sofía celebrate her next chapter.\"",
+          "Español: \"En lugar de regalos, les agradecemos un sobre (lluvia de sobres) para ayudar a Sofía en su nueva etapa.\"",
+        ],
+      },
+      {
+        heading: "How do you word reserved seats and adults-only policies?",
+        paragraphs: [
+          "Print the number of seats on the invitation and name the guests it covers, so no one has to guess or ask. For an adults-only celebration, say so kindly and once — \"we kindly ask that this be an adults-only celebration\" — and thank guests for understanding. A clear line prevents awkward conversations.",
+          "If you are not adults-only but seats are tight, use the softer version instead. With a digital invitation the passes are set per guest, so the count on the text and the count in your panel always match — nobody confirms four seats from an invitation made for two.",
+        ],
+        quotes: [
+          "To keep every guest comfortable, seats are reserved for the guests named on this invitation. We kindly ask that this celebration be adults only, and we thank you for understanding.",
+          "Para la comodidad de todos, los lugares están reservados para los invitados nombrados en esta invitación. Les pedimos amablemente que esta celebración sea solo para adultos, y les agradecemos su comprensión.",
+        ],
+        bullets: [
+          "English: \"We have reserved seats for 2 guests. Please confirm only the names listed on your invitation.\"",
+          "Español: \"Hemos reservado lugares para 2 invitados. Favor de confirmar únicamente los nombres indicados en su invitación.\"",
+        ],
+      },
+      {
+        heading: "Which colors are reserved for the quinceañera?",
+        paragraphs: [
+          "Name the reserved colors in one line, near the dress code, so guests never show up in the quinceañera's color. List only the colors she and her court are wearing — most families reserve one or two — and add that any other color is welcome. Guests ask this more than any other question.",
+          "If the court wears more than one color, name them all in the same line — \"blush pink, gold and ivory are reserved\" — and never add a color your family is not actually wearing, or guests will ask which one is really off-limits.",
+        ],
+        quotes: [
+          "Kindly note that blush pink and gold are reserved for the quinceañera and her court of honor. Guests are welcome in any other color.",
+          "Les pedimos amablemente tener en cuenta que el rosa y el dorado están reservados para la quinceañera y su corte de honor. Los invitados pueden vestir cualquier otro color.",
+        ],
+      },
+      {
+        heading: "What should you write in a text message invitation?",
+        paragraphs: [
+          "Keep it short: her name, the date and time, the venue, and the RSVP link. A text without a link is a text nobody answers, so put the link in the same message, not in a follow-up. Formal attire and the reserved colors fit in one short line at the end.",
+          "Copy the text, swap the names, date and venue, and paste it into your invitation or your message. Keep the RSVP link in the same message: a text without a link is a text nobody answers.",
+        ],
+        quotes: [
+          "Short version for SMS: \"You're invited to Sofía's Quinceañera on Saturday, June 12th, 2027, at 6 PM at the Rosewood Ballroom. Confirm here: [your invitation link]. Formal attire.\"",
+          "Family version for WhatsApp: \"With joy, our family invites you to celebrate Sofía's fifteen years: mass, waltz and dancing on Saturday, June 12th, 2027, at 6 PM. Your presence is the best gift. Please confirm through the invitation link so we can save your seats.\"",
         ],
       },
       {
         heading: "English, Spanish, or both?",
         paragraphs: [
-          "Most quinceañera families have guests in both languages. An invitation that shows both versions avoids the awkward case where half the family guesses the details. If you can only pick one, pick the language your grandparents read, and put the RSVP link somewhere nobody can miss it. See the Spanish version on the [Spanish quinceañera invitations page](https://clickandlove.app/es/invitaciones-de-quinceanera).",
+          "Most quinceañera families have guests in both languages, so show both versions side by side and let no one guess the details. If you can only pick one, pick the language your grandparents read, and put the RSVP link where nobody can miss it. A bilingual invitation costs nothing extra on a digital invitation.",
+          "An invitation that shows both versions avoids the awkward case where half the family guesses the details. See the Spanish version on the [Spanish quinceañera invitations page](https://clickandlove.app/es/invitaciones-de-quinceanera).",
         ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What should you write on a quinceañera invitation?",
+        answer:
+          "Her full name, the hosts, the date and time, the Mass and reception venues, and how to reply by a clear deadline. Add one line each for dress code, reserved colors and gifts only if your family needs them — the five facts above are what every guest must have.",
+      },
+      {
+        question: "When should you send quinceañera invitations?",
+        answer:
+          "About two months before the celebration — six to eight weeks — with an RSVP deadline about three weeks before the party. That leaves time for the headcount, the seating and the final numbers for the venue, and guests still remember the date.",
+      },
+      {
+        question: "Should you list the padrinos on the invitation?",
+        answer:
+          "Yes, when they are padrinos de honor or hosting with the parents: one line with their full names, right after the parents. The full court of honor and what each padrino sponsored belongs on the program or the invitation website, not on the invitation itself.",
+      },
+      {
+        question: "What do you write on a quinceañera card?",
+        answer:
+          "A card is not the invitation: two warm lines are enough. Congratulate her, add a short blessing or wish for her next chapter, and sign with your family name. Save the date, venue and RSVP details for the invitation — the card carries the feeling, not the logistics.",
       },
     ],
   },

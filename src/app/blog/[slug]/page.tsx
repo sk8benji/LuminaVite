@@ -79,6 +79,7 @@ export default async function BlogPostPage({
     headline: post.title,
     description: post.description,
     datePublished: post.datePublished,
+    ...(post.dateModified ? { dateModified: post.dateModified } : {}),
     inLanguage: es ? "es" : "en",
     author: {
       "@type": "Person",
@@ -93,6 +94,17 @@ export default async function BlogPostPage({
     },
     mainEntityOfPage: canonical,
   };
+  const faqJsonLd = post.faqs?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: post.faqs.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      }
+    : null;
 
   return (
     <>
@@ -100,6 +112,12 @@ export default async function BlogPostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
       <header className="bg-[#7A002A] text-white">
         <div className="max-w-3xl mx-auto px-4 py-10">
           <p className="text-sm tracking-widest uppercase text-[#FFD166] font-bold">
@@ -130,6 +148,13 @@ export default async function BlogPostPage({
         </div>
       </header>
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-12">
+        {post.intro && (
+          <div className="space-y-4 text-lg leading-relaxed">
+            {post.intro.map((p, i) => (
+              <p key={i}>{renderInline(p, `intro-${i}`)}</p>
+            ))}
+          </div>
+        )}
         <nav className="rounded-2xl border border-[#7A002A]/20 bg-white p-5">
           <p className="font-bold text-[#7A002A]">
             {es ? "En esta guía" : "In this guide"}
@@ -181,6 +206,18 @@ export default async function BlogPostPage({
                 </table>
               </div>
             )}
+            {s.quotes && (
+              <div className="mt-4 space-y-3">
+                {s.quotes.map((q, qi) => (
+                  <blockquote
+                    key={qi}
+                    className="border-l-4 border-[#7A002A]/30 bg-[#FDFBF8] px-4 py-3 italic leading-relaxed"
+                  >
+                    {renderInline(q, `${slugify(s.heading)}-q${qi}`)}
+                  </blockquote>
+                ))}
+              </div>
+            )}
             {s.bullets && (
               <ul className="mt-3 space-y-2 list-disc pl-5 leading-relaxed">
                 {s.bullets.map((b) => (
@@ -190,14 +227,29 @@ export default async function BlogPostPage({
             )}
           </section>
         ))}
+        {post.faqs?.length ? (
+          <section className="rounded-2xl border border-[#E7DCC8] bg-white p-6">
+            <h2 className="text-2xl font-bold text-[#7A002A]">
+              {es ? "Preguntas frecuentes" : "Frequently asked questions"}
+            </h2>
+            <div className="mt-4 space-y-5">
+              {post.faqs.map((f) => (
+                <div key={f.question}>
+                  <h3 className="font-bold">{f.question}</h3>
+                  <p className="mt-1 leading-relaxed">{f.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
         <section className="rounded-2xl bg-[#7A002A] text-white p-6 text-center">
           <h2 className="text-2xl font-bold">
             {es ? "¿Lista para enviar la tuya?" : "Ready to send yours?"}
           </h2>
           <p className="mt-3 text-white/90">
             {es
-              ? "Mira las demos en vivo, elige tu diseño y comparte el enlace. Asistido $199. VIP $279."
-              : "See live demos, pick your design and share the link. Assisted $199. VIP $279."}
+              ? "Mira las demos en vivo, elige tu diseño y comparte el enlace. Express $99. Asistido $199. VIP $279."
+              : "See live demos, pick your design and share the link. Express $99. Assisted $199. VIP $279."}
           </p>
           <Link
             href={post.landing.href}
@@ -205,6 +257,36 @@ export default async function BlogPostPage({
           >
             {post.landing.label} →
           </Link>
+        </section>
+        <section className="rounded-2xl border border-[#E7DCC8] bg-white p-6">
+          <p className="font-bold text-[#7A002A]">
+            {es ? "Sobre la autora" : "About the author"}
+          </p>
+          <p className="mt-2 leading-relaxed">
+            {es ? (
+              <>
+                Elena Samaniego, fundadora de Click & Love, escribe estas guías
+                para que las familias bilingües copien el texto que funciona.{" "}
+                <Link
+                  href="/author/elena-samaniego"
+                  className="text-[#7A002A] font-bold underline"
+                >
+                  Lee las guías de etiqueta de Elena →
+                </Link>
+              </>
+            ) : (
+              <>
+                Elena Samaniego, Founder at Click & Love, writes these guides so
+                bilingual families can copy wording that works.{" "}
+                <Link
+                  href="/author/elena-samaniego"
+                  className="text-[#7A002A] font-bold underline"
+                >
+                  Read Elena&apos;s etiquette guides →
+                </Link>
+              </>
+            )}
+          </p>
         </section>
         <p className="text-center">
           <Link
