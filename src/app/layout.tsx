@@ -74,6 +74,7 @@ export default async function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
+              "@id": "https://clickandlove.app/#organization",
               name: "Click & Love",
               url: "https://clickandlove.app/",
               logo: "https://clickandlove.app/logo.png",

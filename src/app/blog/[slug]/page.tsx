@@ -81,9 +81,10 @@ export default async function BlogPostPage({
     datePublished: post.datePublished,
     inLanguage: es ? "es" : "en",
     author: {
-      "@type": "Organization",
-      name: "Click & Love",
-      url: "https://clickandlove.app/",
+      "@type": "Person",
+      "@id": "https://clickandlove.app/author/elena-samaniego#person",
+      name: "Elena Samaniego",
+      url: "https://clickandlove.app/author/elena-samaniego",
     },
     publisher: {
       "@type": "Organization",
@@ -113,6 +114,18 @@ export default async function BlogPostPage({
           <p className="mt-4 text-sm text-white/80">
             {post.datePublished} · {post.readMinutes}{" "}
             {es ? "min de lectura" : "min read"}
+          </p>
+          <p className="mt-2 text-sm text-white/80">
+            {es ? "Por " : "By "}
+            <a
+              href="/author/elena-samaniego"
+              className="font-semibold text-white underline"
+            >
+              Elena Samaniego
+            </a>
+            {es
+              ? " · Fundadora de Click & Love"
+              : " · Founder at Click & Love"}
           </p>
         </div>
       </header>

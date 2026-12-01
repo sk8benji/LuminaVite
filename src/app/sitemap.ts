@@ -59,6 +59,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       },
     },
+    // Página de autora (E-E-A-T, 1 dic 2026): ficha de identidad de Elena
+    {
+      url: `${baseUrl}/author/elena-samaniego`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
     {
       url: `${baseUrl}/demo`,
       lastModified,

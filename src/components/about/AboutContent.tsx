@@ -42,12 +42,13 @@ const COPY = {
       "That is why every Click & Love invitation is handcrafted by our team as a complete service, never an empty template: the design, the music, the RSVPs and the guest list are all handled for you, and there is always a real person to talk to — in English or Spanish.",
     founderSignature: "Elena Samaniego",
     founderSignatureRole: "Founder, Click & Love",
+    founderGuides: "Read Elena's guides on quinceañera etiquette and bilingual invitation wording.",
     glanceTitle: "At a glance",
     glance: [
       {
         icon: "pin",
-        title: "Based in Los Angeles",
-        text: "serving celebrations across the San Fernando Valley and nationwide.",
+        title: "Based in Los Angeles, California",
+        text: "serving celebrations nationwide.",
       },
       {
         icon: "chat",
@@ -118,12 +119,13 @@ const COPY = {
       "Por eso cada invitación de Click & Love la hace nuestro equipo a mano, como un servicio completo, nunca una plantilla vacía: el diseño, la música, las confirmaciones y la lista de invitados quedan en nuestras manos, y siempre hay una persona real con quien hablar — en inglés o en español.",
     founderSignature: "Elena Samaniego",
     founderSignatureRole: "Fundadora, Click & Love",
+    founderGuides: "Lee las guías de Elena sobre etiqueta de quinceañera y redacción bilingüe de invitaciones.",
     glanceTitle: "De un vistazo",
     glance: [
       {
         icon: "pin",
-        title: "Con sede en Los Ángeles",
-        text: "servimos celebraciones en todo San Fernando Valley y en todo el país.",
+        title: "Con sede en Los Ángeles, California",
+        text: "servimos celebraciones en todo el país.",
       },
       {
         icon: "chat",
@@ -279,6 +281,14 @@ export default function AboutContent({ lang }: { lang: "en" | "es" }) {
             </h2>
             <p className="mt-6 text-lg leading-relaxed text-[#5A3C46]">{t.founderBio1}</p>
             <p className="mt-4 text-lg leading-relaxed text-[#5A3C46]">{t.founderBio2}</p>
+            <p className="mt-6 text-lg leading-relaxed text-[#5A3C46]">
+              <a
+                href="/author/elena-samaniego"
+                className="font-semibold text-[#7A002A] underline"
+              >
+                {t.founderGuides}
+              </a>
+            </p>
             <p className="mt-8 font-['Playfair_Display',serif] italic text-2xl font-bold text-[#7A002A]">
               {t.founderSignature}
             </p>

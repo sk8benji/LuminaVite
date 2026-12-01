@@ -42,5 +42,53 @@ export const metadata: Metadata = {
 };
 
 export default function AboutUsPage() {
-  return <AboutContent lang="en" />;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": "https://clickandlove.app/about-us#webpage",
+        url: "https://clickandlove.app/about-us",
+        name: "About Us | Click & Love",
+        mainEntity: { "@id": "https://clickandlove.app/#organization" },
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://clickandlove.app/#organization",
+        name: "Click & Love",
+        legalName: "Click & Love LLC",
+        url: "https://clickandlove.app/",
+        logo: "https://clickandlove.app/logo.png",
+        telephone: "+1-818-918-2519",
+        areaServed: { "@type": "Country", name: "United States" },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Los Angeles",
+          addressRegion: "CA",
+          addressCountry: "US",
+        },
+        founder: { "@id": "https://clickandlove.app/author/elena-samaniego#person" },
+        knowsLanguage: ["en", "es"],
+      },
+      {
+        "@type": "Person",
+        "@id": "https://clickandlove.app/author/elena-samaniego#person",
+        name: "Elena Samaniego",
+        jobTitle: "Founder",
+        image: "https://clickandlove.app/elena-samaniego.webp",
+        worksFor: { "@id": "https://clickandlove.app/#organization" },
+        url: "https://clickandlove.app/author/elena-samaniego",
+        knowsLanguage: ["en", "es"],
+      },
+    ],
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <AboutContent lang="en" />
+    </>
+  );
 }
