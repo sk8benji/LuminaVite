@@ -391,7 +391,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Invitaciones de Quinceañera Digitales vs. Impresas: ¿Cuál Conviene?",
     description:
       "Compara invitaciones de quinceañera digitales e impresas: costo real, velocidad de entrega, confirmación por SMS y cambios de última hora.",
-    datePublished: "2026-11-25",
+    datePublished: "2026-11-20",
     readMinutes: 5,
     lang: "es",
     landing: {

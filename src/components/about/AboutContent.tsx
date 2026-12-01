@@ -1,12 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Camera, Clock, Mail, MapPin, MessagesSquare, Star } from "lucide-react";
 
 // Contenido compartido de About Us (EN) / Nosotros (ES). Textos copiados
 // TAL CUAL de la vista previa aprobada (artefacto about-click-and-love).
 // Las cifras son las que ya publica el sitio (home): 1,200+ familias,
-// 99% RSVP a tiempo, entrega 48h, 5.0. La foto de Elena Samaniego está
-// pendiente (Abraham la pasará); el retrato es un PLACEHOLDER con su
-// nombre, nunca foto de stock.
+// 99% RSVP a tiempo, entrega 48h, 5.0. Foto de Elena Samaniego: la que
+// pasó Abraham (public/elena-samaniego.webp, 640px, ~10 KB).
 
 const PHONE_DISPLAY = "(818) 918-2519";
 const PHONE_TEL = "tel:+18189182519";
@@ -23,7 +23,7 @@ const COPY = {
       "Click & Love is a Los Angeles studio crafting bespoke digital invitations for weddings and quinceañeras — cinematic 3D envelopes, music, and RSVPs your guests confirm by text. No apps, no passwords, no chaos.",
     founderName: "Elena Samaniego",
     founderRole: "Founder",
-    founderPhotoSoon: "Photo coming soon",
+    founderPhotoAlt: "Elena Samaniego, Founder of Click & Love",
     rsvpLabel: "RSVP on time",
     rsvpValue: "99%",
     ctaFounder: "Meet our founder",
@@ -42,12 +42,13 @@ const COPY = {
       "That is why every Click & Love invitation is handcrafted by our team as a complete service, never an empty template: the design, the music, the RSVPs and the guest list are all handled for you, and there is always a real person to talk to — in English or Spanish.",
     founderSignature: "Elena Samaniego",
     founderSignatureRole: "Founder, Click & Love",
+    founderGuides: "Read Elena's guides on quinceañera etiquette and bilingual invitation wording.",
     glanceTitle: "At a glance",
     glance: [
       {
         icon: "pin",
-        title: "Based in Los Angeles",
-        text: "serving celebrations across the San Fernando Valley and nationwide.",
+        title: "Based in Los Angeles, California",
+        text: "serving celebrations nationwide.",
       },
       {
         icon: "chat",
@@ -99,7 +100,7 @@ const COPY = {
       "Click & Love es un estudio de Los Ángeles que crea invitaciones digitales a medida para bodas y quinceañeras — sobres 3D cinematográficos, música y confirmaciones que tus invitados confirman por texto. Sin apps, sin contraseñas, sin caos.",
     founderName: "Elena Samaniego",
     founderRole: "Fundadora",
-    founderPhotoSoon: "Foto próximamente",
+    founderPhotoAlt: "Elena Samaniego, fundadora de Click & Love",
     rsvpLabel: "RSVP a tiempo",
     rsvpValue: "99%",
     ctaFounder: "Conoce a nuestra fundadora",
@@ -118,12 +119,13 @@ const COPY = {
       "Por eso cada invitación de Click & Love la hace nuestro equipo a mano, como un servicio completo, nunca una plantilla vacía: el diseño, la música, las confirmaciones y la lista de invitados quedan en nuestras manos, y siempre hay una persona real con quien hablar — en inglés o en español.",
     founderSignature: "Elena Samaniego",
     founderSignatureRole: "Fundadora, Click & Love",
+    founderGuides: "Lee las guías de Elena sobre etiqueta de quinceañera y redacción bilingüe de invitaciones.",
     glanceTitle: "De un vistazo",
     glance: [
       {
         icon: "pin",
-        title: "Con sede en Los Ángeles",
-        text: "servimos celebraciones en todo San Fernando Valley y en todo el país.",
+        title: "Con sede en Los Ángeles, California",
+        text: "servimos celebraciones en todo el país.",
       },
       {
         icon: "chat",
@@ -223,11 +225,14 @@ export default function AboutContent({ lang }: { lang: "en" | "es" }) {
               <p className="mt-1 text-xs tracking-[0.25em] uppercase text-[#7A002A] font-semibold">
                 {t.founderRole}
               </p>
-              <p className="mt-2 text-sm text-[#8A6B76]">{t.founderPhotoSoon}</p>
-              {/* Placeholder con su nombre — NUNCA foto de stock como si fuera ella */}
-              <div className="mt-8 mx-auto w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-[#EADFD8] flex items-center justify-center">
-                <span className="text-6xl sm:text-7xl font-bold text-[#7A002A]">ES</span>
-              </div>
+              <Image
+                src="/elena-samaniego.webp"
+                alt={t.founderPhotoAlt}
+                width={640}
+                height={640}
+                priority
+                className="mt-8 mx-auto w-56 h-56 sm:w-64 sm:h-64 rounded-full object-cover"
+              />
             </div>
             <div className="relative z-10 -mt-12 ml-2 sm:ml-4 mr-10 sm:mr-16 rounded-2xl bg-white shadow-[0_20px_50px_rgba(43,10,24,0.15)] p-5">
               <div className="flex items-center justify-between">
@@ -276,6 +281,14 @@ export default function AboutContent({ lang }: { lang: "en" | "es" }) {
             </h2>
             <p className="mt-6 text-lg leading-relaxed text-[#5A3C46]">{t.founderBio1}</p>
             <p className="mt-4 text-lg leading-relaxed text-[#5A3C46]">{t.founderBio2}</p>
+            <p className="mt-6 text-lg leading-relaxed text-[#5A3C46]">
+              <a
+                href="/author/elena-samaniego"
+                className="font-semibold text-[#7A002A] underline"
+              >
+                {t.founderGuides}
+              </a>
+            </p>
             <p className="mt-8 font-['Playfair_Display',serif] italic text-2xl font-bold text-[#7A002A]">
               {t.founderSignature}
             </p>
