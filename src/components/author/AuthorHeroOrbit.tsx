@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 
 // Hero de autora estilo "About Us 05 Orbit", adaptado a Elena Samaniego.
-// La foto es la real de /about-us (public/elena-samaniego.webp), NO la de
+// La foto es la real de /about-us (public/elena-samaniego-v2.webp), NO la de
 // Unsplash del diseño original. Los stats son las cifras que ya publica el
 // sitio (1,200+ familias, 99% RSVP, 48h) — NO seguidores inventados.
 // El marquee no lleva logos falsos de partners: son las colecciones reales
@@ -79,10 +79,11 @@ export default function AuthorHeroOrbit() {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
           <Image
-            src="/elena-samaniego.webp"
+            src="/elena-samaniego-v2.webp"
             alt="Elena Samaniego"
             fill
             priority
+            sizes="(max-width: 1024px) 100vw, 660px"
             className="object-cover object-center"
           />
           <div className="absolute bottom-[16px] left-[16px] right-[16px] bg-white rounded-[16px] p-[16px_20px] flex items-center justify-between shadow-lg">

@@ -75,7 +75,7 @@ export default function NosotrosPage() {
         "@id": "https://clickandlove.app/author/elena-samaniego#person",
         name: "Elena Samaniego",
         jobTitle: "Founder",
-        image: "https://clickandlove.app/elena-samaniego.webp",
+        image: "https://clickandlove.app/elena-samaniego-v2.webp",
         worksFor: { "@id": "https://clickandlove.app/#organization" },
         url: "https://clickandlove.app/author/elena-samaniego",
         knowsLanguage: ["en", "es"],

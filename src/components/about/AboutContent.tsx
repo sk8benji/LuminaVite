@@ -6,7 +6,7 @@ import { Camera, Clock, Mail, MapPin, MessagesSquare, Star } from "lucide-react"
 // TAL CUAL de la vista previa aprobada (artefacto about-click-and-love).
 // Las cifras son las que ya publica el sitio (home): 1,200+ familias,
 // 99% RSVP a tiempo, entrega 48h, 5.0. Foto de Elena Samaniego: la que
-// pasó Abraham (public/elena-samaniego.webp, 640px, ~10 KB).
+// pasó Abraham (public/elena-samaniego-v2.webp, 1200px, ~20 KB).
 
 const PHONE_DISPLAY = "(818) 918-2519";
 const PHONE_TEL = "tel:+18189182519";
@@ -226,10 +226,10 @@ export default function AboutContent({ lang }: { lang: "en" | "es" }) {
                 {t.founderRole}
               </p>
               <Image
-                src="/elena-samaniego.webp"
+                src="/elena-samaniego-v2.webp"
                 alt={t.founderPhotoAlt}
-                width={640}
-                height={640}
+                width={1200}
+                height={1200}
                 priority
                 className="mt-8 mx-auto w-56 h-56 sm:w-64 sm:h-64 rounded-full object-cover"
               />
