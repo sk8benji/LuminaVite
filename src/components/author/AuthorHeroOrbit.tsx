@@ -87,9 +87,9 @@ export default function AuthorHeroOrbit() {
           />
           <div className="absolute bottom-[16px] left-[16px] right-[16px] bg-white rounded-[16px] p-[16px_20px] flex items-center justify-between shadow-lg">
             <div>
-              <h3 className="text-[17px] font-[700] text-[#111] leading-tight">
+              <h1 className="text-[17px] font-[700] text-[#111] leading-tight">
                 Elena Samaniego
-              </h3>
+              </h1>
               <p className="text-[13px] text-[#888] mt-0.5">
                 Founder &amp; Event Etiquette Specialist at Click &amp; Love
               </p>
@@ -166,10 +166,10 @@ export default function AuthorHeroOrbit() {
                 Her writing focuses on clear, copy-and-paste etiquette for
                 dual-language celebrations — covering traditional Catholic Mass
                 phrasing, <em>padrinos de honor</em> credits,{" "}
-                <em>lluvia de sobres</em> wording, and SMS RSVP workflows. She
-                writes these guides so bilingual families can copy wording that
-                works — formal Mass phrasing, padrinos credits, gift lines and
-                SMS confirmations — instead of guessing what to write.
+                <em>lluvia de sobres</em> wording, and SMS RSVP workflows — so
+                bilingual families can copy wording that works — formal Mass
+                phrasing, padrinos credits, gift lines and SMS confirmations —
+                instead of guessing what to write.
               </p>
             </div>
           </div>
