@@ -9,37 +9,6 @@ import type { BlogPost } from "@/lib/blog-posts";
 // Colores de marca (vino #7A002A, dorado #FFD166). Sin framer-motion:
 // la entrada escalonada se hace con IntersectionObserver + transiciones CSS.
 
-const POST_META: Record<string, { image: string; category: string }> = {
-  "how-to-collect-wedding-photos-from-guests": {
-    image: "/blog/wedding-photos-guests.jpg",
-    category: "Guest Photos",
-  },
-  "quinceanera-invitation-wording-examples": {
-    image: "/blog/quinceanera-wording.jpg",
-    category: "Wording",
-  },
-  "best-google-photos-alternatives-for-events": {
-    image: "/blog/google-photos-alternatives.jpg",
-    category: "Guest Photos",
-  },
-  "how-to-track-event-rsvps-via-sms": {
-    image: "/blog/rsvp-sms.jpg",
-    category: "RSVP",
-  },
-  "how-to-make-guests-rsvp-on-time": {
-    image: "/blog/rsvp-on-time.jpg",
-    category: "RSVP",
-  },
-  "how-to-send-text-message-invitations": {
-    image: "/blog/text-message-invitations.jpg",
-    category: "SMS",
-  },
-  "invitaciones-de-quinceanera-digitales-vs-impresas": {
-    image: "/blog/quinceanera-digital-vs-impresa.jpg",
-    category: "Quinceañera",
-  },
-};
-
 function Reveal({
   children,
   delay = 0,
@@ -142,11 +111,6 @@ export default function BlogArticlesSection({ posts }: { posts: BlogPost[] }) {
 
   if (!featured) return null;
 
-  const featuredMeta = POST_META[featured.slug] ?? {
-    image: "",
-    category: "Guide",
-  };
-
   return (
     <section
       id="articles-section"
@@ -193,14 +157,14 @@ export default function BlogArticlesSection({ posts }: { posts: BlogPost[] }) {
               <span className="w-full h-[370px] overflow-hidden relative block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={featuredMeta.image}
+                  src={featured.image}
                   alt={featured.title}
                   className="w-full h-full object-cover transition-all duration-[800ms] ease-out group-hover:scale-105 group-hover:rotate-1"
                 />
               </span>
               <span className="flex flex-col p-6 sm:p-8 items-start gap-12 sm:gap-[64px] self-stretch justify-between flex-1">
                 <span className="flex flex-col items-start gap-4">
-                  <TagRow category={featuredMeta.category} />
+                  <TagRow category={featured.category} />
                   <span className="text-sm text-[#8A6B76]">
                     {featured.datePublished} · {featured.readMinutes} min read
                   </span>
@@ -220,10 +184,6 @@ export default function BlogArticlesSection({ posts }: { posts: BlogPost[] }) {
           <div className="w-full lg:w-[644px] flex flex-col gap-6">
             {stacked.map((post, idx) => {
               const id = idx + 2;
-              const meta = POST_META[post.slug] ?? {
-                image: "",
-                category: "Guide",
-              };
               return (
                 <Reveal key={post.slug} delay={0.45 + idx * 0.15} from="x">
                   <Link
@@ -234,14 +194,14 @@ export default function BlogArticlesSection({ posts }: { posts: BlogPost[] }) {
                     <span className="w-full sm:w-[260px] h-[200px] sm:h-auto overflow-hidden relative shrink-0 block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={meta.image}
+                        src={post.image}
                         alt={post.title}
                         className="w-full h-full object-cover transition-all duration-[800ms] ease-out group-hover:scale-105 group-hover:rotate-1"
                       />
                     </span>
                     <span className="flex flex-col p-6 sm:p-8 items-start gap-8 justify-between flex-1">
                       <span className="flex flex-col items-start gap-4">
-                        <TagRow category={meta.category} />
+                        <TagRow category={post.category} />
                         <span className="text-sm text-[#8A6B76]">
                           {post.datePublished} · {post.readMinutes} min read
                         </span>
@@ -272,10 +232,6 @@ export default function BlogArticlesSection({ posts }: { posts: BlogPost[] }) {
               </h3>
             </Reveal>
             {more.map((post, idx) => {
-              const meta = POST_META[post.slug] ?? {
-                image: "",
-                category: "Guide",
-              };
               return (
                 <Reveal key={post.slug} delay={0.2 + idx * 0.15} from="x">
                   <Link
@@ -285,13 +241,13 @@ export default function BlogArticlesSection({ posts }: { posts: BlogPost[] }) {
                     <span className="w-[120px] sm:w-[180px] shrink-0 overflow-hidden relative block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={meta.image}
+                        src={post.image}
                         alt={post.title}
                         className="w-full h-full object-cover transition-all duration-[800ms] ease-out group-hover:scale-105 group-hover:rotate-1"
                       />
                     </span>
                     <span className="flex flex-col p-5 sm:p-6 items-start gap-2 justify-center flex-1 min-w-0">
-                      <TagRow category={meta.category} />
+                      <TagRow category={post.category} />
                       <span className="text-sm text-[#8A6B76]">
                         {post.datePublished} · {post.readMinutes} min read
                       </span>

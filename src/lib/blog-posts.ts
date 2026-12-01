@@ -11,12 +11,15 @@ export type BlogSection = {
   bullets?: string[];
   table?: { headers: string[]; rows: string[][] };
   quotes?: string[];
+  figure?: { src: string; alt: string; caption: string };
 };
 
 export type BlogPost = {
   slug: string;
   title: string;
   description: string;
+  image: string;
+  category: string;
   datePublished: string;
   dateModified?: string;
   readMinutes: number;
@@ -30,6 +33,8 @@ export type BlogPost = {
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "how-to-collect-wedding-photos-from-guests",
+    image: "/blog/wedding-photos-guests.jpg",
+    category: "Guest Photos",
     title: "How to Collect Wedding Photos from Guests",
     description:
       "Ask guests to scan a QR code or open a link and upload their wedding photos, no app needed. See the live wall, then download the photos in a ZIP.",
@@ -99,6 +104,8 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "quinceanera-invitation-wording-examples",
+    image: "/blog/xv-estrella-008.jpg",
+    category: "Wording",
     title: "Quinceañera Invitation Wording Examples",
     description:
       "Wording examples for quinceañera invitations in English and Spanish: formal, family and casual texts you can copy, plus what every invitation must include.",
@@ -160,6 +167,11 @@ export const BLOG_POSTS: BlogPost[] = [
           "Mr. and Mrs. García, together with the padrinos de honor, Mr. and Mrs. Ruiz, request the honor of your presence at the Quinceañera of their daughter, Sofía García, on Saturday, June 12th, 2027, at six in the evening, at St. Mary Church. Reception to follow at the Rosewood Ballroom. Kindly confirm your attendance through the invitation link. Formal attire requested.",
           "Los señores García, junto con los padrinos de honor, los señores Ruiz, tienen el honor de invitarle a la celebración de los quince años de su hija, Sofía García, el sábado 12 de junio de 2027, a las seis de la tarde, en la iglesia Santa María. Recepción a continuación en el salón Rosewood. Favor de confirmar su asistencia por el enlace de la invitación. Vestimenta formal.",
         ],
+        figure: {
+          src: "/blog/xv-aliyah-035.jpg",
+          alt: "Quinceañera in a blush pink gown holding a bouquet",
+          caption: "A formal portrait in blush pink — the invitation names the hosts, the padrinos de honor and the venues in one text.",
+        },
       },
       {
         heading: "Warm and family wording",
@@ -169,6 +181,11 @@ export const BLOG_POSTS: BlogPost[] = [
         quotes: [
           "With hearts full of joy, our family invites you to celebrate fifteen years of Sofía. Join us for mass, the waltz and a night of dancing on Saturday, June 12th, 2027, at six in the evening. Your presence is the best gift. Please confirm through the invitation link so we can save your seats. See a design that fits this tone in the [Vintage Quinceanera demo](https://clickandlove.app/demo/isabella-xv).",
         ],
+        figure: {
+          src: "/blog/xv-rose-084.jpg",
+          alt: "Quinceañera in a light pink gown smiling over her shoulder",
+          caption: "Warm wording fits a joyful celebration — one warm sentence, the facts, and the RSVP link.",
+        },
       },
       {
         heading: "What do you write about gifts and lluvia de sobres?",
@@ -210,6 +227,11 @@ export const BLOG_POSTS: BlogPost[] = [
           "Kindly note that blush pink and gold are reserved for the quinceañera and her court of honor. Guests are welcome in any other color.",
           "Les pedimos amablemente tener en cuenta que el rosa y el dorado están reservados para la quinceañera y su corte de honor. Los invitados pueden vestir cualquier otro color.",
         ],
+        figure: {
+          src: "/blog/xv-kimberly-202.jpg",
+          alt: "Quinceañera in a dark green velvet gown",
+          caption: "Name the reserved colors on the invitation — here, deep green is the quinceañera’s color.",
+        },
       },
       {
         heading: "What should you write in a text message invitation?",
@@ -255,6 +277,8 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "best-google-photos-alternatives-for-events",
+    image: "/blog/google-photos-alternatives.jpg",
+    category: "Guest Photos",
     title: "Best Google Photos Alternatives for Events",
     description:
       "Google Photos shared albums work, but event guests need accounts and there is no live wall. Compare Kululu, Fotify and Click & Love for weddings and parties.",
@@ -311,6 +335,8 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "how-to-track-event-rsvps-via-sms",
+    image: "/blog/rsvp-sms.jpg",
+    category: "RSVP",
     title: "How to Track Event RSVPs via SMS",
     description:
       "Stop calling every guest. Send the invitation by text, let guests confirm from their phones, and watch every reply live in one panel with passes per family.",
@@ -359,6 +385,8 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "how-to-make-guests-rsvp-on-time",
+    image: "/blog/rsvp-on-time.jpg",
+    category: "RSVP",
     title: "How to Make Guests RSVP on Time",
     description:
       "Guests ignore deadlines until you remind them where they already look: their phones. Set one deadline, send SMS reminders only to the pending list, and close the count on time.",
@@ -408,6 +436,8 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "how-to-send-text-message-invitations",
+    image: "/blog/text-message-invitations.jpg",
+    category: "SMS",
     title:
       "How to Send Text Message Invitations with Live RSVP for Your Next Event",
     description:
@@ -480,6 +510,8 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "invitaciones-de-quinceanera-digitales-vs-impresas",
+    image: "/blog/quinceanera-digital-vs-impresa.jpg",
+    category: "Quinceañera",
     title:
       "Invitaciones de Quinceañera Digitales vs. Impresas: ¿Cuál Conviene?",
     description:
