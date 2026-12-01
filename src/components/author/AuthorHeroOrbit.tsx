@@ -71,7 +71,7 @@ export default function AuthorHeroOrbit() {
       <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-[32px] items-stretch">
         {/* Columna izquierda — tarjeta de foto */}
         <motion.div
-          className="relative h-[600px] rounded-[24px] overflow-hidden border border-white/60 shadow-sm"
+          className="relative h-[600px] lg:h-auto lg:min-h-[600px] rounded-[24px] overflow-hidden border border-white/60 shadow-sm"
           variants={fadeUpVariants}
           initial="hidden"
           whileInView="visible"
@@ -119,7 +119,7 @@ export default function AuthorHeroOrbit() {
 
         {/* Columna derecha — panel de historia */}
         <motion.div
-          className="bg-white rounded-[24px] p-[40px_44px] relative overflow-hidden flex flex-col justify-between shadow-sm h-auto lg:h-[600px]"
+          className="bg-white rounded-[24px] p-[40px_44px] relative overflow-hidden flex flex-col justify-between shadow-sm h-auto lg:min-h-[600px]"
           variants={fadeUpVariants}
           initial="hidden"
           whileInView="visible"
