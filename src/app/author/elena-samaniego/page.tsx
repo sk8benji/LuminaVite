@@ -4,7 +4,7 @@ import AuthorHeroOrbit from "@/components/author/AuthorHeroOrbit";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 
 // Página de autora — ficha de identidad verificable (E-E-A-T).
-// La foto es la misma que en /about-us (public/elena-samaniego.webp).
+// La foto es la misma que en /about-us (public/elena-samaniego-v2.webp).
 // sameAs: solo /about-us por ahora — los perfiles personales de Elena
 // (LinkedIn / Instagram profesional) van aquí cuando Abraham pase las URLs
 // reales. NO inventar URLs de perfiles.
@@ -86,7 +86,7 @@ export default function ElenaSamaniegoAuthorPage() {
         description:
           "Founder of Click & Love in Los Angeles, specializing in bilingual quinceañera and wedding invitation wording, event etiquette, and SMS RSVP management.",
         url: "https://clickandlove.app/author/elena-samaniego",
-        image: "https://clickandlove.app/elena-samaniego.webp",
+        image: "https://clickandlove.app/elena-samaniego-v2.webp",
         worksFor: {
           "@type": "Organization",
           "@id": "https://clickandlove.app/#organization",
