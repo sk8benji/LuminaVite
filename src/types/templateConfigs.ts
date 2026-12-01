@@ -122,6 +122,26 @@ export interface ElegantRoseConfig {
   despedidaTituloEn?: string;
   musicaEncabezado?: string;
   musicaEncabezadoEn?: string;
+  /** Fondos de sección editables (Abraham, 1 dic 2026). Sin tocar = el fondo
+      de hoy; color solo = sólido en vez de la imagen; imagen sola = reemplaza
+      la imagen de hoy; ambas = imagen encima, color detrás. Vaciar = default. */
+  fondoGeneral?: string;
+  musicaFondoColor?: string;
+  musicaFondoImagen?: string;
+  dedicatoriaFondoColor?: string;
+  dedicatoriaFondoImagen?: string;
+  historiaFondoColor?: string;
+  historiaFondoImagen?: string;
+  countdownFondoColor?: string;
+  countdownFondoImagen?: string;
+  itinerarioFondoColor?: string;
+  itinerarioFondoImagen?: string;
+  corteFondoColor?: string;
+  corteFondoImagen?: string;
+  detailsFondoColor?: string;
+  detailsFondoImagen?: string;
+  rsvpFondoColor?: string;
+  rsvpFondoImagen?: string;
 }
 
 export interface FairytaleChateauConfig {

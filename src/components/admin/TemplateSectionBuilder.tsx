@@ -77,6 +77,14 @@ interface TemplateSectionBuilderProps {
       | "corteFotoDamas"
       | "corteFotoChambelanes"
       | "fotoFondoSobre"
+      | "musicaFondoImagen"
+      | "dedicatoriaFondoImagen"
+      | "historiaFondoImagen"
+      | "countdownFondoImagen"
+      | "itinerarioFondoImagen"
+      | "corteFondoImagen"
+      | "detailsFondoImagen"
+      | "rsvpFondoImagen"
       | `hitoFoto_${number}`,
     mediaType?: "images" | "audio"
   ) => Promise<void>;
@@ -238,6 +246,141 @@ function MapShortLinkTester({
             ? "Generando enlace corto optimizado..."
             : "Escribe la dirección, nombre o enlace para generar el link de mapas para SMS."}
         </p>
+      )}
+    </div>
+  );
+}
+
+// Editor del fondo de una sección (Elegant Rose, Abraham 1 dic 2026):
+// color (picker + hex) e imagen (subida a S3 + URL + miniatura). Sin tocar =
+// el fondo de hoy; "Quitar" vacía el campo y vuelve el default. Con soloColor
+// solo se edita el color (fondo general de la invitación).
+function FondoSeccionEditor({
+  titulo,
+  descripcion,
+  colorValue,
+  onColorChange,
+  imagenValue,
+  onImagenChange,
+  uploadKey,
+  uploadingS3,
+  uploadingField,
+  uploadEstado,
+  handleFileUpload,
+  soloColor = false,
+}: {
+  titulo: string;
+  descripcion: string;
+  colorValue?: string;
+  onColorChange: (v: string) => void;
+  imagenValue?: string;
+  onImagenChange?: (v: string) => void;
+  uploadKey?:
+    | "musicaFondoImagen"
+    | "dedicatoriaFondoImagen"
+    | "historiaFondoImagen"
+    | "countdownFondoImagen"
+    | "itinerarioFondoImagen"
+    | "corteFondoImagen"
+    | "detailsFondoImagen"
+    | "rsvpFondoImagen";
+  uploadingS3: boolean;
+  uploadingField: string | null;
+  uploadEstado?: { field: string; estado: "ok" | "error"; mensaje?: string } | null;
+  handleFileUpload: (
+    e: React.ChangeEvent<HTMLInputElement>,
+    field:
+      | "musicaFondoImagen"
+      | "dedicatoriaFondoImagen"
+      | "historiaFondoImagen"
+      | "countdownFondoImagen"
+      | "itinerarioFondoImagen"
+      | "corteFondoImagen"
+      | "detailsFondoImagen"
+      | "rsvpFondoImagen"
+  ) => Promise<void>;
+  soloColor?: boolean;
+}) {
+  const pickerColor = /^#[0-9a-fA-F]{6}$/.test(colorValue || "")
+    ? (colorValue as string)
+    : "#1C1016";
+  const subiendo = uploadingS3 && uploadingField === uploadKey;
+  return (
+    <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+      <p className="text-xs font-bold text-gray-700">{titulo}</p>
+      <p className="text-[11px] text-gray-500">{descripcion}</p>
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          value={pickerColor}
+          onChange={(e) => onColorChange(e.target.value)}
+          className="w-10 h-10 rounded-xl border border-stone-300 cursor-pointer p-0.5 bg-white shrink-0"
+        />
+        <input
+          type="text"
+          value={colorValue || ""}
+          onChange={(e) => onColorChange(e.target.value)}
+          placeholder="#1C1016 (vacío = fondo de hoy)"
+          className="px-2.5 py-1.5 bg-white border border-stone-200 rounded-xl text-xs font-mono uppercase w-36"
+        />
+        {colorValue && (
+          <button
+            type="button"
+            onClick={() => onColorChange("")}
+            className="text-[11px] font-bold text-red-600 hover:underline"
+          >
+            Quitar color
+          </button>
+        )}
+      </div>
+      {!soloColor && uploadKey && (
+        <div className="flex flex-wrap items-center gap-2">
+          {imagenValue ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <MiniaturaConMeta url={imagenValue} alt={titulo} imgClassName="w-20 h-14 object-cover rounded-xl border-2 border-white shadow-md shrink-0" />
+          ) : (
+            <div className="w-20 h-14 rounded-xl bg-stone-100 flex items-center justify-center text-stone-400 shrink-0">
+              <ImageIcon className="w-6 h-6" />
+            </div>
+          )}
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7A002A] text-white text-xs font-bold hover:bg-[#600021] transition cursor-pointer shadow-xs">
+            {subiendo ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Upload className="w-3.5 h-3.5" />
+            )}
+            <span>{subiendo ? "Subiendo..." : "Cambiar imagen"}</span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => handleFileUpload(e, uploadKey)}
+              disabled={uploadingS3}
+              className="hidden"
+            />
+          </label>
+          {uploadEstado?.field === uploadKey && uploadEstado.estado === "ok" && (
+            <span className="text-[11px] font-bold text-emerald-700">✓ Imagen subida</span>
+          )}
+          {uploadEstado?.field === uploadKey && uploadEstado.estado === "error" && (
+            <span className="text-[11px] font-bold text-red-600">✗ {uploadEstado.mensaje || "Error al subir"}</span>
+          )}
+          <input
+            type="text"
+            value={imagenValue || ""}
+            onChange={(e) => onImagenChange?.(e.target.value)}
+            placeholder="O pega un enlace de imagen..."
+            className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-700"
+          />
+          {imagenValue && (
+            <button
+              type="button"
+              onClick={() => onImagenChange?.("")}
+              className="text-[11px] font-bold text-red-600 hover:underline"
+            >
+              Quitar imagen
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
@@ -927,6 +1070,23 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "portada" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <FondoSeccionEditor
+                          titulo="Fondo general de la invitación"
+                          descripcion="El color de fondo de toda la invitación (hoy #1C1016). La foto del héroe se cambia en la foto de portada de arriba. Vaciar vuelve al color de hoy."
+                          colorValue={(formData.configPlantilla as any)?.fondoGeneral}
+                          onColorChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.fondoGeneral = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          soloColor
+                          uploadingS3={uploadingS3}
+                          uploadingField={uploadingField}
+                          uploadEstado={uploadEstado}
+                          handleFileUpload={handleFileUpload}
+                        />
+                      )}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
@@ -1320,6 +1480,29 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "dedicatoria" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <FondoSeccionEditor
+                          titulo="Fondo de la sección Dedicatoria"
+                          descripcion="Hoy: imagen de rosas blancas con velo oscuro. Sin tocar, el fondo de hoy. Un color reemplaza la imagen; una imagen reemplaza la de hoy; con ambos, la imagen manda y el color queda detrás. Vaciar vuelve al fondo de hoy."
+                          colorValue={(formData.configPlantilla as any)?.dedicatoriaFondoColor}
+                          onColorChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.dedicatoriaFondoColor = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          imagenValue={(formData.configPlantilla as any)?.dedicatoriaFondoImagen}
+                          onImagenChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.dedicatoriaFondoImagen = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          uploadKey="dedicatoriaFondoImagen"
+                          uploadingS3={uploadingS3}
+                          uploadingField={uploadingField}
+                          uploadEstado={uploadEstado}
+                          handleFileUpload={handleFileUpload}
+                        />
+                      )}
                                             {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
                         <div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1568,6 +1751,29 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "rsvp" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <FondoSeccionEditor
+                          titulo="Fondo de la sección RSVP"
+                          descripcion="Hoy: imagen de pétalos de rosa. Sin tocar, el fondo de hoy. Un color reemplaza la imagen; una imagen reemplaza la de hoy; con ambos, la imagen manda y el color queda detrás. Vaciar vuelve al fondo de hoy."
+                          colorValue={(formData.configPlantilla as any)?.rsvpFondoColor}
+                          onColorChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.rsvpFondoColor = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          imagenValue={(formData.configPlantilla as any)?.rsvpFondoImagen}
+                          onImagenChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.rsvpFondoImagen = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          uploadKey="rsvpFondoImagen"
+                          uploadingS3={uploadingS3}
+                          uploadingField={uploadingField}
+                          uploadEstado={uploadEstado}
+                          handleFileUpload={handleFileUpload}
+                        />
+                      )}
                       <p className="text-xs text-stone-500">
                         Personaliza los títulos de la tarjeta de confirmación. Si un campo queda vacío, ese texto no aparece en la invitación.
                       </p>
@@ -2047,6 +2253,29 @@ export default function TemplateSectionBuilder({
                   {sec.id === "dressCode" && (
                     <div className="space-y-4">
                       {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <FondoSeccionEditor
+                          titulo="Fondo de la sección Details (Vestimenta, Regalos y Hospedaje)"
+                          descripcion="Hoy: imagen de bouquet de rosas. Es un solo fondo para Vestimenta, Regalos y Hospedaje. Sin tocar, el fondo de hoy. Un color reemplaza la imagen; una imagen reemplaza la de hoy; con ambos, la imagen manda y el color queda detrás. Vaciar vuelve al fondo de hoy."
+                          colorValue={(formData.configPlantilla as any)?.detailsFondoColor}
+                          onColorChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.detailsFondoColor = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          imagenValue={(formData.configPlantilla as any)?.detailsFondoImagen}
+                          onImagenChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.detailsFondoImagen = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          uploadKey="detailsFondoImagen"
+                          uploadingS3={uploadingS3}
+                          uploadingField={uploadingField}
+                          uploadEstado={uploadEstado}
+                          handleFileUpload={handleFileUpload}
+                        />
+                      )}
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
                         <div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
@@ -2394,6 +2623,29 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "itinerario" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <FondoSeccionEditor
+                          titulo="Fondo de la sección Plan de la Fiesta"
+                          descripcion="Hoy: la foto de portada (la misma del héroe). Sin tocar, el fondo de hoy. Un color reemplaza la imagen; una imagen reemplaza la de hoy; con ambos, la imagen manda y el color queda detrás. Vaciar vuelve al fondo de hoy."
+                          colorValue={(formData.configPlantilla as any)?.itinerarioFondoColor}
+                          onColorChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.itinerarioFondoColor = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          imagenValue={(formData.configPlantilla as any)?.itinerarioFondoImagen}
+                          onImagenChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.itinerarioFondoImagen = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          uploadKey="itinerarioFondoImagen"
+                          uploadingS3={uploadingS3}
+                          uploadingField={uploadingField}
+                          uploadEstado={uploadEstado}
+                          handleFileUpload={handleFileUpload}
+                        />
+                      )}
                       {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
                         <div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2790,6 +3042,29 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "corteHonor" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <FondoSeccionEditor
+                          titulo="Fondo de la sección Corte de Honor"
+                          descripcion="Hoy: imagen de rosas crema. Sin tocar, el fondo de hoy. Un color reemplaza la imagen; una imagen reemplaza la de hoy; con ambos, la imagen manda y el color queda detrás. Vaciar vuelve al fondo de hoy."
+                          colorValue={(formData.configPlantilla as any)?.corteFondoColor}
+                          onColorChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.corteFondoColor = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          imagenValue={(formData.configPlantilla as any)?.corteFondoImagen}
+                          onImagenChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.corteFondoImagen = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          uploadKey="corteFondoImagen"
+                          uploadingS3={uploadingS3}
+                          uploadingField={uploadingField}
+                          uploadEstado={uploadEstado}
+                          handleFileUpload={handleFileUpload}
+                        />
+                      )}
                       {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
                         <div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3334,6 +3609,29 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "cuentaRegresiva" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <FondoSeccionEditor
+                          titulo="Fondo de la sección Cuenta Regresiva"
+                          descripcion="Hoy: imagen de rosas blancas. Sin tocar, el fondo de hoy. Un color reemplaza la imagen; una imagen reemplaza la de hoy; con ambos, la imagen manda y el color queda detrás. Vaciar vuelve al fondo de hoy."
+                          colorValue={(formData.configPlantilla as any)?.countdownFondoColor}
+                          onColorChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.countdownFondoColor = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          imagenValue={(formData.configPlantilla as any)?.countdownFondoImagen}
+                          onImagenChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.countdownFondoImagen = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          uploadKey="countdownFondoImagen"
+                          uploadingS3={uploadingS3}
+                          uploadingField={uploadingField}
+                          uploadEstado={uploadEstado}
+                          handleFileUpload={handleFileUpload}
+                        />
+                      )}
                       <div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
@@ -3443,6 +3741,29 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "musica" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <FondoSeccionEditor
+                          titulo="Fondo de la sección Música"
+                          descripcion="Hoy: imagen de rosas blancas. Sin tocar, el fondo de hoy. Un color reemplaza la imagen; una imagen reemplaza la de hoy; con ambos, la imagen manda y el color queda detrás. Vaciar vuelve al fondo de hoy."
+                          colorValue={(formData.configPlantilla as any)?.musicaFondoColor}
+                          onColorChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.musicaFondoColor = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          imagenValue={(formData.configPlantilla as any)?.musicaFondoImagen}
+                          onImagenChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.musicaFondoImagen = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          uploadKey="musicaFondoImagen"
+                          uploadingS3={uploadingS3}
+                          uploadingField={uploadingField}
+                          uploadEstado={uploadEstado}
+                          handleFileUpload={handleFileUpload}
+                        />
+                      )}
                       {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
                         <div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3587,6 +3908,29 @@ export default function TemplateSectionBuilder({
                   ────────────────────────────────────────────────────────── */}
                   {sec.id === "historia" && (
                     <div className="space-y-4">
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <FondoSeccionEditor
+                          titulo="Fondo de la sección Historia / Growing Up"
+                          descripcion="Hoy: foto del castillo. Sin tocar, el fondo de hoy. Un color reemplaza la imagen; una imagen reemplaza la de hoy; con ambos, la imagen manda y el color queda detrás. Vaciar vuelve al fondo de hoy."
+                          colorValue={(formData.configPlantilla as any)?.historiaFondoColor}
+                          onColorChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.historiaFondoColor = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          imagenValue={(formData.configPlantilla as any)?.historiaFondoImagen}
+                          onImagenChange={(v) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.historiaFondoImagen = v;
+                            updateField("configPlantilla", cp);
+                          }}
+                          uploadKey="historiaFondoImagen"
+                          uploadingS3={uploadingS3}
+                          uploadingField={uploadingField}
+                          uploadEstado={uploadEstado}
+                          handleFileUpload={handleFileUpload}
+                        />
+                      )}
                       <p className="text-xs text-gray-500">
                         Los marcos de película de "Growing Up": cambia la foto, la fecha, el título y el texto de cada hito en español e inglés. Sin hitos guardados se muestran los 5 originales del template.
                       </p>

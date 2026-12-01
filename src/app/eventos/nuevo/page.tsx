@@ -676,6 +676,14 @@ function NuevoEventoContent() {
       | "corteFotoDamas"
       | "corteFotoChambelanes"
       | "fotoFondoSobre"
+      | "musicaFondoImagen"
+      | "dedicatoriaFondoImagen"
+      | "historiaFondoImagen"
+      | "countdownFondoImagen"
+      | "itinerarioFondoImagen"
+      | "corteFondoImagen"
+      | "detailsFondoImagen"
+      | "rsvpFondoImagen"
       | `hitoFoto_${number}`,
     mediaType: "images" | "audio" = "images"
   ) => {
@@ -782,12 +790,12 @@ function NuevoEventoContent() {
           ...prev,
           corteHonorJson: { ...(prev.corteHonorJson || {}), [key]: data.fileUrl },
         }));
-      } else if (field === "fotoFondoSobre") {
-        // Foto de fondo del sobre cerrado (Elegant Rose): vive en
-        // configPlantilla, sin columna nueva en la DB.
+      } else if (field === "fotoFondoSobre" || field.endsWith("FondoImagen")) {
+        // Foto de fondo del sobre cerrado y fondos de sección (Elegant Rose):
+        // viven en configPlantilla, sin columna nueva en la DB.
         setFormData((prev: any) => ({
           ...prev,
-          configPlantilla: { ...(prev.configPlantilla || {}), fotoFondoSobre: data.fileUrl },
+          configPlantilla: { ...(prev.configPlantilla || {}), [field]: data.fileUrl },
         }));
       } else if (typeof field === "string" && field.startsWith("hitoFoto_")) {
         // Foto de un hito de Growing Up (Elegant Rose): vive en
