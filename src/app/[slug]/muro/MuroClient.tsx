@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
+import { leerMuroMarco, type MuroMarco } from "@/lib/muro-marco";
 
-type Foto = {
+export type FotoMuro = {
   id: string;
   url: string;
   tipo: string;
@@ -11,14 +13,60 @@ type Foto = {
   createdAt: string;
 };
 
+// Marco del muro — DOS variantes, se elige desde el panel del anfitrión
+// (GUEST PHOTOS) y se guarda en configPlantilla (muroMarco):
+//   "vidrio"   → Opción A (Editorial / Glass): borde fino translúcido,
+//                 sombra profunda y barra inferior de vidrio esmerilado
+//                 con la dedicatoria integrada. Es el default.
+//   "polaroid" → Opción B (Polaroid moderna): marco blanco marfil con
+//                 espacio extra abajo, dedicatoria dentro del propio marco
+//                 y ligera inclinación al entrar cada foto nueva.
+// El muro lee la elección en cada ciclo de polling (15 s): al cambiarla
+// en el panel, la TV cambia de marco sin recargar ni redesplegar.
+
+// Oro rosa: acento de la dedicatoria y del borde del QR grande.
+const ROSA = "#E8B4C4";
+
 // Muro en vivo: vista web para TV/proyector/tablet (como el Photo Wall de
 // Kululu, sin hardware especial). Avanza sola y se actualiza cada 15 s.
-export default function MuroClient({ slug, titulo }: { slug: string; titulo: string }) {
-  const [fotos, setFotos] = useState<Foto[]>([]);
+export default function MuroClient({
+  slug,
+  titulo,
+  demoFotos,
+  demoMarco,
+}: {
+  slug: string;
+  titulo: string;
+  // Solo para vista previa en dev: fotos fijas sin llamar a la API.
+  demoFotos?: FotoMuro[];
+  demoMarco?: MuroMarco;
+}) {
+  const [fotos, setFotos] = useState<FotoMuro[]>(demoFotos ?? []);
+  const [marco, setMarco] = useState<MuroMarco>(demoMarco ?? "vidrio");
   const [idx, setIdx] = useState(0);
   const idxRef = useRef(0);
+  const [qrGrande, setQrGrande] = useState("");
+  const [qrMini, setQrMini] = useState("");
+  const [enPantallaCompleta, setEnPantallaCompleta] = useState(false);
+  const [ratonActivo, setRatonActivo] = useState(true);
+
+  const fotosUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/${slug}/fotos`
+      : `/${slug}/fotos`;
+
+  // QR para subir fotos (misma librería y patrón que el panel del anfitrión).
+  useEffect(() => {
+    QRCode.toDataURL(fotosUrl, { width: 240, margin: 1 })
+      .then(setQrGrande)
+      .catch(() => {});
+    QRCode.toDataURL(fotosUrl, { width: 84, margin: 1 })
+      .then(setQrMini)
+      .catch(() => {});
+  }, [fotosUrl]);
 
   useEffect(() => {
+    if (demoFotos) return;
     let vivo = true;
     async function cargar() {
       try {
@@ -26,6 +74,9 @@ export default function MuroClient({ slug, titulo }: { slug: string; titulo: str
         const data = await res.json();
         if (!vivo || !res.ok) return;
         setFotos(data.fotos || []);
+        // El marco se lee en cada ciclo: el cambio desde el panel llega
+        // a la TV en ~15 s sin recargar.
+        if (typeof data.muroMarco === "string") setMarco(leerMuroMarco({ muroMarco: data.muroMarco }));
       } catch {}
     }
     cargar();
@@ -34,7 +85,7 @@ export default function MuroClient({ slug, titulo }: { slug: string; titulo: str
       vivo = false;
       clearInterval(t);
     };
-  }, [slug]);
+  }, [slug, demoFotos]);
 
   useEffect(() => {
     if (fotos.length === 0) return;
@@ -45,7 +96,35 @@ export default function MuroClient({ slug, titulo }: { slug: string; titulo: str
     return () => clearInterval(t);
   }, [fotos.length]);
 
+  // Seguir el estado real de pantalla completa.
+  useEffect(() => {
+    function alCambiar() {
+      setEnPantallaCompleta(Boolean(document.fullscreenElement));
+    }
+    document.addEventListener("fullscreenchange", alCambiar);
+    return () => document.removeEventListener("fullscreenchange", alCambiar);
+  }, []);
+
+  // En pantalla completa, el botón se esconde si el ratón lleva 2.5 s quieto.
+  useEffect(() => {
+    if (!enPantallaCompleta) return;
+    let t: ReturnType<typeof setTimeout>;
+    function alMover() {
+      setRatonActivo(true);
+      clearTimeout(t);
+      t = setTimeout(() => setRatonActivo(false), 2500);
+    }
+    window.addEventListener("mousemove", alMover);
+    t = setTimeout(() => setRatonActivo(false), 2500);
+    return () => {
+      window.removeEventListener("mousemove", alMover);
+      clearTimeout(t);
+    };
+  }, [enPantallaCompleta]);
+
   const actual = fotos.length > 0 ? fotos[idx % fotos.length] : null;
+  const vacio = fotos.length === 0;
+  const mostrarControles = !enPantallaCompleta || ratonActivo;
 
   function pantallaCompleta() {
     if (document.documentElement.requestFullscreen) {
@@ -53,70 +132,283 @@ export default function MuroClient({ slug, titulo }: { slug: string; titulo: str
     }
   }
 
+  // Inclinación de la Polaroid: alterna con cada foto nueva.
+  const inclinacion = idx % 2 === 0 ? "rotate-1" : "-rotate-1";
+
   return (
     <main className="min-h-screen bg-black text-white relative overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-5 py-4 bg-gradient-to-b from-black/70 to-transparent">
-        <p className="font-bold truncate">{titulo} · 📸 Muro de fotos</p>
-        <div className="flex items-center gap-3 shrink-0">
-          <span className="text-xs text-stone-300">
+      {/* Fondo dinámico difuminado: la misma foto/video detrás, a pantalla completa */}
+      {actual && actual.tipo === "foto" && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={`fondo-${actual.id}`}
+          src={actual.url}
+          alt=""
+          aria-hidden
+          className="absolute inset-0 h-full w-full object-cover blur-3xl scale-110 brightness-[0.25] pointer-events-none"
+        />
+      )}
+      {actual && actual.tipo === "video" && (
+        <video
+          key={`fondo-${actual.id}`}
+          src={actual.url}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden
+          className="absolute inset-0 h-full w-full object-cover blur-3xl scale-110 brightness-[0.25] pointer-events-none"
+        />
+      )}
+      {/* Sin foto que difuminar (vacío o solo dedicatoria): degradado cálido del tema */}
+      {(!actual || actual.tipo === "mensaje") && (
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#3A1520_0%,#000000_65%)] pointer-events-none" />
+      )}
+
+      {/* Encabezado editorial centrado (solo con fotos) */}
+      <header
+        className={`absolute top-0 inset-x-0 z-20 transition-opacity duration-700 ${
+          vacio ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        <div className="flex flex-col items-center px-4 pt-14 pb-10 sm:px-20 sm:pt-5 bg-gradient-to-b from-black/70 to-transparent text-center">
+          <h1 className="font-script text-[28px] sm:text-[32px] leading-none drop-shadow-md">{titulo}</h1>
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-stone-300">
+            Live Photo Wall
+          </p>
+        </div>
+      </header>
+
+      {/* Controles superiores derechos: contador + pantalla completa */}
+      <div
+        className={`absolute top-4 right-4 z-30 flex items-center gap-2 transition-opacity duration-300 ${
+          mostrarControles ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        {!vacio && (
+          <span className="text-xs text-stone-200 bg-white/10 backdrop-blur-md rounded-full px-3 py-1.5 border border-white/10">
             {fotos.length} {fotos.length === 1 ? "foto" : "fotos"}
           </span>
-          <button
-            onClick={pantallaCompleta}
-            className="px-3 py-1.5 rounded-full bg-white/15 text-xs font-bold"
+        )}
+        <button
+          onClick={pantallaCompleta}
+          className="px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold border border-white/10 hover:bg-white/25"
+        >
+          Pantalla completa
+        </button>
+      </div>
+
+      {/* Estado activo: carrusel, una foto a la vez */}
+      <div
+        className={`absolute inset-0 z-10 flex items-center justify-center px-4 pt-24 pb-28 transition-opacity duration-700 ${
+          vacio ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        {actual && actual.tipo === "mensaje" && (
+          <div className="max-w-2xl text-center space-y-4 px-6">
+            <p className="font-cormorant italic text-3xl sm:text-5xl leading-snug">
+              &ldquo;{actual.mensaje}&rdquo;
+            </p>
+            {actual.nombre && (
+              <p className="font-semibold" style={{ color: ROSA }}>
+                — Enviado por {actual.nombre}
+              </p>
+            )}
+          </div>
+        )}
+
+        {actual && actual.tipo === "foto" && marco === "vidrio" && (
+          <div className="relative max-h-[74vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={actual.url} alt="" className="max-h-[74vh] max-w-full object-contain" />
+            {(actual.mensaje || actual.nombre) && (
+              <div className="absolute bottom-0 inset-x-0 backdrop-blur-md bg-black/35 border-t border-white/10 px-6 py-4 text-center">
+                {actual.mensaje && (
+                  <p className="font-cormorant italic text-[24px] leading-snug">
+                    &ldquo;{actual.mensaje}&rdquo;
+                  </p>
+                )}
+                {actual.nombre && (
+                  <p className="mt-1 text-sm font-semibold" style={{ color: ROSA }}>
+                    — Enviado por {actual.nombre}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {actual && actual.tipo === "video" && marco === "vidrio" && (
+          <div className="relative max-h-[74vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
+            <video
+              key={actual.id}
+              src={actual.url}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="max-h-[74vh] max-w-full object-contain"
+            />
+            {(actual.mensaje || actual.nombre) && (
+              <div className="absolute bottom-0 inset-x-0 backdrop-blur-md bg-black/35 border-t border-white/10 px-6 py-4 text-center">
+                {actual.mensaje && (
+                  <p className="font-cormorant italic text-[24px] leading-snug">
+                    &ldquo;{actual.mensaje}&rdquo;
+                  </p>
+                )}
+                {actual.nombre && (
+                  <p className="mt-1 text-sm font-semibold" style={{ color: ROSA }}>
+                    — Enviado por {actual.nombre}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {actual && actual.tipo === "foto" && marco === "polaroid" && (
+          <div
+            className={`relative max-h-[78vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
           >
-            Pantalla completa
-          </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={actual.url} alt="" className="max-h-[58vh] max-w-full object-contain" />
+            {(actual.mensaje || actual.nombre) && (
+              <div className="w-0 min-w-full pt-3 px-1 text-center">
+                {actual.mensaje && (
+                  <p className="font-script text-[26px] leading-tight text-stone-700 break-words">
+                    &ldquo;{actual.mensaje}&rdquo;
+                  </p>
+                )}
+                {actual.nombre && (
+                  <p className="mt-1 text-sm font-semibold text-[#B98A5A]">
+                    — Enviado por {actual.nombre}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {actual && actual.tipo === "video" && marco === "polaroid" && (
+          <div
+            className={`relative max-h-[78vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
+          >
+            <video
+              key={actual.id}
+              src={actual.url}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="max-h-[58vh] max-w-full object-contain"
+            />
+            {(actual.mensaje || actual.nombre) && (
+              <div className="w-0 min-w-full pt-3 px-1 text-center">
+                {actual.mensaje && (
+                  <p className="font-script text-[26px] leading-tight text-stone-700 break-words">
+                    &ldquo;{actual.mensaje}&rdquo;
+                  </p>
+                )}
+                {actual.nombre && (
+                  <p className="mt-1 text-sm font-semibold text-[#B98A5A]">
+                    — Enviado por {actual.nombre}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Estado vacío: bienvenida + QR protagonista */}
+      <div
+        className={`absolute inset-0 z-10 flex items-center justify-center px-4 py-10 transition-opacity duration-700 ${
+          vacio ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="w-full max-w-xl rounded-3xl border border-white/20 bg-white/10 backdrop-blur-md p-8 text-center shadow-2xl">
+          <h1 className="font-script text-5xl leading-tight drop-shadow-md">{titulo}</h1>
+          <p className="mt-2 text-lg text-stone-200">Comparte tus fotos en vivo</p>
+          <div
+            className="mt-6 inline-block rounded-2xl bg-white p-3 border"
+            style={{ borderColor: ROSA }}
+          >
+            {qrGrande ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={qrGrande} alt="QR para subir fotos" className="w-[240px] h-[240px]" />
+            ) : (
+              <div className="w-[240px] h-[240px]" />
+            )}
+          </div>
+          <ol className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-sm text-stone-200">
+            <li className="flex items-center gap-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">
+                1
+              </span>
+              Escanea
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">
+                2
+              </span>
+              Sube tu foto y dedicatoria
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold">
+                3
+              </span>
+              Mírala aquí en pantalla
+            </li>
+          </ol>
+          <div className="mt-7 flex justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo-white.png"
+              alt="Click and Love"
+              className="h-6 w-auto opacity-40"
+            />
+          </div>
         </div>
       </div>
 
-      {!actual && (
-        <div className="min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center">
-          <p className="text-5xl">📸</p>
-          <p className="text-xl font-bold">Aún no hay fotos</p>
-          <p className="text-stone-400">
-            Escanea el QR de la fiesta o abre <span className="text-white font-semibold">/{slug}/fotos</span> para
-            subir la primera.
-          </p>
-        </div>
-      )}
-
-      {actual && actual.tipo === "mensaje" && (
-        <div className="min-h-screen flex items-center justify-center px-8">
-          <div className="max-w-2xl text-center space-y-4">
-            <p className="text-3xl sm:text-5xl font-serif leading-snug">“{actual.mensaje}”</p>
-            {actual.nombre && <p className="text-stone-300 font-bold">— {actual.nombre}</p>}
+      {/* QR compacto en esquina (solo con fotos) */}
+      <div
+        className={`absolute bottom-4 left-4 z-30 transition-opacity duration-700 ${
+          vacio ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md px-3 py-2">
+          {qrMini ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={qrMini}
+              alt="QR para subir tu foto"
+              className="h-[76px] w-[76px] rounded-lg bg-white p-1"
+            />
+          ) : (
+            <div className="h-[76px] w-[76px] rounded-lg bg-white/20" />
+          )}
+          <div className="leading-tight">
+            <p className="text-sm font-bold">Sube la tuya</p>
+            <p className="text-xs text-stone-300">Escanea y sube tu foto</p>
+            <p className="text-[11px] text-stone-400">ClickandLove.app</p>
           </div>
         </div>
-      )}
+      </div>
 
-      {actual && actual.tipo === "foto" && (
-        <div className="min-h-screen flex items-center justify-center pt-14 pb-24">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={actual.url} alt="" className="max-h-[80vh] max-w-full object-contain rounded-xl" />
-        </div>
-      )}
-
-      {actual && actual.tipo === "video" && (
-        <div className="min-h-screen flex items-center justify-center pt-14 pb-24">
-          <video
-            key={actual.id}
-            src={actual.url}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="max-h-[80vh] max-w-full object-contain rounded-xl"
-          />
-        </div>
-      )}
-
-      {actual && actual.tipo !== "mensaje" && (actual.nombre || actual.mensaje) && (
-        <div className="absolute bottom-0 left-0 right-0 z-20 px-5 py-5 bg-gradient-to-t from-black/80 to-transparent text-center">
-          {actual.mensaje && <p className="font-semibold">{actual.mensaje}</p>}
-          {actual.nombre && <p className="text-stone-300 text-sm">{actual.nombre}</p>}
-        </div>
-      )}
+      {/* Marca de agua Click and Love (solo con fotos) */}
+      <div
+        className={`absolute bottom-4 right-4 z-30 transition-opacity duration-700 ${
+          vacio ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo-white.png"
+          alt="Click and Love"
+          className="h-8 w-auto opacity-40 hover:opacity-100 transition-opacity drop-shadow"
+        />
+      </div>
     </main>
   );
 }
