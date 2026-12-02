@@ -13,17 +13,15 @@ export type FotoMuro = {
   createdAt: string;
 };
 
-// El muro solo rota lo que la TV reproduce seguro. La URL de S3 conserva
-// la extensión original del archivo, así que se filtra por ella:
-//   - video .mov (video/quicktime): se guarda en el álbum pero NO se
-//     proyecta (Chrome no lo reproduce).
-//   - foto .heic/.heif: tampoco se proyecta en Chrome (las nuevas se
+// El muro rota casi todo. Solo se filtra por extensión:
+//   - foto .heic/.heif: Chrome no las renderiza (las nuevas se
 //     convierten a JPEG al subir; las viejas quedan en álbum y panel).
-// Todo lo demás (JPEG/PNG/WebP/GIF, MP4/WebM, mensajes) rota normal.
+//   - video .mov: SÍ rota — verificado 2 dic 2026: Chrome en Windows
+//     reproduce el .mov de iPhone (H.264). Si algún navegador no lo
+//     reproduce, el onError del <video> salta al siguiente sin congelar.
 function esCompatibleParaMuro(f: FotoMuro): boolean {
   if (f.tipo === "mensaje") return true;
   const ext = f.url.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
-  if (f.tipo === "video") return ext !== "mov";
   if (f.tipo === "foto") return ext !== "heic" && ext !== "heif";
   return true;
 }
@@ -423,12 +421,32 @@ export default function MuroClient({
         </div>
       </div>
 
-      {/* Crédito Click and Love al pie (solo pantallas grandes; en móvil el QR ya trae la web) */}
+      {/* Tarjeta de crédito Click and Love al pie (como en el Save the Date, sin enlace: se proyecta) */}
       <div className="absolute bottom-4 left-1/2 z-30 hidden -translate-x-1/2 lg:block">
-        <p className="whitespace-nowrap text-sm text-white/70 drop-shadow">
-          Crafted by Click and Love <span className="mx-1 text-white/40">·</span>{" "}
-          <span className="font-semibold text-white">www.clickandlove.app</span>
-        </p>
+        <div
+          className="flex flex-col items-center gap-1 px-5 py-2.5 rounded-2xl"
+          style={{
+            backgroundColor: "rgba(253, 249, 244, 0.92)",
+            border: "1px solid rgba(197, 160, 89, 0.5)",
+            boxShadow: "0 4px 14px rgba(0, 0, 0, 0.35)",
+          }}
+        >
+          <span
+            className="text-[0.68rem] tracking-wider uppercase font-medium"
+            style={{ color: "#8a735c" }}
+          >
+            Digital invitation crafted by
+          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/logo-lockup.png"
+            alt="Click and Love - Interactive Website Invitations"
+            className="w-[140px] max-w-[145px] h-auto object-contain"
+          />
+          <span className="text-xs font-semibold" style={{ color: "#7A002A" }}>
+            www.clickandlove.app
+          </span>
+        </div>
       </div>
     </main>
   );

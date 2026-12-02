@@ -55,8 +55,6 @@ const TEXTOS = {
 
 // Mensajes NUEVOS, siempre en inglés (orden de Abraham, 2 dic 2026).
 const EN = {
-  avisoMov:
-    "Your video will be saved to the album, though it may not play on the live screen due to its format.",
   retry: "Retry",
   errorConversion: "Couldn't convert this photo. Please try a JPEG instead.",
   errorConversionTamano: "Converted photo exceeds 15 MB. Please choose a smaller photo.",
@@ -71,9 +69,6 @@ function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-function esMov(file: File) {
-  return file.type === "video/quicktime" || /\.mov$/i.test(file.name);
-}
 
 function esHeic(file: File) {
   return (
@@ -95,7 +90,6 @@ type EstadoArchivo = {
   file: File;
   estado: "pendiente" | "subiendo" | "ok" | "error";
   error?: string;
-  esMov: boolean;
 };
 
 export default function FotosUploadClient({
@@ -124,7 +118,7 @@ export default function FotosUploadClient({
     for (const f of files) {
       // Algunos navegadores no conocen .heic/.mov y reportan type vacío:
       // se acepta también por extensión para no rechazar el archivo antes
-      // de la conversión HEIC ni del aviso .mov.
+      // de la conversión HEIC.
       const ext = f.name.split(".").pop()?.toLowerCase() || "";
       const esVideo =
         f.type.startsWith("video/") || ext === "mov" || ext === "mp4" || ext === "webm";
@@ -140,7 +134,7 @@ export default function FotosUploadClient({
         setErrorGeneral(`${f.name} ${t.errorTamano}`);
         continue;
       }
-      nuevos.push({ file: f, estado: "pendiente", esMov: esMov(f) });
+      nuevos.push({ file: f, estado: "pendiente" });
     }
     setArchivos((prev) => [...prev, ...nuevos]);
     e.target.value = "";
@@ -334,7 +328,6 @@ export default function FotosUploadClient({
   const pendientes = archivos.filter((a) => a.estado === "pendiente").length;
   const conError = archivos.filter((a) => a.estado === "error").length;
   const paraSubir = pendientes + conError;
-  const hayMov = archivos.some((a) => a.esMov);
 
   return (
     <main className="min-h-screen bg-[#FAF8F5] px-5 py-8">
@@ -452,12 +445,6 @@ export default function FotosUploadClient({
                 </li>
               ))}
             </ul>
-          )}
-
-          {hayMov && (
-            <p className="text-xs leading-relaxed bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2">
-              {EN.avisoMov}
-            </p>
           )}
 
           {errorGeneral && <p className="text-sm font-semibold text-red-700">{errorGeneral}</p>}
