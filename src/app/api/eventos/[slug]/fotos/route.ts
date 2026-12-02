@@ -4,6 +4,7 @@ import { ensurePostgresTables } from "@/lib/init-db";
 import { headS3Object, publicFileUrl } from "@/lib/s3";
 import { normalizeSlug, getEventBySlug } from "@/lib/events";
 import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { leerMuroMarco } from "@/lib/muro-marco";
 
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
@@ -113,7 +114,7 @@ export async function GET(
   }
   const activas = (evento as any).fotosInvitadosActivas !== false;
   if (!activas) {
-    return NextResponse.json({ activas: false, fotos: [] });
+    return NextResponse.json({ activas: false, fotos: [], muroMarco: leerMuroMarco((evento as any).configPlantilla) });
   }
   const rows = await (prisma as any).fotoInvitado.findMany({
     where: { eventoId: evento.id },
@@ -122,6 +123,7 @@ export async function GET(
   });
   return NextResponse.json({
     activas: true,
+    muroMarco: leerMuroMarco((evento as any).configPlantilla),
     fotos: rows.map((r: any) => ({
       id: r.id,
       url: r.url,

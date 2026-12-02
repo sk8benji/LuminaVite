@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+import { leerMuroMarco, type MuroMarco } from "@/lib/muro-marco";
 
 type FotoPanel = {
   id: string;
@@ -28,6 +29,11 @@ export default function PanelFotosSection({
   const [qr, setQr] = useState("");
   const [copiado, setCopiado] = useState(false);
   const [borrando, setBorrando] = useState<string | null>(null);
+  // Marco del muro: se lee del mismo GET de fotos y se guarda por PATCH
+  // al panel (configPlantilla.muroMarco). Default: vidrio editorial.
+  const [marco, setMarco] = useState<MuroMarco>("vidrio");
+  const [guardandoMarco, setGuardandoMarco] = useState(false);
+  const guardandoMarcoRef = useRef(false);
 
   const es = lang === "es";
   const fotosUrl =
@@ -40,7 +46,13 @@ export default function PanelFotosSection({
       try {
         const res = await fetch(`/api/eventos/${encodeURIComponent(slug)}/fotos`);
         const data = await res.json();
-        if (vivo && res.ok) setFotos(data.fotos || []);
+        if (vivo && res.ok) {
+          setFotos(data.fotos || []);
+          // El sondeo no pisa la elección mientras se está guardando.
+          if (typeof data.muroMarco === "string" && !guardandoMarcoRef.current) {
+            setMarco(leerMuroMarco({ muroMarco: data.muroMarco }));
+          }
+        }
       } catch {}
       if (vivo) setCargando(false);
     }
@@ -57,6 +69,30 @@ export default function PanelFotosSection({
       .then(setQr)
       .catch(() => {});
   }, [fotosUrl]);
+
+  async function cambiarMarco(nuevo: MuroMarco) {
+    if (nuevo === marco || guardandoMarcoRef.current) return;
+    const anterior = marco;
+    setMarco(nuevo);
+    setGuardandoMarco(true);
+    guardandoMarcoRef.current = true;
+    try {
+      const res = await fetch(
+        `/api/eventos/${encodeURIComponent(slug)}/panel?key=${encodeURIComponent(panelKey)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ muroMarco: nuevo }),
+        }
+      );
+      if (!res.ok) throw new Error("No se pudo guardar el marco.");
+    } catch {
+      setMarco(anterior);
+    } finally {
+      setGuardandoMarco(false);
+      guardandoMarcoRef.current = false;
+    }
+  }
 
   async function borrar(id: string) {
     if (!window.confirm(es ? "¿Borrar esta foto?" : "Delete this photo?")) return;
@@ -129,6 +165,37 @@ export default function PanelFotosSection({
             >
               {es ? "Descargar todo (ZIP)" : "Download all (ZIP)"}
             </a>
+          </div>
+          {/* Marco del muro: la TV cambia en ~15 s sin recargar */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wide text-stone-500">
+              {es ? "Marco del muro" : "Wall frame"}
+            </span>
+            <div className="flex rounded-xl border border-stone-200 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => cambiarMarco("vidrio")}
+                disabled={guardandoMarco}
+                className={`px-3 py-1.5 text-xs font-bold disabled:opacity-50 ${
+                  marco === "vidrio" ? "bg-black text-white" : "bg-white text-stone-600"
+                }`}
+              >
+                {es ? "Vidrio editorial" : "Editorial glass"}
+              </button>
+              <button
+                type="button"
+                onClick={() => cambiarMarco("polaroid")}
+                disabled={guardandoMarco}
+                className={`px-3 py-1.5 text-xs font-bold disabled:opacity-50 ${
+                  marco === "polaroid" ? "bg-black text-white" : "bg-white text-stone-600"
+                }`}
+              >
+                {es ? "Polaroid moderna" : "Modern polaroid"}
+              </button>
+            </div>
+            {guardandoMarco && (
+              <span className="text-xs text-stone-400">{es ? "Guardando…" : "Saving…"}</span>
+            )}
           </div>
           <p className="text-xs text-stone-400">
             {cargando

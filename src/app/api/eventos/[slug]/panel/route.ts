@@ -78,6 +78,7 @@ export async function GET(
         mostrarFechaPlacaHora: (evento as any).mostrarFechaPlacaHora !== false,
         fechaPlacaHora: (evento as any).fechaPlacaHora || "",
         telefonoWhatsappRsvp: evento.telefonoWhatsappRsvp || "",
+        muroMarco: ((evento as any).configPlantilla as any)?.muroMarco === "polaroid" ? "polaroid" : "vidrio",
       },
       estadisticas: {
         totalInvitadosConfirmados: confirmados.length,
@@ -149,7 +150,7 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const { modalidadRsvp, permitirConfirmacionTelefono, telefonoWhatsappRsvp, mostrarMesaRegalos, mostrarDressCode, mostrarFrasePersonalizada, mostrarFechaPlacaHora } = body;
+    const { modalidadRsvp, permitirConfirmacionTelefono, telefonoWhatsappRsvp, mostrarMesaRegalos, mostrarDressCode, mostrarFrasePersonalizada, mostrarFechaPlacaHora, muroMarco } = body;
 
     const validModalities = ["ESTRICTO", "HIBRIDO", "ABIERTO"];
     const updateData: any = {};
@@ -188,6 +189,20 @@ export async function PATCH(
       updateData.telefonoWhatsappRsvp = String(telefonoWhatsappRsvp).trim();
     }
 
+    // Marco del muro de fotos: se guarda en configPlantilla (sin columna
+    // nueva) y el muro lo lee en cada polling, así el cambio se ve en la
+    // TV en ~15 s sin recargar ni redesplegar.
+    if (muroMarco !== undefined) {
+      if (muroMarco !== "vidrio" && muroMarco !== "polaroid") {
+        return NextResponse.json(
+          { error: "Marco inválido. Debe ser vidrio o polaroid." },
+          { status: 400 }
+        );
+      }
+      const actual = ((evento as any).configPlantilla as any) || {};
+      updateData.configPlantilla = { ...actual, muroMarco };
+    }
+
     if (Object.keys(updateData).length === 0) {
       return NextResponse.json(
         { error: "No se enviaron datos para actualizar." },
@@ -210,6 +225,7 @@ export async function PATCH(
       mostrarFrasePersonalizada: (updated as any).mostrarFrasePersonalizada !== false,
       mostrarFechaPlacaHora: (updated as any).mostrarFechaPlacaHora !== false,
       telefonoWhatsappRsvp: updated.telefonoWhatsappRsvp,
+      muroMarco: ((updated as any).configPlantilla as any)?.muroMarco === "polaroid" ? "polaroid" : "vidrio",
       message: "Configuración actualizada correctamente.",
     });
   } catch (error: any) {
