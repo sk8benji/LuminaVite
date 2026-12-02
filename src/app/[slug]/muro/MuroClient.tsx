@@ -13,6 +13,21 @@ export type FotoMuro = {
   createdAt: string;
 };
 
+// El muro solo rota lo que la TV reproduce seguro. La URL de S3 conserva
+// la extensión original del archivo, así que se filtra por ella:
+//   - video .mov (video/quicktime): se guarda en el álbum pero NO se
+//     proyecta (Chrome no lo reproduce).
+//   - foto .heic/.heif: tampoco se proyecta en Chrome (las nuevas se
+//     convierten a JPEG al subir; las viejas quedan en álbum y panel).
+// Todo lo demás (JPEG/PNG/WebP/GIF, MP4/WebM, mensajes) rota normal.
+function esCompatibleParaMuro(f: FotoMuro): boolean {
+  if (f.tipo === "mensaje") return true;
+  const ext = f.url.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
+  if (f.tipo === "video") return ext !== "mov";
+  if (f.tipo === "foto") return ext !== "heic" && ext !== "heif";
+  return true;
+}
+
 // Marco del muro — DOS variantes, se elige desde el panel del anfitrión
 // (GUEST PHOTOS) y se guarda en configPlantilla (muroMarco):
 //   "vidrio"   → Opción A (Editorial / Glass): borde fino translúcido,
@@ -55,6 +70,19 @@ export default function MuroClient({
       ? `${window.location.origin}/${slug}/fotos`
       : `/${slug}/fotos`;
 
+  // Solo lo compatible rota en el carrusel (los .mov y HEIC quedan fuera
+  // del muro pero siguen en el álbum y en el panel).
+  const visibles = fotos.filter(esCompatibleParaMuro);
+
+  // Avanza al siguiente elemento visible. La usa el temporizador de 8 s
+  // y el onError del <video>: si un video falla, no se congela ni se
+  // queda en negro, pasa al siguiente de inmediato.
+  function avanzar() {
+    if (visibles.length === 0) return;
+    idxRef.current = (idxRef.current + 1) % visibles.length;
+    setIdx(idxRef.current);
+  }
+
   // QR para subir fotos (misma librería y patrón que el panel del anfitrión).
   useEffect(() => {
     QRCode.toDataURL(fotosUrl, { width: 240, margin: 1 })
@@ -88,13 +116,10 @@ export default function MuroClient({
   }, [slug, demoFotos]);
 
   useEffect(() => {
-    if (fotos.length === 0) return;
-    const t = setInterval(() => {
-      idxRef.current = (idxRef.current + 1) % fotos.length;
-      setIdx(idxRef.current);
-    }, 8000);
+    if (visibles.length === 0) return;
+    const t = setInterval(avanzar, 8000);
     return () => clearInterval(t);
-  }, [fotos.length]);
+  }, [visibles.length]);
 
   // Seguir el estado real de pantalla completa.
   useEffect(() => {
@@ -122,8 +147,8 @@ export default function MuroClient({
     };
   }, [enPantallaCompleta]);
 
-  const actual = fotos.length > 0 ? fotos[idx % fotos.length] : null;
-  const vacio = fotos.length === 0;
+  const actual = visibles.length > 0 ? visibles[idx % visibles.length] : null;
+  const vacio = visibles.length === 0;
   const mostrarControles = !enPantallaCompleta || ratonActivo;
 
   function pantallaCompleta() {
@@ -187,7 +212,7 @@ export default function MuroClient({
       >
         {!vacio && (
           <span className="text-xs text-stone-200 bg-white/10 backdrop-blur-md rounded-full px-3 py-1.5 border border-white/10">
-            {fotos.length} {fotos.length === 1 ? "foto" : "fotos"}
+            {visibles.length} {visibles.length === 1 ? "foto" : "fotos"}
           </span>
         )}
         <button
@@ -247,6 +272,7 @@ export default function MuroClient({
               muted
               loop
               playsInline
+              onError={avanzar}
               className="max-h-[74vh] max-w-full object-contain"
             />
             {(actual.mensaje || actual.nombre) && (
@@ -300,6 +326,7 @@ export default function MuroClient({
               muted
               loop
               playsInline
+              onError={avanzar}
               className="max-h-[58vh] max-w-full object-contain"
             />
             {(actual.mensaje || actual.nombre) && (
