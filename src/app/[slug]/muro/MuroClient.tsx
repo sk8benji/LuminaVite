@@ -236,7 +236,7 @@ export default function MuroClient({
             </p>
             {actual.nombre && (
               <p className="font-semibold" style={{ color: ROSA }}>
-                — Enviado por {actual.nombre}
+                — Sent by {actual.nombre}
               </p>
             )}
           </div>
@@ -255,7 +255,7 @@ export default function MuroClient({
                 )}
                 {actual.nombre && (
                   <p className="mt-1 text-sm font-semibold" style={{ color: ROSA }}>
-                    — Enviado por {actual.nombre}
+                    — Sent by {actual.nombre}
                   </p>
                 )}
               </div>
@@ -284,7 +284,7 @@ export default function MuroClient({
                 )}
                 {actual.nombre && (
                   <p className="mt-1 text-sm font-semibold" style={{ color: ROSA }}>
-                    — Enviado por {actual.nombre}
+                    — Sent by {actual.nombre}
                   </p>
                 )}
               </div>
@@ -307,7 +307,7 @@ export default function MuroClient({
                 )}
                 {actual.nombre && (
                   <p className="mt-1 text-sm font-semibold text-[#B98A5A]">
-                    — Enviado por {actual.nombre}
+                    — Sent by {actual.nombre}
                   </p>
                 )}
               </div>
@@ -338,7 +338,7 @@ export default function MuroClient({
                 )}
                 {actual.nombre && (
                   <p className="mt-1 text-sm font-semibold text-[#B98A5A]">
-                    — Enviado por {actual.nombre}
+                    — Sent by {actual.nombre}
                   </p>
                 )}
               </div>
@@ -416,25 +416,19 @@ export default function MuroClient({
             <div className="h-[76px] w-[76px] rounded-lg bg-white/20" />
           )}
           <div className="leading-tight">
-            <p className="text-sm font-bold">Sube la tuya</p>
-            <p className="text-xs text-stone-300">Escanea y sube tu foto</p>
+            <p className="text-sm font-bold">Upload yours</p>
+            <p className="text-xs text-stone-300">Scan and upload your photo</p>
             <p className="text-[11px] text-stone-400">ClickandLove.app</p>
           </div>
         </div>
       </div>
 
-      {/* Marca de agua Click and Love (solo con fotos) */}
-      <div
-        className={`absolute bottom-4 right-4 z-30 transition-opacity duration-700 ${
-          vacio ? "opacity-0 pointer-events-none" : "opacity-100"
-        }`}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logo-white.png"
-          alt="Click and Love"
-          className="h-8 w-auto opacity-40 hover:opacity-100 transition-opacity drop-shadow"
-        />
+      {/* Crédito Click and Love al pie (solo pantallas grandes; en móvil el QR ya trae la web) */}
+      <div className="absolute bottom-4 left-1/2 z-30 hidden -translate-x-1/2 lg:block">
+        <p className="whitespace-nowrap text-sm text-white/70 drop-shadow">
+          Crafted by Click and Love <span className="mx-1 text-white/40">·</span>{" "}
+          <span className="font-semibold text-white">www.clickandlove.app</span>
+        </p>
       </div>
     </main>
   );
