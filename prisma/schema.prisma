@@ -258,6 +258,8 @@ model FotoInvitado {
   tipo          String   @default("foto") // foto | video | mensaje
   nombre        String?
   mensaje       String?
+  // Visible en el muro en vivo (galería del panel la apaga con un clic).
+  visibleEnMuro Boolean  @default(true)
   createdAt     DateTime @default(now())
 
   @@index([eventoId, createdAt])

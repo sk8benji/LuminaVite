@@ -12,6 +12,7 @@ type FotoPanel = {
   nombre: string | null;
   mensaje: string | null;
   createdAt: string;
+  visibleEnMuro: boolean;
 };
 
 // Galería de fotos de invitados dentro del panel del anfitrión: QR para
@@ -51,10 +52,15 @@ export default function PanelFotosSection({
     let vivo = true;
     async function cargar() {
       try {
-        const res = await fetch(`/api/eventos/${encodeURIComponent(slug)}/fotos`);
+        const res = await fetch(`/api/eventos/${encodeURIComponent(slug)}/fotos?todas=1`);
         const data = await res.json();
         if (vivo && res.ok) {
-          setFotos(data.fotos || []);
+          setFotos(
+            (data.fotos || []).map((f: any) => ({
+              ...f,
+              visibleEnMuro: f.visibleEnMuro !== false,
+            }))
+          );
           // El sondeo no pisa la elección mientras se está guardando.
           if (typeof data.muroMarco === "string" && !guardandoMarcoRef.current) {
             setMarco(leerMuroMarco({ muroMarco: data.muroMarco }));
@@ -165,6 +171,12 @@ export default function PanelFotosSection({
               className="px-4 py-2 rounded-xl bg-black text-white text-sm font-bold"
             >
               {es ? "Ver muro en vivo" : "View live wall"}
+            </a>
+            <a
+              href={`/${slug}/panel/galeria?key=${encodeURIComponent(panelKey)}`}
+              className="px-4 py-2 rounded-xl bg-white border-2 border-black text-black text-sm font-bold"
+            >
+              {es ? "Ver galería" : "View gallery"}
             </a>
             {zipHabilitado ? (
               <a

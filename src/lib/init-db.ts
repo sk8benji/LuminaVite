@@ -226,6 +226,9 @@ export async function ensurePostgresTables(): Promise<boolean> {
           "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
       );`,
       `CREATE INDEX IF NOT EXISTS "FotoInvitado_eventoId_createdAt_idx" ON "FotoInvitado"("eventoId", "createdAt");`,
+      // Galería del panel (dic 2026): la anfitriona apaga fotos del muro
+      // en vivo con un clic. Default true = se muestra.
+      `ALTER TABLE "FotoInvitado" ADD COLUMN IF NOT EXISTS "visibleEnMuro" BOOLEAN DEFAULT true;`,
 
       `DO $$ BEGIN
         CREATE TYPE "EstadoPago" AS ENUM ('PENDIENTE', 'PAGADO', 'FALLIDO', 'REEMBOLSADO');

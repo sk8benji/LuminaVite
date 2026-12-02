@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import { ensurePostgresTables } from "@/lib/init-db";
 import { headS3Object, publicFileUrl } from "@/lib/s3";
@@ -112,8 +113,16 @@ export async function POST(
 
 // Listado público por link (lo usan el muro y la galería del panel).
 // La privacidad es por link, igual que la subida: quien tiene el link ve.
+//
+// Visibilidad en el muro (galería del panel, dic 2026): POR DEFECTO el
+// listado EXCLUYE las fotos ocultas (visibleEnMuro = false), así el muro
+// nunca las recibe — ni en el carrusel ni en el contador — sin que el
+// cliente del muro tenga que filtrar. El panel y la galería piden TODAS
+// con ?todas=1. ?soloVisibles=1 es alias explícito del default.
+// Se lee con $queryRaw (patrón del carril): el cliente Prisma generado en
+// la VM no conoce la columna nueva; en Railway se regenera al desplegar.
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ slug: string }> | { slug: string } }
 ) {
   await ensurePostgresTables();
@@ -125,21 +134,26 @@ export async function GET(
   if (!activas) {
     return NextResponse.json({ activas: false, fotos: [], muroMarco: leerMuroMarco((evento as any).configPlantilla) });
   }
-  const rows = await (prisma as any).fotoInvitado.findMany({
-    where: { eventoId: evento.id },
-    orderBy: { createdAt: "desc" },
-    take: 500,
-  });
+  const params = new URL(req.url).searchParams;
+  const todas = params.get("todas") === "1";
+  const rows = await prisma.$queryRaw<
+    Array<{ id: string; url: string; tipo: string; nombre: string | null; mensaje: string | null; createdAt: Date; visibleEnMuro: boolean | null }>
+  >(
+    todas
+      ? Prisma.sql`SELECT "id", "url", "tipo", "nombre", "mensaje", "createdAt", "visibleEnMuro" FROM "FotoInvitado" WHERE "eventoId" = ${evento.id} ORDER BY "createdAt" DESC LIMIT 500`
+      : Prisma.sql`SELECT "id", "url", "tipo", "nombre", "mensaje", "createdAt", "visibleEnMuro" FROM "FotoInvitado" WHERE "eventoId" = ${evento.id} AND "visibleEnMuro" IS NOT FALSE ORDER BY "createdAt" DESC LIMIT 500`
+  );
   return NextResponse.json({
     activas: true,
     muroMarco: leerMuroMarco((evento as any).configPlantilla),
-    fotos: rows.map((r: any) => ({
+    fotos: rows.map((r) => ({
       id: r.id,
       url: r.url,
       tipo: r.tipo,
       nombre: r.nombre,
       mensaje: r.mensaje,
       createdAt: r.createdAt,
+      visibleEnMuro: r.visibleEnMuro !== false,
     })),
   });
 }
