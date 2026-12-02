@@ -48,6 +48,12 @@ const nextConfig = {
             value: [
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://www.google.com",
+              // worker-src blob: — heic2any convierte HEIC→JPEG en un Web
+              // Worker creado desde un blob: URL. Sin esto el Worker nace
+              // muerto por CSP y la conversión se cuelga para siempre (sin
+              // error). No amplía la superficie real: script-src ya trae
+              // 'unsafe-eval'.
+              "worker-src 'self' blob:",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https://*.amazonaws.com https://*.cloudfront.net https://images.unsplash.com",

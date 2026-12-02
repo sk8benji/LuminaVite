@@ -39,11 +39,17 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ slug: string }> | { slug: string } }
 ) {
-  const limited = checkRateLimit(req, "fotos-invitados", RATE_LIMITS.fotosInvitados);
-  if (limited) return limited;
-
   const resolvedParams = await context.params;
   const cleanSlug = normalizeSlug(resolvedParams?.slug);
+  // Bucket propio por evento+IP (no compartido con el registro): cada foto
+  // gasta 1 aquí y 1 al registrar, 120 fotos/min por evento+IP.
+  const limited = checkRateLimit(
+    req,
+    `fotos-invitados-subida:${cleanSlug}`,
+    RATE_LIMITS.fotosUploadUrl
+  );
+  if (limited) return limited;
+
   const evento = await getEventBySlug(cleanSlug);
   if (!evento) {
     return NextResponse.json({ error: "Evento no encontrado." }, { status: 404 });
