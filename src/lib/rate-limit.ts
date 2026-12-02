@@ -76,7 +76,14 @@ export const RATE_LIMITS = {
   panelAuth: { windowMs: 15 * 60_000, max: 20 }, // 20 intentos / 15 min
   rsvp: { windowMs: 60_000, max: 10 }, // 10 / minuto
   presignedUrl: { windowMs: 60_000, max: 20 }, // 20 / minuto
-  fotosInvitados: { windowMs: 60_000, max: 30 }, // 30 subidas / minuto por IP
+  // Fotos de invitados: buckets SEPARADOS por paso (antes compartían uno
+  // solo de 30/min/IP: cada foto gastaba 2 y el WiFi del salón —una sola IP
+  // para toda la fiesta— solo dejaba pasar 15 fotos/min). Ahora cada foto
+  // gasta 1 en cada bucket y la clave lleva el evento: 120 fotos/min por
+  // evento+IP. La clave se compone en cada ruta como
+  // `fotos-invitados-subida:<slug>` / `fotos-invitados-registro:<slug>`.
+  fotosUploadUrl: { windowMs: 60_000, max: 120 }, // 120 URLs / minuto por evento+IP
+  fotosRegistro: { windowMs: 60_000, max: 120 }, // 120 registros / minuto por evento+IP
   translate: { windowMs: 60_000, max: 30 }, // 30 / minuto
   manualRequest: { windowMs: 60 * 60_000, max: 5 }, // 5 / hora
 } satisfies Record<string, RateLimitOptions>;

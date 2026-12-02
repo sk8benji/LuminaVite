@@ -53,10 +53,49 @@ const TEXTOS = {
   },
 };
 
+// Mensajes NUEVOS, siempre en inglés (orden de Abraham, 2 dic 2026).
+const EN = {
+  avisoMov:
+    "Your video will be saved to the album, though it may not play on the live screen due to its format.",
+  retry: "Retry",
+  errorConversion: "Couldn't convert this photo. Please try a JPEG instead.",
+  errorConversionTamano: "Converted photo exceeds 15 MB. Please choose a smaller photo.",
+  errorDemasiados: "Too many uploads at once. Please tap Retry in a moment.",
+};
+
+const MAX_FOTO_BYTES = 15 * 1024 * 1024;
+const MAX_INTENTOS = 3;
+const BACKOFF_MS = [1000, 2000];
+
+function sleep(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+function esMov(file: File) {
+  return file.type === "video/quicktime" || /\.mov$/i.test(file.name);
+}
+
+function esHeic(file: File) {
+  return (
+    file.type === "image/heic" ||
+    file.type === "image/heif" ||
+    /\.hei[cf]$/i.test(file.name)
+  );
+}
+
+type ErrorSubida = Error & { reintentable?: boolean };
+
+function errorSubida(mensaje: string, reintentable: boolean): ErrorSubida {
+  const e = new Error(mensaje) as ErrorSubida;
+  e.reintentable = reintentable;
+  return e;
+}
+
 type EstadoArchivo = {
   file: File;
   estado: "pendiente" | "subiendo" | "ok" | "error";
   error?: string;
+  esMov: boolean;
 };
 
 export default function FotosUploadClient({
@@ -83,72 +122,193 @@ export default function FotosUploadClient({
     setErrorGeneral("");
     const nuevos: EstadoArchivo[] = [];
     for (const f of files) {
-      const esVideo = f.type.startsWith("video/");
-      const esFoto = f.type.startsWith("image/");
+      // Algunos navegadores no conocen .heic/.mov y reportan type vacío:
+      // se acepta también por extensión para no rechazar el archivo antes
+      // de la conversión HEIC ni del aviso .mov.
+      const ext = f.name.split(".").pop()?.toLowerCase() || "";
+      const esVideo =
+        f.type.startsWith("video/") || ext === "mov" || ext === "mp4" || ext === "webm";
+      const esFoto =
+        f.type.startsWith("image/") ||
+        ["jpg", "jpeg", "png", "webp", "heic", "heif", "gif"].includes(ext);
       if (!esVideo && !esFoto) {
         setErrorGeneral(t.errorTipo);
         continue;
       }
-      const max = esVideo ? 50 * 1024 * 1024 : 15 * 1024 * 1024;
+      const max = esVideo ? 50 * 1024 * 1024 : MAX_FOTO_BYTES;
       if (f.size > max) {
         setErrorGeneral(`${f.name} ${t.errorTamano}`);
         continue;
       }
-      nuevos.push({ file: f, estado: "pendiente" });
+      nuevos.push({ file: f, estado: "pendiente", esMov: esMov(f) });
     }
     setArchivos((prev) => [...prev, ...nuevos]);
     e.target.value = "";
   }
 
-  async function subirTodo() {
-    const pendientes = archivos.filter((a) => a.estado === "pendiente");
-    if (pendientes.length === 0) return;
+  // HEIC/HEIF → JPEG en el navegador, antes de pedir la URL prefirmada.
+  // heic2any se importa dinámico: solo se descarga cuando hace falta.
+  async function convertirHeicSiHaceFalta(file: File): Promise<File> {
+    if (!esHeic(file)) return file;
+    let convertir: (opts: { blob: Blob; toType: string; quality: number }) => Promise<Blob | Blob[]>;
+    try {
+      const mod: any = await import("heic2any");
+      convertir = mod.default ?? mod;
+    } catch {
+      throw errorSubida(EN.errorConversion, false);
+    }
+    let blob: Blob | Blob[];
+    try {
+      // Timeout de seguridad (15 s): si el Worker de conversión no
+      // responde (p. ej. CSP), la promesa no se queda colgada para
+      // siempre y el archivo pasa a error con reintento.
+      blob = await Promise.race([
+        convertir({ blob: file, toType: "image/jpeg", quality: 0.92 }),
+        sleep(15000).then(() => {
+          throw errorSubida(EN.errorConversion, false);
+        }),
+      ]);
+    } catch (err) {
+      if ((err as ErrorSubida)?.message === EN.errorConversion) throw err;
+      throw errorSubida(EN.errorConversion, false);
+    }
+    const out = Array.isArray(blob) ? blob[0] : blob;
+    if (!out) throw errorSubida(EN.errorConversion, false);
+    const nombre = file.name.replace(/\.hei[cf]$/i, ".jpg");
+    const convertido = new File([out], nombre, { type: "image/jpeg" });
+    if (convertido.size > MAX_FOTO_BYTES) throw errorSubida(EN.errorConversionTamano, false);
+    return convertido;
+  }
+
+  // Un intento completo: URL prefirmada → PUT a S3 → registro.
+  // La URL prefirmada se pide NUEVA en cada intento (expira en 300 s).
+  async function subirEnUnIntento(archivo: File): Promise<void> {
+    let resUrl: Response;
+    try {
+      resUrl = await fetch(`/api/eventos/${encodeURIComponent(slug)}/fotos/upload-url`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: archivo.name,
+          contentType: archivo.type,
+          fileSize: archivo.size,
+        }),
+      });
+    } catch {
+      // Sin red / WiFi caído: reintentable.
+      throw errorSubida(t.errorSubida, true);
+    }
+    let dataUrl: any = {};
+    try {
+      dataUrl = await resUrl.json();
+    } catch {}
+    if (!resUrl.ok || !dataUrl.uploadUrl) {
+      const es429 = resUrl.status === 429;
+      throw errorSubida(
+        es429 ? EN.errorDemasiados : dataUrl.error || t.errorSubida,
+        es429 || resUrl.status >= 500
+      );
+    }
+    let resPut: Response;
+    try {
+      resPut = await fetch(dataUrl.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": archivo.type },
+        body: archivo,
+      });
+    } catch {
+      throw errorSubida(t.errorSubida, true);
+    }
+    if (!resPut.ok) {
+      // 403 = URL prefirmada vencida (se pide una nueva al reintentar);
+      // 429/5xx = transitorio.
+      const reintentable =
+        resPut.status === 403 || resPut.status === 429 || resPut.status >= 500;
+      throw errorSubida(t.errorSubida, reintentable);
+    }
+    let resReg: Response;
+    try {
+      resReg = await fetch(`/api/eventos/${encodeURIComponent(slug)}/fotos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileKey: dataUrl.fileKey, nombre, mensaje }),
+      });
+    } catch {
+      throw errorSubida(t.errorSubida, true);
+    }
+    let dataReg: any = {};
+    try {
+      dataReg = await resReg.json();
+    } catch {}
+    if (!resReg.ok || !dataReg.ok) {
+      const es429 = resReg.status === 429;
+      throw errorSubida(
+        es429 ? EN.errorDemasiados : dataReg.error || t.errorSubida,
+        es429 || resReg.status >= 500
+      );
+    }
+  }
+
+  // Sube un archivo con reintento automático (máx 3 intentos, backoff
+  // 1 s → 2 s). La conversión HEIC se hace una sola vez, antes del
+  // primer intento; el archivo convertido queda guardado en el estado.
+  async function intentarSubida(item: EstadoArchivo): Promise<File> {
+    const archivo = await convertirHeicSiHaceFalta(item.file);
+    let ultimoError: ErrorSubida | null = null;
+    for (let intento = 1; intento <= MAX_INTENTOS; intento++) {
+      try {
+        await subirEnUnIntento(archivo);
+        return archivo;
+      } catch (err: any) {
+        ultimoError = err as ErrorSubida;
+        const reintentable =
+          (err as ErrorSubida)?.reintentable === true || err instanceof TypeError;
+        if (!reintentable || intento === MAX_INTENTOS) throw err;
+        await sleep(BACKOFF_MS[intento - 1] ?? 2000);
+      }
+    }
+    throw ultimoError ?? errorSubida(t.errorSubida, false);
+  }
+
+  async function subirLista(items: EstadoArchivo[]) {
+    if (items.length === 0 || subiendo) return;
     setSubiendo(true);
     setErrorGeneral("");
     let ok = 0;
-    for (const item of pendientes) {
+    for (const item of items) {
       setArchivos((prev) =>
-        prev.map((a) => (a.file === item.file ? { ...a, estado: "subiendo" } : a))
+        prev.map((a) =>
+          a.file === item.file ? { ...a, estado: "subiendo", error: undefined } : a
+        )
       );
       try {
-        const resUrl = await fetch(`/api/eventos/${encodeURIComponent(slug)}/fotos/upload-url`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            filename: item.file.name,
-            contentType: item.file.type,
-            fileSize: item.file.size,
-          }),
-        });
-        const dataUrl = await resUrl.json();
-        if (!resUrl.ok || !dataUrl.uploadUrl) throw new Error(dataUrl.error || t.errorSubida);
-        const resPut = await fetch(dataUrl.uploadUrl, {
-          method: "PUT",
-          headers: { "Content-Type": item.file.type },
-          body: item.file,
-        });
-        if (!resPut.ok) throw new Error(t.errorSubida);
-        const resReg = await fetch(`/api/eventos/${encodeURIComponent(slug)}/fotos`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fileKey: dataUrl.fileKey, nombre, mensaje }),
-        });
-        const dataReg = await resReg.json();
-        if (!resReg.ok || !dataReg.ok) throw new Error(dataReg.error || t.errorSubida);
+        const archivo = await intentarSubida(item);
         ok += 1;
         setArchivos((prev) =>
-          prev.map((a) => (a.file === item.file ? { ...a, estado: "ok" } : a))
+          prev.map((a) =>
+            a.file === item.file ? { ...a, file: archivo, estado: "ok" } : a
+          )
         );
       } catch (err: any) {
         setArchivos((prev) =>
           prev.map((a) =>
-            a.file === item.file ? { ...a, estado: "error", error: err?.message || t.errorSubida } : a
+            a.file === item.file
+              ? { ...a, estado: "error", error: err?.message || t.errorSubida }
+              : a
           )
         );
       }
     }
     setSubiendo(false);
     if (ok > 0) setExito((v) => v + ok);
+  }
+
+  async function subirTodo() {
+    await subirLista(archivos.filter((a) => a.estado === "pendiente" || a.estado === "error"));
+  }
+
+  async function reintentarArchivo(item: EstadoArchivo) {
+    await subirLista([{ ...item, estado: "pendiente", error: undefined }]);
   }
 
   async function enviarSoloMensaje() {
@@ -172,6 +332,9 @@ export default function FotosUploadClient({
   }
 
   const pendientes = archivos.filter((a) => a.estado === "pendiente").length;
+  const conError = archivos.filter((a) => a.estado === "error").length;
+  const paraSubir = pendientes + conError;
+  const hayMov = archivos.some((a) => a.esMov);
 
   return (
     <main className="min-h-screen bg-[#FAF8F5] px-5 py-8">
@@ -265,9 +428,20 @@ export default function FotosUploadClient({
                   {a.estado === "ok" && <span className="text-emerald-600 font-bold">✓</span>}
                   {a.estado === "subiendo" && <span className="text-stone-400">…</span>}
                   {a.estado === "error" && (
-                    <span className="text-red-600 text-xs">{a.error || t.errorSubida}</span>
+                    <span className="flex items-center gap-2 shrink-0">
+                      <span className="text-red-600 text-xs max-w-[160px] truncate">
+                        {a.error || t.errorSubida}
+                      </span>
+                      <button
+                        onClick={() => reintentarArchivo(a)}
+                        disabled={subiendo}
+                        className="px-2.5 py-1 rounded-lg bg-[#7A002A] text-white text-xs font-bold disabled:opacity-50"
+                      >
+                        {EN.retry}
+                      </button>
+                    </span>
                   )}
-                  {a.estado === "pendiente" && (
+                  {(a.estado === "pendiente" || a.estado === "error") && (
                     <button
                       onClick={() => setArchivos((prev) => prev.filter((x) => x.file !== a.file))}
                       className="text-stone-400 font-bold"
@@ -280,14 +454,20 @@ export default function FotosUploadClient({
             </ul>
           )}
 
+          {hayMov && (
+            <p className="text-xs leading-relaxed bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2">
+              {EN.avisoMov}
+            </p>
+          )}
+
           {errorGeneral && <p className="text-sm font-semibold text-red-700">{errorGeneral}</p>}
 
           <button
             onClick={subirTodo}
-            disabled={subiendo || pendientes === 0}
+            disabled={subiendo || paraSubir === 0}
             className="w-full py-4 rounded-2xl bg-[#7A002A] text-white font-bold disabled:opacity-50"
           >
-            {subiendo ? t.subiendo : `${t.subir} (${pendientes})`}
+            {subiendo ? t.subiendo : `${t.subir} (${paraSubir})`}
           </button>
         </div>
 

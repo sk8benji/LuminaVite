@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { leerMuroMarco, type MuroMarco } from "@/lib/muro-marco";
+import { zipDisponible } from "@/lib/fotos-zip-disponible";
 
 type FotoPanel = {
   id: string;
@@ -19,10 +20,14 @@ export default function PanelFotosSection({
   slug,
   panelKey,
   lang,
+  fechaEvento,
 }: {
   slug: string;
   panelKey: string;
   lang: "es" | "en";
+  // Fecha del evento (ISO) para la puerta del ZIP: la descarga solo se
+  // habilita cuando el día del evento ya pasó. Sin fecha, habilitado.
+  fechaEvento?: string;
 }) {
   const [fotos, setFotos] = useState<FotoPanel[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -36,6 +41,8 @@ export default function PanelFotosSection({
   const guardandoMarcoRef = useRef(false);
 
   const es = lang === "es";
+  // ZIP solo cuando el día del evento ya pasó (hora de Los Ángeles).
+  const zipHabilitado = zipDisponible(fechaEvento);
   const fotosUrl =
     typeof window !== "undefined" ? `${window.location.origin}/${slug}/fotos` : `/${slug}/fotos`;
   const zipUrl = `/api/eventos/${encodeURIComponent(slug)}/fotos/zip?key=${encodeURIComponent(panelKey)}`;
@@ -159,12 +166,23 @@ export default function PanelFotosSection({
             >
               {es ? "Ver muro en vivo" : "View live wall"}
             </a>
-            <a
-              href={zipUrl}
-              className="px-4 py-2 rounded-xl bg-white border-2 border-[#7A002A] text-[#7A002A] text-sm font-bold"
-            >
-              {es ? "Descargar todo (ZIP)" : "Download all (ZIP)"}
-            </a>
+            {zipHabilitado ? (
+              <a
+                href={zipUrl}
+                className="px-4 py-2 rounded-xl bg-white border-2 border-[#7A002A] text-[#7A002A] text-sm font-bold"
+              >
+                {es ? "Descargar todo (ZIP)" : "Download all (ZIP)"}
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                title="Available after the event date."
+                className="px-4 py-2 rounded-xl bg-white border-2 border-stone-200 text-stone-400 text-sm font-bold cursor-not-allowed"
+              >
+                {es ? "Descargar todo (ZIP)" : "Download all (ZIP)"}
+              </button>
+            )}
           </div>
           {/* Marco del muro: la TV cambia en ~15 s sin recargar */}
           <div className="flex flex-wrap items-center gap-2">
@@ -197,6 +215,11 @@ export default function PanelFotosSection({
               <span className="text-xs text-stone-400">{es ? "Guardando…" : "Saving…"}</span>
             )}
           </div>
+          {!zipHabilitado && (
+            <p className="text-xs text-stone-500">
+              Available after the event date.
+            </p>
+          )}
           <p className="text-xs text-stone-400">
             {cargando
               ? es

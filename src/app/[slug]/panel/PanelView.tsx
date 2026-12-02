@@ -1091,7 +1091,7 @@ export default function PanelView({
         {/* ============================================================== */}
         {/* FOTOS DE INVITADOS (QR, galería, muro, ZIP, borrado) */}
         {/* ============================================================== */}
-        <PanelFotosSection slug={slug} panelKey={panelKey} lang={lang} />
+        <PanelFotosSection slug={slug} panelKey={panelKey} lang={lang} fechaEvento={data?.evento?.fechaEvento} />
 
         {/* ============================================================== */}
         {/* FORMULARIO AGREGAR NUEVO INVITADO (PEGADO A LA SECCIÓN DE AFORO) */}

@@ -29,7 +29,16 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ slug: string }> | { slug: string } }
 ) {
-  const limited = checkRateLimit(req, "fotos-invitados", RATE_LIMITS.fotosInvitados);
+  // Bucket propio por evento+IP (no compartido con upload-url): cada foto
+  // gasta 1 aquí y 1 al pedir la URL, 120 fotos/min por evento+IP.
+  // El slug se normaliza aquí (sin DB) para componer la clave antes del
+  // resto de la validación.
+  const cleanSlugPrevio = normalizeSlug((await context.params)?.slug);
+  const limited = checkRateLimit(
+    req,
+    `fotos-invitados-registro:${cleanSlugPrevio}`,
+    RATE_LIMITS.fotosRegistro
+  );
   if (limited) return limited;
 
   await ensurePostgresTables();
@@ -119,7 +128,7 @@ export async function GET(
   const rows = await (prisma as any).fotoInvitado.findMany({
     where: { eventoId: evento.id },
     orderBy: { createdAt: "desc" },
-    take: 200,
+    take: 500,
   });
   return NextResponse.json({
     activas: true,
