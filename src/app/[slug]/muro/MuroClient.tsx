@@ -61,7 +61,6 @@ export default function MuroClient({
   const [qrGrande, setQrGrande] = useState("");
   const [qrMini, setQrMini] = useState("");
   const [enPantallaCompleta, setEnPantallaCompleta] = useState(false);
-  const [ratonActivo, setRatonActivo] = useState(true);
 
   const fotosUrl =
     typeof window !== "undefined"
@@ -128,26 +127,8 @@ export default function MuroClient({
     return () => document.removeEventListener("fullscreenchange", alCambiar);
   }, []);
 
-  // En pantalla completa, el botón se esconde si el ratón lleva 2.5 s quieto.
-  useEffect(() => {
-    if (!enPantallaCompleta) return;
-    let t: ReturnType<typeof setTimeout>;
-    function alMover() {
-      setRatonActivo(true);
-      clearTimeout(t);
-      t = setTimeout(() => setRatonActivo(false), 2500);
-    }
-    window.addEventListener("mousemove", alMover);
-    t = setTimeout(() => setRatonActivo(false), 2500);
-    return () => {
-      window.removeEventListener("mousemove", alMover);
-      clearTimeout(t);
-    };
-  }, [enPantallaCompleta]);
-
   const actual = visibles.length > 0 ? visibles[idx % visibles.length] : null;
   const vacio = visibles.length === 0;
-  const mostrarControles = !enPantallaCompleta || ratonActivo;
 
   function pantallaCompleta() {
     if (document.documentElement.requestFullscreen) {
@@ -168,7 +149,7 @@ export default function MuroClient({
           src={actual.url}
           alt=""
           aria-hidden
-          className="absolute inset-0 h-full w-full object-cover blur-3xl scale-110 brightness-[0.25] pointer-events-none"
+          className="absolute inset-0 h-full w-full object-cover blur-3xl scale-125 brightness-[0.4] pointer-events-none"
         />
       )}
       {actual && actual.tipo === "video" && (
@@ -180,7 +161,7 @@ export default function MuroClient({
           loop
           playsInline
           aria-hidden
-          className="absolute inset-0 h-full w-full object-cover blur-3xl scale-110 brightness-[0.25] pointer-events-none"
+          className="absolute inset-0 h-full w-full object-cover blur-3xl scale-125 brightness-[0.4] pointer-events-none"
         />
       )}
       {/* Sin foto que difuminar (vacío o solo dedicatoria): degradado cálido del tema */}
@@ -202,12 +183,9 @@ export default function MuroClient({
         </div>
       </header>
 
-      {/* Controles superiores derechos: contador + pantalla completa */}
-      <div
-        className={`absolute top-4 right-4 z-30 flex items-center gap-2 transition-opacity duration-300 ${
-          mostrarControles ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-      >
+      {/* Controles superiores derechos: contador + pantalla completa (solo fuera de fullscreen; dentro se sale con Esc) */}
+      {!enPantallaCompleta && (
+      <div className="absolute top-4 right-4 z-30 flex items-center gap-2">
         {!vacio && (
           <span className="text-xs text-stone-200 bg-white/10 backdrop-blur-md rounded-full px-3 py-1.5 border border-white/10">
             {visibles.length} {visibles.length === 1 ? "foto" : "fotos"}
@@ -220,6 +198,7 @@ export default function MuroClient({
           Pantalla completa
         </button>
       </div>
+      )}
 
       {/* Estado activo: carrusel, una foto a la vez */}
       <div
@@ -421,29 +400,26 @@ export default function MuroClient({
         </div>
       </div>
 
-      {/* Tarjeta de crédito Click and Love al pie, a la derecha (como en el Save the Date, sin enlace: se proyecta) */}
+      {/* Tarjeta de crédito Click and Love al pie, a la derecha: oscura translúcida (sin enlace: se proyecta) */}
       <div className="absolute bottom-4 right-4 z-30 hidden lg:block">
-        <div
-          className="flex flex-col items-center gap-1 px-5 py-2.5 rounded-2xl"
-          style={{
-            backgroundColor: "rgba(253, 249, 244, 0.92)",
-            border: "1px solid rgba(197, 160, 89, 0.5)",
-            boxShadow: "0 4px 14px rgba(0, 0, 0, 0.35)",
-          }}
-        >
-          <span
-            className="text-[0.68rem] tracking-wider uppercase font-medium"
-            style={{ color: "#8a735c" }}
-          >
+        <div className="flex flex-col items-center gap-1 px-5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-lg">
+          <span className="text-[0.68rem] tracking-wider uppercase font-medium text-[#E8B4C4]">
             Digital invitation crafted by
           </span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/logo-lockup.png"
-            alt="Click and Love - Interactive Website Invitations"
-            className="w-[140px] max-w-[145px] h-auto object-contain"
-          />
-          <span className="text-xs font-semibold" style={{ color: "#7A002A" }}>
+          <span className="flex items-center gap-2">
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5 shrink-0"
+              fill="#E8B4C4"
+              aria-hidden
+            >
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+            <span className="font-script text-[22px] leading-none text-white">
+              Click and Love
+            </span>
+          </span>
+          <span className="text-xs font-semibold text-[#E8B4C4]">
             www.clickandlove.app
           </span>
         </div>
