@@ -19,17 +19,16 @@ export default async function FotosPage({
   if (!activas) {
     return (
       <main className="min-h-screen bg-[#FAF8F5] flex items-center justify-center px-6">
-        <div className="max-w-md w-full bg-white rounded-3xl p-8 text-center space-y-3 shadow">
-          <p className="text-4xl">📸</p>
-          <h1 className="text-2xl font-bold">Subir fotos</h1>
-          <p className="text-stone-600">
-            La subida de fotos está desactivada para este evento.
+        <div className="max-w-md w-full bg-white rounded-2xl border border-stone-200/80 p-8 text-center space-y-3 shadow-[0_2px_16px_rgba(122,0,42,0.06)]">
+          <h1 className="font-playfair text-2xl font-semibold text-stone-900">Upload photos</h1>
+          <p className="text-stone-500">
+            Photo upload is disabled for this event.
           </p>
           <a
             href={`/${cleanSlug}`}
-            className="inline-block mt-2 px-6 py-3 rounded-2xl bg-[#7A002A] text-white font-bold"
+            className="inline-flex items-center mt-2 px-6 h-12 rounded-full bg-[#7A002A] text-white font-semibold"
           >
-            Ver invitación
+            View invitation
           </a>
         </div>
       </main>
@@ -40,7 +39,8 @@ export default async function FotosPage({
     <FotosUploadClient
       slug={cleanSlug}
       titulo={evento.titulo}
-      idiomaDefault={evento.idiomaDefault === "en" ? "en" : "es"}
+      // La subida abre en inglés (orden Abraham, 2 dic 2026); el invitado puede cambiar a ES con el selector.
+      idiomaDefault="en"
     />
   );
 }
