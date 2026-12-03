@@ -270,6 +270,16 @@ export async function generateMetadata({
   if (!data) {
     return {
       title: "Save The Date | Click & Love",
+      robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
     };
   }
 
@@ -282,6 +292,16 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
     openGraph: {
       title,
       description,
