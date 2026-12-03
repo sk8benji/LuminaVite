@@ -189,6 +189,7 @@ export async function ensurePostgresTables(): Promise<boolean> {
       `ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "mostrarDressCode" BOOLEAN DEFAULT true;`,
       `ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "dressCodeTituloEn" TEXT;`,
       `ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "countdownEncabezadoEn" TEXT;`,
+      `ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "subtituloEn" TEXT;`,
       `ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "dressCodeNotaEn" TEXT;`,
       `ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "mostrarFrasePersonalizada" BOOLEAN DEFAULT true;`,
       `ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "frasePersonalizadaEn" TEXT;`,

@@ -287,10 +287,12 @@ export default function ElegantRoseTemplate({
     : ((data.configPlantilla as any)?.coloresReservados ??
       (data as any).dressCodeColoresReservados ?? "");
 
-  // Subtítulo del héroe (editable en Sec. 1 "Subtítulo / Rol"): antes el
-  // héroe mostraba fijo "Quinceañera". Sin tocar = "Quinceañera";
-  // "" explícito = la línea no aparece. No existe subtituloEn en schema.
-  const subtituloTexto = data.subtitulo ?? "Quinceañera";
+  // Subtítulo del héroe (editable en Sec. 1 "Subtítulo / Rol", ES y EN):
+  // antes el héroe mostraba fijo "Quinceañera". Sin tocar = "Quinceañera";
+  // "" explícito en ES = la línea no aparece; EN vacío = usa el texto en ES.
+  const subtituloTexto = isEn
+    ? ((data.subtituloEn || data.subtitulo) ?? "Quinceañera")
+    : (data.subtitulo ?? "Quinceañera");
   // Encabezado del countdown (editable en Sec. 12): antes era UN solo campo
   // para los dos idiomas. Sin tocar = "La Cuenta Regresiva" / "The Countdown".
   const countdownEncabezadoTexto = isEn
@@ -343,6 +345,21 @@ export default function ElegantRoseTemplate({
   const musicaEncabezadoTexto = isEn
     ? ((data.configPlantilla as any)?.musicaEncabezadoEn ?? "Official Quince Song")
     : ((data.configPlantilla as any)?.musicaEncabezado ?? "Canción Oficial");
+  // Encabezado grande del RSVP (editable en Sec. 4, ES y EN): la palabra en
+  // script ("Please") y las letras doradas ("RSVP"). Sin tocar = el texto
+  // de hoy; "" explícito = esa línea no aparece.
+  const rsvpEncabezadoTexto = isEn
+    ? ((data.configPlantilla as any)?.rsvpEncabezadoEn ?? "Please")
+    : ((data.configPlantilla as any)?.rsvpEncabezado ?? "Please");
+  const rsvpEncabezadoGrandeTexto = isEn
+    ? ((data.configPlantilla as any)?.rsvpEncabezadoGrandeEn ?? "RSVP")
+    : ((data.configPlantilla as any)?.rsvpEncabezadoGrande ?? "RSVP");
+  // Dedicatoria final (Sec. 19): mensaje de agradecimiento al cierre.
+  // Sin texto no se muestra nada (aunque el interruptor esté prendido);
+  // EN vacío = usa el texto en español, como la dedicatoria (Sec. 3).
+  const dedicatoriaFinalTexto = isEn
+    ? ((data.configPlantilla as any)?.dedicatoriaFinalTextoEn || (data.configPlantilla as any)?.dedicatoriaFinalTexto || "")
+    : ((data.configPlantilla as any)?.dedicatoriaFinalTexto || "");
 
   // Fondos de sección editables (configPlantilla, Abraham 1 dic 2026).
   // Sin tocar = el fondo de hoy; color solo = sólido en vez de la imagen;
@@ -1496,14 +1513,18 @@ export default function ElegantRoseTemplate({
           style={fondoSeccion(ELEGANT_ROSE_ASSETS.petalsBg, cpFondos.rsvpFondoImagen, cpFondos.rsvpFondoColor)}
         >
           <WavyColumn className="py-12">
+            {rsvpEncabezadoTexto !== "" && (
             <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
-              Please
+              {rsvpEncabezadoTexto}
             </h3>
+            )}
 
             {/* Letras Doradas Gigantes RSVP */}
+            {rsvpEncabezadoGrandeTexto !== "" && (
             <h2 className="font-['Cinzel'] text-6xl sm:text-7xl font-bold tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-rose-100 to-amber-300 my-1 drop-shadow-lg">
-              RSVP
+              {rsvpEncabezadoGrandeTexto}
             </h2>
+            )}
 
             {fraseFechaLimiteRsvp(data, isEn ? "en" : "es") && (
               <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-widest uppercase text-rose-100 mb-6 font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -1537,6 +1558,31 @@ export default function ElegantRoseTemplate({
                 permitirConfirmacionTelefono={data.permitirConfirmacionTelefono !== false}
               />
             </div>
+          </WavyColumn>
+        </section>
+        )}
+
+        {/* ══════════════════════════════════════════════════════════
+            10. DEDICATORIA FINAL — mensaje de agradecimiento al cierre
+        ══════════════════════════════════════════════════════════ */}
+        {isSectionActive("dedicatoriaFinal") && dedicatoriaFinalTexto !== "" && (
+        <section
+          className="relative w-full overflow-hidden"
+          style={{ backgroundColor: "#1C1016" }}
+        >
+          <WavyColumn className="py-12">
+            <p className="font-['Cinzel'] text-[11px] tracking-[0.35em] uppercase text-[#D4AF37] font-bold select-none">
+              {isEn ? "Dedication" : "Dedicatoria"}
+            </p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ELEGANT_ROSE_ASSETS.crown}
+              alt="Corona"
+              className="w-9 h-auto my-2.5 opacity-95 drop-shadow-md"
+            />
+            <p className="font-['Cormorant_Garamond',serif] italic text-lg sm:text-xl text-white font-medium leading-relaxed mt-2 px-2 max-w-[560px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+              {dedicatoriaFinalTexto}
+            </p>
           </WavyColumn>
         </section>
         )}

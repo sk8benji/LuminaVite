@@ -98,6 +98,7 @@ model Evento {
   // Textos y Nombres
   titulo             String          // Ej: "Mis XV Años Elsy" o "Emma & Lucas"
   subtitulo          String?         // Ej: "An Unforgettable Celebration Awaits"
+  subtituloEn        String?         // Subtítulo en inglés (si vacío, usa subtitulo)
   mostrarFrasePersonalizada Boolean? @default(true) // Switch para mostrar/ocultar sección dedicatoria / frase emotiva
   frasePersonalizada String?         // Reflexión emocional ("From Girl to Señorita")
   frasePersonalizadaEn String?       // Reflexión emocional en inglés

@@ -23,7 +23,8 @@ export type SeccionId =
   | 'historia'
   | 'hotel'
   | 'transporte'
-  | 'accommodation';
+  | 'accommodation'
+  | 'dedicatoriaFinal';
 
 export interface SeccionMeta {
   id: SeccionId;
@@ -183,6 +184,13 @@ export const SECCIONES_QUINCE_ROSADO: SeccionMeta[] = [
     descripcion: 'Bloque de habitaciones para invitados dentro de Details (solo Elegant Rose).',
     icono: 'Sparkles',
     defaultEnabled: true,
+  },  {
+    id: 'dedicatoriaFinal',
+    numero: 19,
+    label: 'Dedicatoria final',
+    descripcion: 'Mensaje de agradecimiento al cierre de la invitación, en español e inglés (solo Elegant Rose).',
+    icono: 'Heart',
+    defaultEnabled: true,
   },
 ];
 
@@ -336,6 +344,7 @@ export const SECCIONES_POR_PLANTILLA: Record<string, SeccionId[]> = {
     'cuentaRegresiva',
     'musica',
     'historia',
+    'dedicatoriaFinal',
   ],
   CORALINE_MYSTICAL: [
     'portada',
