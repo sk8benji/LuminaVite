@@ -171,7 +171,7 @@ export default function MuroClient({
 
       {/* Encabezado editorial centrado (solo con fotos) */}
       <header
-        className={`absolute top-0 inset-x-0 z-20 transition-opacity duration-700 ${
+        className={`absolute top-0 inset-x-0 z-20 transition-opacity duration-700 lg:hidden ${
           vacio ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
@@ -182,6 +182,37 @@ export default function MuroClient({
           </p>
         </div>
       </header>
+
+      {/* Columna izquierda en pantallas grandes (lg+): título arriba, QR abajo; en <lg manda el encabezado centrado */}
+      <div
+        className={`hidden lg:flex lg:fixed lg:left-8 lg:top-8 lg:bottom-8 z-20 flex-col justify-between transition-opacity duration-700 ${
+          vacio ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        <div>
+          <h1 className="font-script text-3xl xl:text-4xl leading-none drop-shadow-md">{titulo}</h1>
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-stone-300">
+            Live Photo Wall
+          </p>
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md px-3 py-2">
+          {qrMini ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={qrMini}
+              alt="QR para subir tu foto"
+              className="h-[76px] w-[76px] rounded-lg bg-white p-1"
+            />
+          ) : (
+            <div className="h-[76px] w-[76px] rounded-lg bg-white/20" />
+          )}
+          <div className="leading-tight">
+            <p className="text-sm font-bold">Upload yours</p>
+            <p className="text-xs text-stone-300">Scan and upload your photo</p>
+            <p className="text-[11px] text-stone-400">ClickandLove.app</p>
+          </div>
+        </div>
+      </div>
 
       {/* Controles superiores derechos: contador + pantalla completa (solo fuera de fullscreen; dentro se sale con Esc) */}
       {!enPantallaCompleta && (
@@ -202,7 +233,7 @@ export default function MuroClient({
 
       {/* Estado activo: carrusel, una foto a la vez */}
       <div
-        className={`absolute inset-0 z-10 flex items-center justify-center px-4 pt-24 pb-28 transition-opacity duration-700 ${
+        className={`absolute inset-0 z-10 flex items-center justify-center px-4 pt-24 pb-28 lg:left-72 lg:pt-8 lg:pb-8 transition-opacity duration-700 ${
           vacio ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
@@ -220,9 +251,9 @@ export default function MuroClient({
         )}
 
         {actual && actual.tipo === "foto" && marco === "vidrio" && (
-          <div className="relative max-h-[74vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
+          <div className="relative max-h-[74vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={actual.url} alt="" className="max-h-[74vh] max-w-full object-contain" />
+            <img src={actual.url} alt="" className="max-h-[74vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full object-contain" />
             {(actual.mensaje || actual.nombre) && (
               <div className="absolute bottom-0 inset-x-0 backdrop-blur-md bg-black/35 border-t border-white/10 px-6 py-4 text-center">
                 {actual.mensaje && (
@@ -241,7 +272,7 @@ export default function MuroClient({
         )}
 
         {actual && actual.tipo === "video" && marco === "vidrio" && (
-          <div className="relative max-h-[74vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
+          <div className="relative max-h-[74vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
             <video
               key={actual.id}
               src={actual.url}
@@ -250,7 +281,7 @@ export default function MuroClient({
               loop
               playsInline
               onError={avanzar}
-              className="max-h-[74vh] max-w-full object-contain"
+              className="max-h-[74vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full object-contain"
             />
             {(actual.mensaje || actual.nombre) && (
               <div className="absolute bottom-0 inset-x-0 backdrop-blur-md bg-black/35 border-t border-white/10 px-6 py-4 text-center">
@@ -271,10 +302,10 @@ export default function MuroClient({
 
         {actual && actual.tipo === "foto" && marco === "polaroid" && (
           <div
-            className={`relative max-h-[78vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
+            className={`relative max-h-[78vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={actual.url} alt="" className="max-h-[58vh] max-w-full object-contain" />
+            <img src={actual.url} alt="" className="max-h-[58vh] lg:max-h-[66vh] xl:max-h-[70vh] max-w-full object-contain" />
             {(actual.mensaje || actual.nombre) && (
               <div className="w-0 min-w-full pt-3 px-1 text-center">
                 {actual.mensaje && (
@@ -294,7 +325,7 @@ export default function MuroClient({
 
         {actual && actual.tipo === "video" && marco === "polaroid" && (
           <div
-            className={`relative max-h-[78vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
+            className={`relative max-h-[78vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
           >
             <video
               key={actual.id}
@@ -304,7 +335,7 @@ export default function MuroClient({
               loop
               playsInline
               onError={avanzar}
-              className="max-h-[58vh] max-w-full object-contain"
+              className="max-h-[58vh] lg:max-h-[66vh] xl:max-h-[70vh] max-w-full object-contain"
             />
             {(actual.mensaje || actual.nombre) && (
               <div className="w-0 min-w-full pt-3 px-1 text-center">
@@ -377,7 +408,7 @@ export default function MuroClient({
 
       {/* QR compacto en esquina (solo con fotos) */}
       <div
-        className={`absolute bottom-4 left-4 z-30 transition-opacity duration-700 ${
+        className={`absolute bottom-4 left-4 z-30 transition-opacity duration-700 lg:hidden ${
           vacio ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
@@ -401,7 +432,7 @@ export default function MuroClient({
       </div>
 
       {/* Tarjeta de crédito Click and Love al pie, a la derecha: oscura translúcida (sin enlace: se proyecta) */}
-      <div className="absolute bottom-4 right-4 z-30 hidden lg:block">
+      <div className="absolute bottom-4 right-4 z-30 hidden lg:block lg:bottom-8 lg:right-8">
         <div className="flex flex-col items-center gap-1 px-5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-lg">
           <span className="text-[0.68rem] tracking-wider uppercase font-medium text-[#E8B4C4]">
             Digital invitation crafted by
