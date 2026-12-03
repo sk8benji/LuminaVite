@@ -633,12 +633,12 @@ export default function SaveTheDateManager() {
                     ) : (
                       <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-500 flex items-center justify-between">
                         <span>Sin invitación vinculada</span>
-                        <button
-                          onClick={() => abrirEditar(item)}
+                        <Link
+                          href={`/dashboard/save-the-date/${item.slug}`}
                           className="text-[11px] font-bold text-[#7A002A] hover:underline"
                         >
                           Vincular
-                        </button>
+                        </Link>
                       </div>
                     )}
 
@@ -693,13 +693,14 @@ export default function SaveTheDateManager() {
                   </div>
 
                   <div className="flex items-center gap-2 pt-1 border-t border-stone-100">
-                    <button
-                      onClick={() => abrirEditar(item)}
+                    {/* Editar abre la página del editor con vista previa en vivo. */}
+                    <Link
+                      href={`/dashboard/save-the-date/${item.slug}`}
                       className="flex-1 py-1.5 px-3 rounded-lg border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-semibold transition flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Edit3 className="w-3 h-3" />
                       <span>Editar</span>
-                    </button>
+                    </Link>
 
                     <button
                       onClick={() => handleEliminar(item.slug)}

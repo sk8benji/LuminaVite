@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { generateGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar-generator";
+import { TEXTOS_STD_DEFAULTS, conNombre, type TextoStdKey, type TextosStdData } from "@/lib/save-the-date-textos";
 
 export interface SaveTheDateProps {
   data: {
@@ -56,13 +57,16 @@ export interface SaveTheDateProps {
     tituloRsvpEn?: string | null;
     preguntaRsvpEs?: string | null;
     preguntaRsvpEn?: string | null;
-  };
+  } & TextosStdData;
   skipIntro?: boolean;
+  /** Vista previa del editor: la confirmación no se envía a la API. */
+  preview?: boolean;
 }
 
 export default function QuinceRosadoSaveTheDate({
   data,
   skipIntro = false,
+  preview = false,
 }: SaveTheDateProps) {
   // Idioma activo (por defecto entra en inglés: 'EN')
   const [idioma, setIdioma] = useState<"EN" | "ES">("EN");
@@ -201,6 +205,13 @@ export default function QuinceRosadoSaveTheDate({
     e.preventDefault();
     if (!nombre.trim()) return;
 
+    // En la vista previa del editor no se envía nada a la API: solo se
+    // muestra el estado de agradecimiento para ver esos textos.
+    if (preview) {
+      setRsvpCompletado(true);
+      return;
+    }
+
     setEnviandoRsvp(true);
     setRsvpError(null);
 
@@ -264,7 +275,7 @@ export default function QuinceRosadoSaveTheDate({
     : (data.tituloCalendarioEs || "RESERVA LA FECHA");
 
   const tituloContador = idioma === "EN"
-    ? (data.tituloContadorEn || "Solo Faltan...")
+    ? (data.tituloContadorEn || "Countdown...")
     : (data.tituloContadorEs || "Solo Faltan...");
 
   const tituloRsvp = idioma === "EN"
@@ -275,18 +286,59 @@ export default function QuinceRosadoSaveTheDate({
     ? (data.preguntaRsvpEn || "Will You Join Us?")
     : (data.preguntaRsvpEs || data.textoPreRsvp || "¿Podrás Acompañarnos?");
 
+  // Mensaje bajo la pregunta pre-RSVP. ES: el campo `mensaje` (Frase de
+  // cabecera del admin) y si está vacío el textoPreRsvp, como hoy.
+  // EN: el campo `mensajeEn`; si está vacío, el texto fijo de hoy.
   const mensajeRsvp = idioma === "EN"
-    ? "Please help us confirm your tentative attendance to reserve your spot in advance."
-    : (data.textoPreRsvp || "Ayúdanos confirmando tu asistencia tentativa para apartar tu lugar con anticipación.");
+    ? (data.mensajeEn || TEXTOS_STD_DEFAULTS.mensajeEn)
+    : (data.mensaje || data.textoPreRsvp || "Ayúdanos confirmando tu asistencia tentativa para apartar tu lugar con anticipación.");
 
   const subtituloTarjeta = idioma === "EN"
     ? (data.subtituloEn || "MY SWEET FIFTEEN")
     : (data.subtitulo || "MIS XV AÑOS");
 
-  const labelDias = idioma === "EN" ? "Days" : "Días";
-  const labelHoras = idioma === "EN" ? "Hours" : "Horas";
-  const labelMin = idioma === "EN" ? "Mins" : "Min";
-  const labelSeg = idioma === "EN" ? "Secs" : "Seg";
+  // Textos configurables ES/EN (ver save-the-date-textos.ts).
+  // textoTitulo: "" = esa línea no aparece (se resuelve con ??).
+  // textoUi: "" = vuelve al texto de hoy (se resuelve con ||).
+  const textoTitulo = (keyEs: TextoStdKey, keyEn: TextoStdKey): string =>
+    idioma === "EN"
+      ? (data[keyEn] ?? TEXTOS_STD_DEFAULTS[keyEn])
+      : (data[keyEs] ?? TEXTOS_STD_DEFAULTS[keyEs]);
+  const textoUi = (keyEs: TextoStdKey, keyEn: TextoStdKey): string =>
+    idioma === "EN"
+      ? (data[keyEn] || TEXTOS_STD_DEFAULTS[keyEn])
+      : (data[keyEs] || TEXTOS_STD_DEFAULTS[keyEs]);
+
+  const tituloSobre = textoTitulo("tituloSobreEs", "tituloSobreEn");
+  const verDetalles = textoUi("verDetallesEs", "verDetallesEn");
+  const musicaPresiona = textoUi("musicaPresionaEs", "musicaPresionaEn");
+  const musicaSonando = textoUi("musicaSonandoEs", "musicaSonandoEn");
+  const labelDias = textoUi("etiquetaDiasEs", "etiquetaDiasEn");
+  const labelHoras = textoUi("etiquetaHorasEs", "etiquetaHorasEn");
+  const labelMin = textoUi("etiquetaMinEs", "etiquetaMinEn");
+  const labelSeg = textoUi("etiquetaSegEs", "etiquetaSegEn");
+  const opcionSi = textoUi("opcionSiEs", "opcionSiEn");
+  const opcionTalVez = textoUi("opcionTalVezEs", "opcionTalVezEn");
+  const opcionNo = textoUi("opcionNoEs", "opcionNoEn");
+  const etiquetaNombre = textoUi("etiquetaNombreEs", "etiquetaNombreEn");
+  const etiquetaTelefono = textoUi("etiquetaTelefonoEs", "etiquetaTelefonoEn");
+  const etiquetaPases = textoUi("etiquetaPasesEs", "etiquetaPasesEn");
+  const etiquetaNota = conNombre(textoUi("etiquetaNotaEs", "etiquetaNotaEn"), nombreFestejada);
+  const placeholderNombre = textoUi("placeholderNombreEs", "placeholderNombreEn");
+  const placeholderNota = textoUi("placeholderNotaEs", "placeholderNotaEn");
+  const botonEnviar = textoUi("botonEnviarEs", "botonEnviarEn");
+  const botonEnviando = textoUi("botonEnviandoEs", "botonEnviandoEn");
+  const graciasTitulo = textoUi("graciasTituloEs", "graciasTituloEn");
+  const graciasTexto = textoUi("graciasTextoEs", "graciasTextoEn");
+  const paseSingular = textoUi("paseSingularEs", "paseSingularEn");
+  const pasePlural = textoUi("pasePluralEs", "pasePluralEn");
+  const descripcionCalendario = conNombre(textoUi("descripcionCalendarioEs", "descripcionCalendarioEn"), nombreFestejada);
+  // Texto visible de fecha (campo `fechaTextoPersonalizada` + su variante
+  // EN): si tiene valor se muestra bajo el título del calendario; si está
+  // vacío, el calendario sigue igual que hoy.
+  const fechaTextoVisible = idioma === "EN"
+    ? (data.fechaTextoPersonalizadaEn || "")
+    : (data.fechaTextoPersonalizada || "");
 
   // Generar cuadrícula del calendario iniciando en Domingo (DOM a SÁB)
   const primerDiaSemana = new Date(anio, mesIdx, 1).getDay(); // 0 = Domingo
@@ -408,15 +460,17 @@ export default function QuinceRosadoSaveTheDate({
                 textShadow: "0px 2px 10px rgba(255, 248, 240, 0.9)",
               }}
             >
-              <h2
-                className="text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
-                style={{
-                  fontFamily: "'Great Vibes', cursive",
-                  color: "#4a3b32",
-                }}
-              >
-                Save the Date
-              </h2>
+              {tituloSobre !== "" && (
+                <h2
+                  className="text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
+                  style={{
+                    fontFamily: "'Great Vibes', cursive",
+                    color: "#4a3b32",
+                  }}
+                >
+                  {tituloSobre}
+                </h2>
+              )}
             </div>
           )}
 
@@ -489,7 +543,7 @@ export default function QuinceRosadoSaveTheDate({
                     onClick={scrollHaciaDetalles}
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[11px] font-semibold text-[#7A002A] shadow-md border border-white/70 hover:bg-white cursor-pointer transition active:scale-95"
                   >
-                    <span>{idioma === "EN" ? "View details" : "Ver detalles"}</span>
+                    <span>{verDetalles}</span>
                     <ChevronDown className="w-3.5 h-3.5 text-[#C5A059]" />
                   </button>
                 </div>
@@ -625,10 +679,17 @@ export default function QuinceRosadoSaveTheDate({
                 className="mt-2.5 text-[11px] sm:text-xs uppercase tracking-[0.25em] font-semibold text-[#8C6B38] text-center"
                 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
               >
-                {reproduciendo
-                  ? (idioma === "EN" ? "MUSIC PLAYING" : "MÚSICA REPRODUCIENDO")
-                  : (idioma === "EN" ? 'PRESS "PLAY"' : 'PRESIONA "PLAY"')}
+                {reproduciendo ? musicaSonando : musicaPresiona}
               </p>
+              {/* Título de la canción (campo `musicaTitulo` del admin): solo si tiene valor. */}
+              {data.musicaTitulo && (
+                <p
+                  className="mt-1 text-[11px] sm:text-xs italic text-[#8C6B38] text-center"
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                >
+                  {data.musicaTitulo}
+                </p>
+              )}
             </div>
             )}
 
@@ -711,6 +772,9 @@ export default function QuinceRosadoSaveTheDate({
                   >
                     {tituloCalendario}
                   </h2>
+                  {fechaTextoVisible !== "" && (
+                    <p className="text-xs text-[#7A5C32] mt-1">{fechaTextoVisible}</p>
+                  )}
                 </div>
 
                 {/* 2. TARJETA CALENDARIO CON MARCO ELEGANTE (calendario.webp) */}
@@ -802,7 +866,7 @@ export default function QuinceRosadoSaveTheDate({
                     <a
                       href={generateGoogleCalendarUrl({
                         titulo: `Save the Date · ${nombreFestejada}`,
-                        descripcion: `Reserva la fecha para los quince años de ${nombreFestejada}.`,
+                        descripcion: descripcionCalendario,
                         fechaInicio: fechaObj,
                         ciudad: data.ciudad || "Salón de Eventos",
                       })}
@@ -819,7 +883,7 @@ export default function QuinceRosadoSaveTheDate({
                       onClick={() =>
                         downloadIcsFile({
                           titulo: `Save the Date · ${nombreFestejada}`,
-                          descripcion: `Reserva la fecha para los quince años de ${nombreFestejada}.`,
+                          descripcion: descripcionCalendario,
                           fechaInicio: fechaObj,
                           ciudad: data.ciudad || "Salón de Eventos",
                         })
@@ -922,12 +986,10 @@ export default function QuinceRosadoSaveTheDate({
                     <CheckCircle2 className="w-7 h-7" />
                   </div>
                   <h4 className="font-serif text-lg font-bold text-[#7A5C32]">
-                    {idioma === "EN" ? "Thank you for responding!" : "¡Gracias por responder!"}
+                    {graciasTitulo}
                   </h4>
                   <p className="text-xs text-stone-600">
-                    {idioma === "EN"
-                      ? "We recorded your response. Very soon you will receive official invitation details."
-                      : "Registramos tu respuesta. Muy pronto recibirás todos los detalles oficiales de la invitación."}
+                    {graciasTexto}
                   </p>
                 </div>
               ) : (
@@ -961,7 +1023,7 @@ export default function QuinceRosadoSaveTheDate({
                       >
                         <polyline points="20 6 9 17 4 12" />
                       </svg>
-                      <span>{idioma === "EN" ? "Will Attend!" : "¡Sí asistiré!"}</span>
+                      <span>{opcionSi}</span>
                     </button>
 
                     {/* Opción 2: Tal vez */}
@@ -986,7 +1048,7 @@ export default function QuinceRosadoSaveTheDate({
                         <circle cx="12" cy="12" r="10" />
                         <polyline points="12 6 12 12 16 14" />
                       </svg>
-                      <span>{idioma === "EN" ? "Maybe" : "Tal vez"}</span>
+                      <span>{opcionTalVez}</span>
                     </button>
 
                     {/* Opción 3: No podré */}
@@ -1011,7 +1073,7 @@ export default function QuinceRosadoSaveTheDate({
                         <line x1="18" y1="6" x2="6" y2="18" />
                         <line x1="6" y1="6" x2="18" y2="18" />
                       </svg>
-                      <span>{idioma === "EN" ? "Can't Make It" : "No podré"}</span>
+                      <span>{opcionNo}</span>
                     </button>
                   </div>
 
@@ -1019,14 +1081,14 @@ export default function QuinceRosadoSaveTheDate({
                   <div className="space-y-3 pt-1">
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-[#7A5C32] mb-1">
-                        {idioma === "EN" ? "Full Name *" : "Tu Nombre Completo *"}
+                        {etiquetaNombre}
                       </label>
                       <input
                         type="text"
                         required
                         value={nombre}
                         onChange={(e) => setNombre(e.target.value)}
-                        placeholder={idioma === "EN" ? "e.g. The Rodriguez Family or Name" : "Ej. Familia Rodríguez o Nombre"}
+                        placeholder={placeholderNombre}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[rgba(197,160,89,0.35)] text-xs focus:ring-2 focus:ring-[#B87C82] focus:border-transparent outline-none bg-white/95 text-[#5C4538]"
                       />
                     </div>
@@ -1035,7 +1097,7 @@ export default function QuinceRosadoSaveTheDate({
                     <div className={`grid ${respuesta === "NO" ? "grid-cols-1" : "grid-cols-2"} gap-2`}>
                       <div className={respuesta === "NO" ? "col-span-1" : ""}>
                         <label className="block text-[11px] font-bold uppercase tracking-wider text-[#7A5C32] mb-1">
-                          {idioma === "EN" ? "Phone / WhatsApp" : "Teléfono / WhatsApp"}
+                          {etiquetaTelefono}
                         </label>
                         <input
                           type="tel"
@@ -1049,7 +1111,7 @@ export default function QuinceRosadoSaveTheDate({
                       {respuesta !== "NO" && (
                         <div>
                           <label className="block text-[11px] font-bold uppercase tracking-wider text-[#7A5C32] mb-1">
-                            {idioma === "EN" ? "Estimated Guests" : "Pases Estimados"}
+                            {etiquetaPases}
                           </label>
                           <select
                             value={pases}
@@ -1058,7 +1120,7 @@ export default function QuinceRosadoSaveTheDate({
                           >
                             {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
                               <option key={num} value={num}>
-                                {num} {idioma === "EN" ? (num === 1 ? "guest" : "guests") : (num === 1 ? "pase" : "pases")}
+                                {num} {num === 1 ? paseSingular : pasePlural}
                               </option>
                             ))}
                           </select>
@@ -1068,13 +1130,13 @@ export default function QuinceRosadoSaveTheDate({
 
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-[#7A5C32] mb-1">
-                        {idioma === "EN" ? `Note or message for ${nombreFestejada}` : `Nota o mensaje para ${nombreFestejada}`}
+                        {etiquetaNota}
                       </label>
                       <textarea
                         rows={2}
                         value={notas}
                         onChange={(e) => setNotas(e.target.value)}
-                        placeholder={idioma === "EN" ? "Congratulations, we love you!" : "¡Felicidades, te queremos mucho!"}
+                        placeholder={placeholderNota}
                         className="w-full px-3.5 py-2 rounded-xl border border-[rgba(197,160,89,0.35)] text-xs focus:ring-2 focus:ring-[#B87C82] outline-none bg-white/95 text-[#5C4538]"
                       />
                     </div>
@@ -1093,12 +1155,12 @@ export default function QuinceRosadoSaveTheDate({
                     {enviandoRsvp ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>{idioma === "EN" ? "Sending RSVP..." : "Enviando respuesta..."}</span>
+                        <span>{botonEnviando}</span>
                       </>
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        <span>{idioma === "EN" ? "Confirm Early RSVP" : "Confirmar Pre-Registro"}</span>
+                        <span>{botonEnviar}</span>
                       </>
                     )}
                   </button>
