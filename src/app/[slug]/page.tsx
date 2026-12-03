@@ -111,6 +111,7 @@ async function getEventoData(rawSlug: string): Promise<InvitationData | null> {
       estiloPlantilla: dbEvento.estiloPlantilla as any,
       titulo: dbEvento.titulo,
       subtitulo: dbEvento.subtitulo,
+      subtituloEn: (dbEvento as any).subtituloEn,
       mostrarFrasePersonalizada: (dbEvento as any).mostrarFrasePersonalizada !== false,
       frasePersonalizada: dbEvento.frasePersonalizada,
       frasePersonalizadaEn: (dbEvento as any).frasePersonalizadaEn ?? null,

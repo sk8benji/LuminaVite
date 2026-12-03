@@ -122,6 +122,18 @@ export interface ElegantRoseConfig {
   despedidaTituloEn?: string;
   musicaEncabezado?: string;
   musicaEncabezadoEn?: string;
+  /** Encabezado grande del RSVP (Sec. 4): palabra en script ("Please") y
+      letras doradas ("RSVP"). Sin tocar = el texto de hoy; "" = esa línea
+      no aparece. Se edita en Sección 4. */
+  rsvpEncabezado?: string;
+  rsvpEncabezadoEn?: string;
+  rsvpEncabezadoGrande?: string;
+  rsvpEncabezadoGrandeEn?: string;
+  /** Dedicatoria final (Sec. 19): mensaje de agradecimiento al cierre de
+      la invitación, en español e inglés. Sin texto = la sección no se
+      muestra. EN vacío = usa el texto en español. */
+  dedicatoriaFinalTexto?: string;
+  dedicatoriaFinalTextoEn?: string;
   /** Brillo dorado (sparkle) sobre el título del itinerario (Sec. 9).
       Sin tocar / true = se ve como hoy; false explícito = no se renderiza. */
   mostrarBrilloItinerario?: boolean;

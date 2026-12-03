@@ -25,6 +25,7 @@ export interface InvitationData {
   estiloPlantilla: TemplateId;
   titulo: string; // ej. "Elsy" o "Sofía & Alejandro"
   subtitulo?: string | null; // ej. "An Unforgettable Celebration Awaits"
+  subtituloEn?: string | null; // Subtítulo en inglés (si vacío, usa subtitulo)
   mostrarFrasePersonalizada?: boolean;
   frasePersonalizada?: string | null;
   frasePersonalizadaEn?: string | null;

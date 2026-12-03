@@ -1087,36 +1087,77 @@ export default function TemplateSectionBuilder({
                           handleFileUpload={handleFileUpload}
                         />
                       )}
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                          Nombre de la Festejada (Título Principal)
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.titulo}
+                          onChange={(e) => updateField("titulo", e.target.value)}
+                          placeholder="Ej. Magdalena"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 focus:outline-none focus:border-[#7A002A] focus:ring-1 focus:ring-[#7A002A] text-sm"
+                        />
+                        <p className="text-[11px] text-gray-400 mt-1">
+                          Aparece con tipografía caligráfica curva dentro del arco floral.
+                        </p>
+                      </div>
+
+                      {/* Subtítulo / Rol en español e inglés: EN vacío = usa el texto en español. */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                            Nombre de la Festejada (Título Principal)
-                          </label>
-                          <input
-                            type="text"
-                            value={formData.titulo}
-                            onChange={(e) => updateField("titulo", e.target.value)}
-                            placeholder="Ej. Magdalena"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 focus:outline-none focus:border-[#7A002A] focus:ring-1 focus:ring-[#7A002A] text-sm"
-                          />
-                          <p className="text-[11px] text-gray-400 mt-1">
-                            Aparece con tipografía caligráfica curva dentro del arco floral.
-                          </p>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                            Subtítulo / Rol
+                            Subtítulo / Rol (🇲🇽 ES)
                           </label>
                           <input
                             type="text"
                             value={formData.subtitulo || ""}
                             onChange={(e) => updateField("subtitulo", e.target.value)}
-                            placeholder="Ej. LA QUINCEAÑERA / MY QUINCEAÑERA"
+                            placeholder="Ej. Quinceañera"
                             className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 focus:outline-none focus:border-[#7A002A] focus:ring-1 focus:ring-[#7A002A] text-sm"
                           />
                           <p className="text-[11px] text-gray-400 mt-1">
                             Texto en mayúsculas espaciadas debajo del nombre.
+                          </p>
+                        </div>
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
+                              Subtítulo / Rol (🇺🇸 EN)
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                translateWithAi(
+                                  formData.subtitulo || "Quinceañera",
+                                  "subtituloEn",
+                                  "en"
+                                )
+                              }
+                              disabled={translatingField === "subtituloEn"}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A002A] hover:underline cursor-pointer disabled:opacity-50"
+                            >
+                              {translatingField === "subtituloEn" ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <Sparkles className="w-3 h-3" />
+                              )}
+                              <span>
+                                {translatingField === "subtituloEn"
+                                  ? "Traduciendo..."
+                                  : "Traducir con IA"}
+                              </span>
+                            </button>
+                          </div>
+                          <input
+                            type="text"
+                            value={formData.subtituloEn || ""}
+                            onChange={(e) => updateField("subtituloEn", e.target.value)}
+                            placeholder="Ej. Sweet Fifteen"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 focus:outline-none focus:border-[#7A002A] focus:ring-1 focus:ring-[#7A002A] text-sm"
+                          />
+                          <p className="text-[11px] text-gray-400 mt-1">
+                            Se muestra cuando la invitación está en inglés. Vacío = usa el texto en español.
                           </p>
                         </div>
                       </div>
@@ -1773,6 +1814,83 @@ export default function TemplateSectionBuilder({
                           uploadEstado={uploadEstado}
                           handleFileUpload={handleFileUpload}
                         />
+                      )}
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div className="space-y-4">
+                          <p className="text-xs text-stone-500">
+                            Encabezado grande de la sección (el “Please RSVP” dorado encima de la tarjeta). Sin tocar = Please / RSVP. Borrar el texto oculta esa línea en la invitación.
+                          </p>
+                          {/* Palabra en script ES y EN */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Encabezado en script (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.rsvpEncabezado || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.rsvpEncabezado = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Please"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Encabezado en script (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.rsvpEncabezadoEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.rsvpEncabezadoEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Please"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          {/* Letras doradas ES y EN */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Letras doradas (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.rsvpEncabezadoGrande || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.rsvpEncabezadoGrande = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. RSVP"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Letras doradas (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.rsvpEncabezadoGrandeEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.rsvpEncabezadoGrandeEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. RSVP"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                        </div>
                       )}
                       <p className="text-xs text-stone-500">
                         Personaliza los títulos de la tarjeta de confirmación. Si un campo queda vacío, ese texto no aparece en la invitación.
@@ -4230,6 +4348,58 @@ export default function TemplateSectionBuilder({
                           </div>
                         </div>
                       </div>
+                    </div>
+                  )}
+                  {/* ──────────────────────────────────────────────────────────
+                      SECCIÓN 19: DEDICATORIA FINAL — SOLO ELEGANT ROSE
+                      Mensaje de agradecimiento al cierre de la invitación,
+                      en español e inglés. Escriben en configPlantilla
+                      (dedicatoriaFinalTexto / dedicatoriaFinalTextoEn).
+                      Sin texto no se muestra nada; el interruptor de la
+                      sección la apaga aunque tenga texto.
+                  ────────────────────────────────────────────────────────── */}
+                  {sec.id === "dedicatoriaFinal" && (
+                    <div className="space-y-4">
+                      <p className="text-xs text-stone-500">
+                        Mensaje de agradecimiento que se muestra al final de la invitación, después del RSVP. Sin texto no aparece nada en la invitación.
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            Mensaje de agradecimiento (🇲🇽 ES)
+                          </label>
+                          <textarea
+                            rows={4}
+                            value={(formData.configPlantilla as any)?.dedicatoriaFinalTexto || ""}
+                            onChange={(e) => {
+                              const cp = { ...((formData as any).configPlantilla || {}) };
+                              cp.dedicatoriaFinalTexto = e.target.value;
+                              updateField("configPlantilla", cp);
+                            }}
+                            placeholder="Ej. Gracias por acompañarnos en este día tan especial..."
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            Mensaje de agradecimiento (🇺🇸 EN)
+                          </label>
+                          <textarea
+                            rows={4}
+                            value={(formData.configPlantilla as any)?.dedicatoriaFinalTextoEn || ""}
+                            onChange={(e) => {
+                              const cp = { ...((formData as any).configPlantilla || {}) };
+                              cp.dedicatoriaFinalTextoEn = e.target.value;
+                              updateField("configPlantilla", cp);
+                            }}
+                            placeholder="Eg. Thank you for joining us on this special day..."
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                          />
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-gray-500 mt-1">
+                        Sin texto en inglés se muestra el texto en español.
+                      </p>
                     </div>
                   )}
                   {/* ──────────────────────────────────────────────────────────
