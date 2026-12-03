@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Check, Heart, ImagePlus, Loader2, X } from "lucide-react";
 
 const TEXTOS = {
   es: {
+    eyebrow: "Fotos de invitados",
     titulo: "Sube tus fotos de la fiesta",
     subtitulo: "Sin app y sin registro. Tus fotos van directo a la galería del anfitrión.",
     nombre: "Tu nombre (opcional)",
@@ -28,6 +30,7 @@ const TEXTOS = {
     videos: "videos",
   },
   en: {
+    eyebrow: "Guest photos",
     titulo: "Upload your party photos",
     subtitulo: "No app, no sign-up. Your photos go straight to the host gallery.",
     nombre: "Your name (optional)",
@@ -330,13 +333,14 @@ export default function FotosUploadClient({
   const paraSubir = pendientes + conError;
 
   return (
-    <main className="min-h-screen bg-[#FAF8F5] px-5 py-8">
+    <main className="min-h-screen bg-[#FAF8F5] px-5 py-8 sm:py-10">
       <div className="max-w-md mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#7A002A]">
+        {/* Encabezado editorial: nombre del evento en script + selector ES | EN a la derecha */}
+        <div className="flex items-start justify-between gap-4">
+          <p className="font-script text-[32px] leading-none text-[#7A002A] pt-1">
             {titulo}
           </p>
-          <div className="flex gap-1 bg-white border border-stone-200 rounded-full p-1">
+          <div className="flex gap-1 bg-white border border-stone-200 rounded-full p-1 shadow-sm shrink-0">
             {(["es", "en"] as const).map((l) => (
               <button
                 key={l}
@@ -351,21 +355,32 @@ export default function FotosUploadClient({
           </div>
         </div>
 
+        {/* Detalle gráfico fino en vino/oro rosa */}
+        <div className="flex items-center gap-3" aria-hidden>
+          <span className="h-px flex-1 bg-[#C5A059]/50" />
+          <span className="block h-1.5 w-1.5 rotate-45 bg-[#C5A059]" />
+          <span className="h-px flex-1 bg-[#C5A059]/50" />
+        </div>
+
         <div className="text-center space-y-2">
-          <p className="text-4xl">📸</p>
-          <h1 className="text-2xl font-bold leading-tight">{t.titulo}</h1>
-          <p className="text-stone-500">{t.subtitulo}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-stone-400">
+            {t.eyebrow}
+          </p>
+          <h1 className="font-playfair text-[28px] leading-tight font-semibold text-stone-900">
+            {t.titulo}
+          </h1>
+          <p className="text-[15px] text-stone-500">{t.subtitulo}</p>
         </div>
 
         {exito > 0 && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center space-y-2">
-            <p className="font-bold text-emerald-800">{t.gracias}</p>
+          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center space-y-3">
+            <p className="font-semibold text-emerald-800">{t.gracias}</p>
             <button
               onClick={() => {
                 setArchivos([]);
                 setExito(0);
               }}
-              className="px-5 py-2.5 rounded-2xl bg-emerald-700 text-white font-bold text-sm"
+              className="px-5 py-2.5 rounded-full bg-emerald-700 text-white font-semibold text-sm"
             >
               {t.subirMas}
             </button>
@@ -374,36 +389,37 @@ export default function FotosUploadClient({
 
         {mensajeEnviado && (
           <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
-            <p className="font-bold text-emerald-800">{t.mensajeEnviado}</p>
+            <p className="font-semibold text-emerald-800">{t.mensajeEnviado}</p>
           </div>
         )}
 
-        <div className="bg-white rounded-3xl p-5 space-y-4 shadow">
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 space-y-5 shadow-[0_2px_16px_rgba(122,0,42,0.06)]">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
               {t.nombre}
             </label>
             <input
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               placeholder={t.nombrePh}
-              className="w-full py-3 px-4 rounded-2xl border-2 border-stone-200 focus:outline-none focus:border-[#7A002A]"
+              className="w-full h-12 px-4 rounded-xl border border-stone-200 bg-white text-[15px] placeholder:text-stone-400 shadow-none focus:outline-none focus:border-[#7A002A] focus:ring-1 focus:ring-[#7A002A]/20"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
               {t.mensaje}
             </label>
             <input
               value={mensaje}
               onChange={(e) => setMensaje(e.target.value)}
               placeholder={t.mensajePh}
-              className="w-full py-3 px-4 rounded-2xl border-2 border-stone-200 focus:outline-none focus:border-[#7A002A]"
+              className="w-full h-12 px-4 rounded-xl border border-stone-200 bg-white text-[15px] placeholder:text-stone-400 shadow-none focus:outline-none focus:border-[#7A002A] focus:ring-1 focus:ring-[#7A002A]/20"
             />
           </div>
 
-          <label className="block w-full py-4 rounded-2xl border-2 border-dashed border-[#7A002A]/40 bg-[#FFF5F7] text-center font-bold text-[#7A002A] cursor-pointer">
-            📷 {t.elegir}
+          <label className="flex items-center justify-center gap-2 w-full py-5 rounded-xl border border-[#E8B4C4]/70 bg-[#FDF7F8] text-center font-semibold text-[#7A002A] cursor-pointer transition hover:bg-[#FBEEF0]">
+            <ImagePlus className="size-5" strokeWidth={1.5} />
+            {t.elegir}
             <input
               type="file"
               accept="image/*,video/*"
@@ -416,10 +432,10 @@ export default function FotosUploadClient({
           {archivos.length > 0 && (
             <ul className="space-y-2 text-sm">
               {archivos.map((a, i) => (
-                <li key={i} className="flex items-center justify-between gap-2 bg-stone-50 rounded-xl px-3 py-2">
+                <li key={i} className="flex items-center justify-between gap-2 rounded-xl border border-stone-100 bg-stone-50/70 px-3 py-2.5">
                   <span className="truncate flex-1">{a.file.name}</span>
-                  {a.estado === "ok" && <span className="text-emerald-600 font-bold">✓</span>}
-                  {a.estado === "subiendo" && <span className="text-stone-400">…</span>}
+                  {a.estado === "ok" && <Check className="size-4 text-emerald-600 shrink-0" strokeWidth={3} />}
+                  {a.estado === "subiendo" && <Loader2 className="size-4 text-stone-400 animate-spin shrink-0" />}
                   {a.estado === "error" && (
                     <span className="flex items-center gap-2 shrink-0">
                       <span className="text-red-600 text-xs max-w-[160px] truncate">
@@ -428,7 +444,7 @@ export default function FotosUploadClient({
                       <button
                         onClick={() => reintentarArchivo(a)}
                         disabled={subiendo}
-                        className="px-2.5 py-1 rounded-lg bg-[#7A002A] text-white text-xs font-bold disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-full bg-[#7A002A] text-white text-xs font-bold disabled:opacity-50"
                       >
                         {EN.retry}
                       </button>
@@ -437,9 +453,10 @@ export default function FotosUploadClient({
                   {(a.estado === "pendiente" || a.estado === "error") && (
                     <button
                       onClick={() => setArchivos((prev) => prev.filter((x) => x.file !== a.file))}
-                      className="text-stone-400 font-bold"
+                      className="text-stone-400 shrink-0"
+                      aria-label="Remove"
                     >
-                      ✕
+                      <X className="size-4" />
                     </button>
                   )}
                 </li>
@@ -452,29 +469,37 @@ export default function FotosUploadClient({
           <button
             onClick={subirTodo}
             disabled={subiendo || paraSubir === 0}
-            className="w-full py-4 rounded-2xl bg-[#7A002A] text-white font-bold disabled:opacity-50"
+            className="w-full h-12 rounded-full bg-[#7A002A] text-white font-semibold shadow-[0_8px_20px_rgba(122,0,42,0.25)] hover:bg-[#660022] disabled:opacity-50 disabled:shadow-none"
           >
             {subiendo ? t.subiendo : `${t.subir} (${paraSubir})`}
           </button>
         </div>
 
-        <div className="bg-white rounded-3xl p-5 space-y-3 shadow">
-          <p className="font-bold text-center">{t.soloMensaje}</p>
+        <div className="bg-white rounded-2xl border border-stone-200/80 p-5 space-y-3 shadow-[0_2px_16px_rgba(122,0,42,0.06)]">
+          <p className="font-semibold text-center text-stone-800">{t.soloMensaje}</p>
           <button
             onClick={enviarSoloMensaje}
-            className="w-full py-3.5 rounded-2xl bg-white border-2 border-[#7A002A] text-[#7A002A] font-bold"
+            className="w-full h-12 rounded-full bg-white border border-[#7A002A]/30 text-[#7A002A] font-semibold hover:bg-[#FFF5F7]"
           >
             {t.enviarMensaje}
           </button>
         </div>
 
-        <p className="text-center text-xs text-stone-400">{t.privacidad}</p>
-        <a
-          href={`/${slug}`}
-          className="block text-center text-sm font-semibold text-stone-500 underline underline-offset-2"
-        >
-          {t.verInvitacion}
-        </a>
+        <div className="space-y-3 pt-1">
+          <p className="text-center text-xs text-stone-400">{t.privacidad}</p>
+          <a
+            href={`/${slug}`}
+            className="block text-center text-sm font-semibold text-[#7A002A] underline underline-offset-4 decoration-[#7A002A]/30"
+          >
+            {t.verInvitacion}
+          </a>
+          <div className="flex items-center justify-center gap-1.5 pt-1">
+            <Heart className="size-3.5 text-[#E8B4C4]" fill="#E8B4C4" />
+            <span className="text-xs text-stone-400">
+              Crafted by Click and Love · www.clickandlove.app
+            </span>
+          </div>
+        </div>
       </div>
     </main>
   );
