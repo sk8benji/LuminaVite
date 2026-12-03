@@ -20,7 +20,6 @@ const TEXTOS = {
     soloMensaje: "O solo deja un mensaje de felicitación",
     enviarMensaje: "Enviar mensaje",
     mensajeEnviado: "¡Mensaje enviado! Gracias por tus buenos deseos.",
-    verInvitacion: "Ver invitación",
     privacidad: "Tus fotos son tuyas. Solo el anfitrión verá la galería completa.",
     errorTipo: "Solo se aceptan fotos y videos cortos.",
     errorTamano: "supera el tamaño máximo (fotos 15 MB, videos 50 MB).",
@@ -45,7 +44,6 @@ const TEXTOS = {
     soloMensaje: "Or just leave a congratulatory message",
     enviarMensaje: "Send message",
     mensajeEnviado: "Message sent! Thank you for your kind wishes.",
-    verInvitacion: "View invitation",
     privacidad: "Your photos are yours. Only the host will see the full gallery.",
     errorTipo: "Only photos and short videos are accepted.",
     errorTamano: "exceeds the max size (photos 15 MB, videos 50 MB).",
@@ -469,7 +467,7 @@ export default function FotosUploadClient({
           <button
             onClick={subirTodo}
             disabled={subiendo || paraSubir === 0}
-            className="w-full h-12 rounded-full bg-[#7A002A] text-white font-semibold shadow-[0_8px_20px_rgba(122,0,42,0.25)] hover:bg-[#660022] disabled:opacity-50 disabled:shadow-none"
+            className="w-full h-12 rounded-full bg-[#7A002A] text-white font-semibold shadow-[0_8px_20px_rgba(122,0,42,0.25)] hover:bg-[#660022] disabled:bg-stone-200 disabled:text-stone-500 disabled:shadow-none"
           >
             {subiendo ? t.subiendo : `${t.subir} (${paraSubir})`}
           </button>
@@ -487,12 +485,6 @@ export default function FotosUploadClient({
 
         <div className="space-y-3 pt-1">
           <p className="text-center text-xs text-stone-400">{t.privacidad}</p>
-          <a
-            href={`/${slug}`}
-            className="block text-center text-sm font-semibold text-[#7A002A] underline underline-offset-4 decoration-[#7A002A]/30"
-          >
-            {t.verInvitacion}
-          </a>
           <div className="flex items-center justify-center gap-1.5 pt-1">
             <Heart className="size-3.5 text-[#E8B4C4]" fill="#E8B4C4" />
             <span className="text-xs text-stone-400">
