@@ -421,8 +421,8 @@ export default function MuroClient({
         </div>
       </div>
 
-      {/* Tarjeta de crédito Click and Love al pie (como en el Save the Date, sin enlace: se proyecta) */}
-      <div className="absolute bottom-4 left-1/2 z-30 hidden -translate-x-1/2 lg:block">
+      {/* Tarjeta de crédito Click and Love al pie, a la derecha (como en el Save the Date, sin enlace: se proyecta) */}
+      <div className="absolute bottom-4 right-4 z-30 hidden lg:block">
         <div
           className="flex flex-col items-center gap-1 px-5 py-2.5 rounded-2xl"
           style={{
