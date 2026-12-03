@@ -1,6 +1,22 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { normalizeSlug, getEventBySlug } from "@/lib/events";
 import FotosUploadClient from "./FotosUploadClient";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    robots: {
+      index: false,
+      follow: false,
+      nocache: true,
+      googleBot: {
+        index: false,
+        follow: false,
+        noimageindex: true,
+      },
+    },
+  };
+}
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
