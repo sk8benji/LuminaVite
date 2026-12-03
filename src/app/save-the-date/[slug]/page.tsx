@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/db";
 import { ensureSaveTheDateTables, getSaveTheDateFotoSobreAbierto, getSaveTheDateTitulos } from "@/lib/save-the-date-table";
+import { TEXTOS_STD_DEFAULTS } from "@/lib/save-the-date-textos";
 import QuinceRosadoSaveTheDate from "@/components/save-the-date/QuinceRosadoSaveTheDate";
 import CoquettePinkSaveTheDate from "@/components/save-the-date/CoquettePinkSaveTheDate";
 
@@ -22,7 +23,6 @@ export const DEMO_SAVE_THE_DATE = {
     "Guarda esta fecha especial en tu calendario. Muy pronto compartiremos todos los detalles y la invitación formal.",
   fechaEvento: new Date("2027-09-18T20:00:00Z"),
   fechaTextoPersonalizada: "Viernes 18 de Septiembre, 2026",
-  fechaTextoPersonalizadaEn: "Friday, September 18, 2026",
   ciudad: "Los Ángeles, California",
   estiloPlantilla: "QUINCE_ROSADO",
   colorSobre: "#FFE8EE",
@@ -53,6 +53,8 @@ export const DEMO_SAVE_THE_DATE = {
   tituloRsvpEn: "Early RSVP",
   preguntaRsvpEs: "¿Podrás Acompañarnos?",
   preguntaRsvpEn: "Will You Join Us?",
+  // Textos configurables ES/EN (ver save-the-date-textos.ts)
+  ...TEXTOS_STD_DEFAULTS,
 };
 
 export const DEMO_COQUETTE_PINK = {
@@ -64,7 +66,6 @@ export const DEMO_COQUETTE_PINK = {
     "Guarda esta fecha especial en tu calendario. Muy pronto compartiremos todos los detalles y la invitación formal.",
   fechaEvento: new Date("2027-09-18T20:00:00Z"),
   fechaTextoPersonalizada: "Viernes 18 de Septiembre, 2026",
-  fechaTextoPersonalizadaEn: "Friday, September 18, 2026",
   ciudad: "Los Ángeles, California",
   estiloPlantilla: "COQUETTE_PINK",
   colorSobre: "#FFE8EE",
@@ -96,6 +97,8 @@ export const DEMO_COQUETTE_PINK = {
   tituloRsvpEn: "Early RSVP",
   preguntaRsvpEs: "¿Podrás Acompañarnos?",
   preguntaRsvpEn: "Will You Join Us?",
+  // Textos configurables ES/EN (ver save-the-date-textos.ts)
+  ...TEXTOS_STD_DEFAULTS,
 };
 
 async function getSaveTheDateData(rawSlug: string) {
@@ -145,6 +148,10 @@ async function getSaveTheDateData(rawSlug: string) {
         .catch(() => {});
 
       return {
+        // Todos los textos configurables tal cual vienen de la DB ("" se
+        // preserva: los templates lo usan para ocultar títulos). Las 9
+        // líneas explícitas de abajo mantienen su fallback || DEMO.
+        ...titulos,
         slug: item.slug,
         titulo: item.titulo,
         subtitulo: item.subtitulo,

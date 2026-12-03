@@ -1,5 +1,6 @@
 import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import { TEXTOS_STD_DEFAULTS, TEXTOS_STD_KEYS } from "@/lib/save-the-date-textos";
 
 /**
  * Títulos bilingües configurables del Save The Date.
@@ -10,6 +11,11 @@ import { Prisma } from "@prisma/client";
  * escriben SIEMPRE con $queryRaw/$executeRaw a través de estos helpers.
  * Si algún día se agregan al schema, estos helpers se pueden borrar.
  */
+// Los 9 títulos bilingües originales (calendario, contador, RSVP,
+// pregunta y subtítulo EN) + todos los textos configurables del STD
+// (títulos del sobre/hero/galería/despedida y textos de interfaz del
+// reproductor, el contador, el calendario y el formulario pre-RSVP).
+// Misma regla: columnas TEXT en la DB, NO en prisma/schema.prisma.
 export const TITULOS_BILINGUES_KEYS = [
   "tituloCalendarioEs",
   "tituloCalendarioEn",
@@ -20,6 +26,7 @@ export const TITULOS_BILINGUES_KEYS = [
   "preguntaRsvpEs",
   "preguntaRsvpEn",
   "subtituloEn",
+  ...TEXTOS_STD_KEYS,
 ] as const;
 
 export type TitulosBilingues = Partial<
@@ -36,12 +43,18 @@ export function pickTitulosBilingues(
   return out;
 }
 
+// Columnas del SELECT (identificadores de la lista fija, nunca del usuario).
+const COLUMNAS_TITULOS = Prisma.join(
+  TITULOS_BILINGUES_KEYS.map((k) => Prisma.raw(`"${k}"`)),
+  ", "
+);
+
 export async function getSaveTheDateTitulos(
   id: string
 ): Promise<TitulosBilingues> {
   try {
     const rows = await prisma.$queryRaw<TitulosBilingues[]>(
-      Prisma.sql`SELECT "tituloCalendarioEs", "tituloCalendarioEn", "tituloContadorEs", "tituloContadorEn", "tituloRsvpEs", "tituloRsvpEn", "preguntaRsvpEs", "preguntaRsvpEn", "subtituloEn" FROM "SaveTheDate" WHERE "id" = ${id}`
+      Prisma.sql`SELECT ${COLUMNAS_TITULOS} FROM "SaveTheDate" WHERE "id" = ${id}`
     );
     return rows[0] || {};
   } catch {
@@ -57,7 +70,7 @@ export async function getSaveTheDateTitulosMany(
     const rows = await prisma.$queryRaw<
       Array<{ id: string } & TitulosBilingues>
     >(
-      Prisma.sql`SELECT "id", "tituloCalendarioEs", "tituloCalendarioEn", "tituloContadorEs", "tituloContadorEn", "tituloRsvpEs", "tituloRsvpEn", "preguntaRsvpEs", "preguntaRsvpEn", "subtituloEn" FROM "SaveTheDate" WHERE "id" IN (${Prisma.join(ids)})`
+      Prisma.sql`SELECT "id", ${COLUMNAS_TITULOS} FROM "SaveTheDate" WHERE "id" IN (${Prisma.join(ids)})`
     );
     const out: Record<string, TitulosBilingues> = {};
     for (const row of rows) {
@@ -216,6 +229,18 @@ export async function ensureSaveTheDateTables(): Promise<void> {
       for (const sql of columnasBilingues) {
         try {
           await prisma.$executeRawUnsafe(sql);
+        } catch {}
+      }
+
+      // Textos configurables del STD (59 columnas nuevas): cada clave
+      // de save-the-date-textos.ts es una columna TEXT con su DEFAULT.
+      // El escape duplica las comillas simples (p. ej. "Can't" -> 'Can''t').
+      for (const key of TEXTOS_STD_KEYS) {
+        const def = TEXTOS_STD_DEFAULTS[key].replace(/'/g, "''");
+        try {
+          await prisma.$executeRawUnsafe(
+            `ALTER TABLE "SaveTheDate" ADD COLUMN IF NOT EXISTS "${key}" TEXT DEFAULT '${def}';`
+          );
         } catch {}
       }
 

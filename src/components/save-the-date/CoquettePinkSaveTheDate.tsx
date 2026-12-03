@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { generateGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar-generator";
+import { TEXTOS_STD_DEFAULTS, conNombre, type TextoStdKey, type TextosStdData } from "@/lib/save-the-date-textos";
 
 export interface SaveTheDateProps {
   data: {
@@ -54,13 +55,16 @@ export interface SaveTheDateProps {
     tituloRsvpEn?: string | null;
     preguntaRsvpEs?: string | null;
     preguntaRsvpEn?: string | null;
-  };
+  } & TextosStdData;
   skipIntro?: boolean;
+  /** Vista previa del editor: la confirmación no se envía a la API. */
+  preview?: boolean;
 }
 
 export default function CoquettePinkSaveTheDate({
   data,
   skipIntro = false,
+  preview = false,
 }: SaveTheDateProps) {
   // Idioma activo (por defecto entra en inglés: 'EN')
   const [idioma, setIdioma] = useState<"EN" | "ES">("EN");
@@ -255,6 +259,13 @@ export default function CoquettePinkSaveTheDate({
     e.preventDefault();
     if (!nombre.trim()) return;
 
+    // En la vista previa del editor no se envía nada a la API: solo se
+    // muestra el estado de agradecimiento para ver esos textos.
+    if (preview) {
+      setRsvpCompletado(true);
+      return;
+    }
+
     setEnviandoRsvp(true);
     setRsvpError(null);
 
@@ -318,7 +329,7 @@ export default function CoquettePinkSaveTheDate({
     : (data.tituloCalendarioEs || "RESERVA LA FECHA");
 
   const tituloContador = idioma === "EN"
-    ? (data.tituloContadorEn || "Solo Faltan...")
+    ? (data.tituloContadorEn || "Countdown...")
     : (data.tituloContadorEs || "Solo Faltan...");
 
   const tituloRsvp = idioma === "EN"
@@ -329,18 +340,63 @@ export default function CoquettePinkSaveTheDate({
     ? (data.preguntaRsvpEn || "Will You Join Us?")
     : (data.preguntaRsvpEs || data.textoPreRsvp || "¿Podrás Acompañarnos?");
 
+  // Mensaje bajo la pregunta pre-RSVP. ES: el campo `mensaje` (Frase de
+  // cabecera del admin) y si está vacío el textoPreRsvp, como hoy.
+  // EN: el campo `mensajeEn`; si está vacío, el texto fijo de hoy.
   const mensajeRsvp = idioma === "EN"
-    ? "Please help us confirm your tentative attendance to reserve your spot in advance."
-    : (data.textoPreRsvp || "Ayúdanos confirmando tu asistencia tentativa para apartar tu lugar con anticipación.");
+    ? (data.mensajeEn || TEXTOS_STD_DEFAULTS.mensajeEn)
+    : (data.mensaje || data.textoPreRsvp || "Ayúdanos confirmando tu asistencia tentativa para apartar tu lugar con anticipación.");
 
   const subtituloTarjeta = idioma === "EN"
     ? (data.subtituloEn || "MY SWEET FIFTEEN")
     : (data.subtitulo || "MIS XV AÑOS");
 
-  const labelDias = idioma === "EN" ? "Days" : "Días";
-  const labelHoras = idioma === "EN" ? "Hours" : "Horas";
-  const labelMin = idioma === "EN" ? "Mins" : "Min";
-  const labelSeg = idioma === "EN" ? "Secs" : "Seg";
+  // Textos configurables ES/EN (ver save-the-date-textos.ts).
+  // textoTitulo: "" = esa línea no aparece (se resuelve con ??).
+  // textoUi: "" = vuelve al texto de hoy (se resuelve con ||).
+  const textoTitulo = (keyEs: TextoStdKey, keyEn: TextoStdKey): string =>
+    idioma === "EN"
+      ? (data[keyEn] ?? TEXTOS_STD_DEFAULTS[keyEn])
+      : (data[keyEs] ?? TEXTOS_STD_DEFAULTS[keyEs]);
+  const textoUi = (keyEs: TextoStdKey, keyEn: TextoStdKey): string =>
+    idioma === "EN"
+      ? (data[keyEn] || TEXTOS_STD_DEFAULTS[keyEn])
+      : (data[keyEs] || TEXTOS_STD_DEFAULTS[keyEs]);
+
+  const tituloSobre = textoTitulo("tituloSobreEs", "tituloSobreEn");
+  const verDetalles = textoUi("verDetallesEs", "verDetallesEn");
+  const heroTitulo = textoTitulo("heroTituloEs", "heroTituloEn");
+  const galeriaTitulo = textoTitulo("galeriaTituloEs", "galeriaTituloEn");
+  const galeriaPista = textoUi("galeriaPistaEs", "galeriaPistaEn");
+  // El divisor es un solo campo, igual en ambos idiomas.
+  const divisorGaleria = textoTitulo("divisorGaleria", "divisorGaleria");
+  const despedida = textoTitulo("despedidaEs", "despedidaEn");
+  const labelDias = textoUi("etiquetaDiasEs", "etiquetaDiasEn");
+  const labelHoras = textoUi("etiquetaHorasEs", "etiquetaHorasEn");
+  const labelMin = textoUi("etiquetaMinEs", "etiquetaMinEn");
+  const labelSeg = textoUi("etiquetaSegEs", "etiquetaSegEn");
+  const opcionSi = textoUi("opcionSiEs", "opcionSiEn");
+  const opcionTalVez = textoUi("opcionTalVezEs", "opcionTalVezEn");
+  const opcionNo = textoUi("opcionNoEs", "opcionNoEn");
+  const etiquetaNombre = textoUi("etiquetaNombreEs", "etiquetaNombreEn");
+  const etiquetaTelefono = textoUi("etiquetaTelefonoEs", "etiquetaTelefonoEn");
+  const etiquetaPases = textoUi("etiquetaPasesEs", "etiquetaPasesEn");
+  const etiquetaNota = conNombre(textoUi("etiquetaNotaEs", "etiquetaNotaEn"), nombreFestejada);
+  const placeholderNombre = textoUi("placeholderNombreEs", "placeholderNombreEn");
+  const placeholderNota = textoUi("placeholderNotaEs", "placeholderNotaEn");
+  const botonEnviar = textoUi("botonEnviarEs", "botonEnviarEn");
+  const botonEnviando = textoUi("botonEnviandoEs", "botonEnviandoEn");
+  const graciasTitulo = textoUi("graciasTituloEs", "graciasTituloEn");
+  const graciasTexto = textoUi("graciasTextoEs", "graciasTextoEn");
+  const paseSingular = textoUi("paseSingularEs", "paseSingularEn");
+  const pasePlural = textoUi("pasePluralEs", "pasePluralEn");
+  const descripcionCalendario = conNombre(textoUi("descripcionCalendarioEs", "descripcionCalendarioEn"), nombreFestejada);
+  // Texto visible de fecha (campo `fechaTextoPersonalizada` + su variante
+  // EN): si tiene valor se muestra bajo el título del calendario; si está
+  // vacío, el calendario sigue igual que hoy.
+  const fechaTextoVisible = idioma === "EN"
+    ? (data.fechaTextoPersonalizadaEn || "")
+    : (data.fechaTextoPersonalizada || "");
 
   // Generar cuadrícula del calendario iniciando en Domingo (DOM a SÁB)
   const primerDiaSemana = new Date(anio, mesIdx, 1).getDay(); // 0 = Domingo
@@ -470,16 +526,18 @@ export default function CoquettePinkSaveTheDate({
                 textShadow: "0px 2px 10px rgba(255, 248, 240, 0.9)",
               }}
             >
-              <h2
-                className="text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
-                style={{
-                  fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
-                  color: "#5A4648",
-                  fontSize: "2.8rem",
-                }}
-              >
-                Save the Date
-              </h2>
+              {tituloSobre !== "" && (
+                <h2
+                  className="text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
+                  style={{
+                    fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
+                    color: "#5A4648",
+                    fontSize: "2.8rem",
+                  }}
+                >
+                  {tituloSobre}
+                </h2>
+              )}
             </div>
 
             {/* SOBRE CERRADO CLICABLE */}
@@ -519,9 +577,11 @@ export default function CoquettePinkSaveTheDate({
           /* ESTADO ABIERTO: SIN SOBRE, CON TÍTULO "JOIN US TO CELEBRATE", NOMBRE "MELISSA CARDENAS" Y REPRODUCTOR */
           <div className="w-full flex flex-col items-center justify-end relative px-4 z-20 pb-5 sm:pb-7 animate-in fade-in duration-700">
             {/* Título: "join us to celebrate" */}
-            <p className="text-[11.5px] sm:text-[13px] uppercase tracking-[0.28em] text-white/90 font-medium text-center font-sans">
-              {idioma === "EN" ? "JOIN US TO CELEBRATE" : "ACOMPÁÑANOS A CELEBRAR"}
-            </p>
+            {heroTitulo !== "" && (
+              <p className="text-[11.5px] sm:text-[13px] uppercase tracking-[0.28em] text-white/90 font-medium text-center font-sans">
+                {heroTitulo}
+              </p>
+            )}
 
             {/* Nombre: "Melissa Cardenas" */}
             <h1
@@ -530,6 +590,11 @@ export default function CoquettePinkSaveTheDate({
             >
               ✦ {nombreFestejada} ✦
             </h1>
+
+            {/* Subtítulo (como en Quince Rosado: bajo el nombre). */}
+            <p className="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-white/85 font-medium text-center mb-3">
+              {subtituloTarjeta}
+            </p>
 
             {/* Reproductor de audio waveform estilo referencia */}
             {data.musicaUrl && (
@@ -571,6 +636,13 @@ export default function CoquettePinkSaveTheDate({
               </div>
             )}
 
+            {/* Título de la canción (campo `musicaTitulo` del admin): solo si tiene valor. */}
+            {data.musicaUrl && data.musicaTitulo && (
+              <p className="text-[11px] italic text-white/75 text-center mb-2.5">
+                {data.musicaTitulo}
+              </p>
+            )}
+
             {/* Botón para deslizar a detalles */}
             <div className="mt-1 animate-bounce">
               <button
@@ -578,7 +650,7 @@ export default function CoquettePinkSaveTheDate({
                 onClick={scrollHaciaDetalles}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-[11px] font-medium text-white/95 border border-white/25 cursor-pointer transition active:scale-95 shadow-sm"
               >
-                <span>{idioma === "EN" ? "View details" : "Ver detalles"}</span>
+                <span>{verDetalles}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-white/90" />
               </button>
             </div>
@@ -619,15 +691,17 @@ export default function CoquettePinkSaveTheDate({
                       filter: "drop-shadow(0 4px 12px rgba(197, 160, 89, 0.25))",
                     }}
                   />
-                  <h2
-                    className="text-3xl sm:text-4xl italic font-normal leading-tight"
-                    style={{
-                      fontFamily: "'Cormorant Garamond', Georgia, serif",
-                      color: "#FAF6F0",
-                    }}
-                  >
-                    {idioma === "EN" ? "Captured Moments" : "Momentos Capturados"}
-                  </h2>
+                  {galeriaTitulo !== "" && (
+                    <h2
+                      className="text-3xl sm:text-4xl italic font-normal leading-tight"
+                      style={{
+                        fontFamily: "'Cormorant Garamond', Georgia, serif",
+                        color: "#FAF6F0",
+                      }}
+                    >
+                      {galeriaTitulo}
+                    </h2>
+                  )}
 
                   <div
                     className="inline-flex items-center justify-center gap-1 mt-2.5 text-[10px] sm:text-[11px] uppercase font-medium"
@@ -637,7 +711,7 @@ export default function CoquettePinkSaveTheDate({
                     }}
                   >
                     <span>
-                      {idioma === "EN" ? "SWIPE FOR MORE" : "DESLIZA PARA VER MÁS"}
+                      {galeriaPista}
                     </span>
                     <ChevronRight className="w-3.5 h-3.5" style={{ color: "#E8B4C4" }} />
                   </div>
@@ -694,6 +768,7 @@ export default function CoquettePinkSaveTheDate({
                 </div>
 
                 {/* DIVIDER BELOW THE GALLERY: SAVE THE DATE en ivory con líneas doradas */}
+                {divisorGaleria !== "" && (
                 <div className="w-full max-w-[360px] sm:max-w-[440px] mx-auto px-6 mt-10 sm:mt-12 flex items-center justify-center gap-4">
                   <span
                     className="flex-1 h-px"
@@ -706,13 +781,14 @@ export default function CoquettePinkSaveTheDate({
                       color: "#FAF6F0",
                     }}
                   >
-                    SAVE THE DATE
+                    {divisorGaleria}
                   </span>
                   <span
                     className="flex-1 h-px"
                     style={{ backgroundColor: "rgba(197, 160, 89, 0.55)" }}
                   />
                 </div>
+                )}
               </section>
             );
           })()}
@@ -726,6 +802,21 @@ export default function CoquettePinkSaveTheDate({
             {/* ============================================================ */}
             {data.mostrarCalendario && (
               <section className="flex flex-col items-center">
+                {/* Título del calendario (como en Quince Rosado) + texto visible de fecha. */}
+                <div className="w-full text-center mb-4">
+                  {tituloCalendario !== "" && (
+                    <h2
+                      className="text-sm sm:text-base uppercase tracking-[0.22em] font-semibold"
+                      style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", color: "#FAF6F0" }}
+                    >
+                      {tituloCalendario}
+                    </h2>
+                  )}
+                  {fechaTextoVisible !== "" && (
+                    <p className="text-xs mt-1" style={{ color: "rgba(250, 246, 240, 0.75)" }}>{fechaTextoVisible}</p>
+                  )}
+                </div>
+
                 {/* TARJETA CALENDARIO ÚNICA (max-w 340px, rounded 24px, border 1px #C5A059) */}
                 <div
                   className="relative w-full max-w-[340px] rounded-[24px] overflow-hidden p-6 sm:p-7 pt-6 pb-8 flex flex-col items-center"
@@ -840,7 +931,7 @@ export default function CoquettePinkSaveTheDate({
                     <a
                       href={generateGoogleCalendarUrl({
                         titulo: `Save the Date · ${nombreFestejada}`,
-                        descripcion: `Reserva la fecha para los quince años de ${nombreFestejada}.`,
+                        descripcion: descripcionCalendario,
                         fechaInicio: fechaObj,
                         ciudad: data.ciudad || "Salón de Eventos",
                       })}
@@ -861,7 +952,7 @@ export default function CoquettePinkSaveTheDate({
                       onClick={() =>
                         downloadIcsFile({
                           titulo: `Save the Date · ${nombreFestejada}`,
-                          descripcion: `Reserva la fecha para los quince años de ${nombreFestejada}.`,
+                          descripcion: descripcionCalendario,
                           fechaInicio: fechaObj,
                           ciudad: data.ciudad || "Salón de Eventos",
                         })
@@ -1030,12 +1121,10 @@ export default function CoquettePinkSaveTheDate({
                     <CheckCircle2 className="w-7 h-7" />
                   </div>
                   <h4 className="font-serif text-lg font-bold" style={{ color: "#1A1216" }}>
-                    {idioma === "EN" ? "Thank you for responding!" : "¡Gracias por responder!"}
+                    {graciasTitulo}
                   </h4>
                   <p className="text-xs leading-relaxed" style={{ color: "#6B5B60" }}>
-                    {idioma === "EN"
-                      ? "We recorded your response. Very soon you will receive official invitation details."
-                      : "Registramos tu respuesta. Muy pronto recibirás todos los detalles oficiales de la invitación."}
+                    {graciasTexto}
                   </p>
                 </div>
               ) : (
@@ -1071,7 +1160,7 @@ export default function CoquettePinkSaveTheDate({
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
                       )}
-                      <span className="truncate">{idioma === "EN" ? "Will Attend!" : "¡Sí asistiré!"}</span>
+                      <span className="truncate">{opcionSi}</span>
                     </button>
 
                     {/* Opción 2: Maybe */}
@@ -1097,7 +1186,7 @@ export default function CoquettePinkSaveTheDate({
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
                       )}
-                      <span className="truncate">{idioma === "EN" ? "Maybe" : "Tal vez"}</span>
+                      <span className="truncate">{opcionTalVez}</span>
                     </button>
 
                     {/* Opción 3: Can't Make It */}
@@ -1123,7 +1212,7 @@ export default function CoquettePinkSaveTheDate({
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
                       )}
-                      <span className="truncate">{idioma === "EN" ? "Can't Make It" : "No podré"}</span>
+                      <span className="truncate">{opcionNo}</span>
                     </button>
                   </div>
 
@@ -1134,14 +1223,14 @@ export default function CoquettePinkSaveTheDate({
                         className="block text-[10px] font-semibold uppercase tracking-[0.18em] mb-1"
                         style={{ color: "#1A1216" }}
                       >
-                        {idioma === "EN" ? "Full Name *" : "Tu Nombre Completo *"}
+                        {etiquetaNombre}
                       </label>
                       <input
                         type="text"
                         required
                         value={nombre}
                         onChange={(e) => setNombre(e.target.value)}
-                        placeholder={idioma === "EN" ? "e.g. The Rodriguez Family or Name" : "Ej. Familia Rodríguez o Nombre"}
+                        placeholder={placeholderNombre}
                         className="w-full px-3.5 py-2.5 rounded-[12px] border border-[#D9C7A7] text-xs bg-white text-[#1A1216] placeholder:text-[#A89A9E] focus:border-[1.5px] focus:border-[#C5A059] focus:outline-none focus:ring-0 transition-colors"
                       />
                     </div>
@@ -1153,7 +1242,7 @@ export default function CoquettePinkSaveTheDate({
                           className="block text-[10px] font-semibold uppercase tracking-[0.18em] mb-1"
                           style={{ color: "#1A1216" }}
                         >
-                          {idioma === "EN" ? "Phone / WhatsApp" : "Teléfono / WhatsApp"}
+                          {etiquetaTelefono}
                         </label>
                         <input
                           type="tel"
@@ -1170,7 +1259,7 @@ export default function CoquettePinkSaveTheDate({
                             className="block text-[10px] font-semibold uppercase tracking-[0.18em] mb-1"
                             style={{ color: "#1A1216" }}
                           >
-                            {idioma === "EN" ? "Estimated Guests" : "Pases Estimados"}
+                            {etiquetaPases}
                           </label>
                           <select
                             value={pases}
@@ -1179,7 +1268,7 @@ export default function CoquettePinkSaveTheDate({
                           >
                             {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
                               <option key={num} value={num}>
-                                {num} {idioma === "EN" ? (num === 1 ? "guest" : "guests") : (num === 1 ? "pase" : "pases")}
+                                {num} {num === 1 ? paseSingular : pasePlural}
                               </option>
                             ))}
                           </select>
@@ -1192,13 +1281,13 @@ export default function CoquettePinkSaveTheDate({
                         className="block text-[10px] font-semibold uppercase tracking-[0.18em] mb-1"
                         style={{ color: "#1A1216" }}
                       >
-                        {idioma === "EN" ? `Note or message for ${nombreFestejada}` : `Nota o mensaje para ${nombreFestejada}`}
+                        {etiquetaNota}
                       </label>
                       <textarea
                         rows={2}
                         value={notas}
                         onChange={(e) => setNotas(e.target.value)}
-                        placeholder={idioma === "EN" ? "Congratulations, we love you!" : "¡Felicidades, te queremos mucho!"}
+                        placeholder={placeholderNota}
                         className="w-full px-3.5 py-2 rounded-[12px] border border-[#D9C7A7] text-xs bg-white text-[#1A1216] placeholder:text-[#A89A9E] focus:border-[1.5px] focus:border-[#C5A059] focus:outline-none focus:ring-0 transition-colors"
                       />
                     </div>
@@ -1217,12 +1306,12 @@ export default function CoquettePinkSaveTheDate({
                     {enviandoRsvp ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>{idioma === "EN" ? "Sending RSVP..." : "Enviando respuesta..."}</span>
+                        <span>{botonEnviando}</span>
                       </>
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        <span>{idioma === "EN" ? "Confirm Early RSVP" : "Confirmar Pre-Registro"}</span>
+                        <span>{botonEnviar}</span>
                       </>
                     )}
                   </button>
@@ -1238,17 +1327,17 @@ export default function CoquettePinkSaveTheDate({
               style={{ backgroundColor: "rgba(197, 160, 89, 0.7)" }}
             />
 
-            <p
-              className="text-3xl sm:text-[2.1rem] leading-tight mb-20"
-              style={{
-                fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
-                color: "#FAF6F0",
-              }}
-            >
-              {idioma === "EN"
-                ? "We can't wait to celebrate with you"
-                : "No podemos esperar para celebrar contigo"}
-            </p>
+            {despedida !== "" && (
+              <p
+                className="text-3xl sm:text-[2.1rem] leading-tight mb-20"
+                style={{
+                  fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
+                  color: "#FAF6F0",
+                }}
+              >
+                {despedida}
+              </p>
+            )}
 
             <a
               href="https://clickandlove.app?utm_source=invitacion&utm_medium=footer"
