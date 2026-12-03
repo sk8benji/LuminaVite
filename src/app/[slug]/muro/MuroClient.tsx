@@ -233,7 +233,7 @@ export default function MuroClient({
 
       {/* Estado activo: carrusel, una foto a la vez */}
       <div
-        className={`absolute inset-0 z-10 flex items-center justify-center px-4 pt-24 pb-28 lg:left-72 lg:pt-8 lg:pb-8 transition-opacity duration-700 ${
+        className={`absolute inset-0 z-10 flex items-center justify-center px-4 pt-24 pb-28 lg:left-72 lg:pt-16 lg:pb-36 transition-opacity duration-700 ${
           vacio ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
@@ -251,9 +251,9 @@ export default function MuroClient({
         )}
 
         {actual && actual.tipo === "foto" && marco === "vidrio" && (
-          <div className="relative max-h-[74vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
+          <div className="relative max-h-[74vh] lg:max-h-[80vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={actual.url} alt="" className="max-h-[74vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full object-contain" />
+            <img src={actual.url} alt="" className="max-h-[74vh] lg:max-h-[80vh] max-w-full object-contain" />
             {(actual.mensaje || actual.nombre) && (
               <div className="absolute bottom-0 inset-x-0 backdrop-blur-md bg-black/35 border-t border-white/10 px-6 py-4 text-center">
                 {actual.mensaje && (
@@ -272,7 +272,7 @@ export default function MuroClient({
         )}
 
         {actual && actual.tipo === "video" && marco === "vidrio" && (
-          <div className="relative max-h-[74vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
+          <div className="relative max-h-[74vh] lg:max-h-[80vh] max-w-full rounded-2xl border border-white/20 shadow-2xl overflow-hidden bg-white/5">
             <video
               key={actual.id}
               src={actual.url}
@@ -281,7 +281,7 @@ export default function MuroClient({
               loop
               playsInline
               onError={avanzar}
-              className="max-h-[74vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full object-contain"
+              className="max-h-[74vh] lg:max-h-[80vh] max-w-full object-contain"
             />
             {(actual.mensaje || actual.nombre) && (
               <div className="absolute bottom-0 inset-x-0 backdrop-blur-md bg-black/35 border-t border-white/10 px-6 py-4 text-center">
@@ -302,10 +302,10 @@ export default function MuroClient({
 
         {actual && actual.tipo === "foto" && marco === "polaroid" && (
           <div
-            className={`relative max-h-[78vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
+            className={`relative max-h-[78vh] lg:max-h-[80vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={actual.url} alt="" className="max-h-[58vh] lg:max-h-[66vh] xl:max-h-[70vh] max-w-full object-contain" />
+            <img src={actual.url} alt="" className="max-h-[58vh] lg:max-h-[60vh] max-w-full object-contain" />
             {(actual.mensaje || actual.nombre) && (
               <div className="w-0 min-w-full pt-3 px-1 text-center">
                 {actual.mensaje && (
@@ -325,7 +325,7 @@ export default function MuroClient({
 
         {actual && actual.tipo === "video" && marco === "polaroid" && (
           <div
-            className={`relative max-h-[78vh] lg:max-h-[86vh] xl:max-h-[90vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
+            className={`relative max-h-[78vh] lg:max-h-[80vh] max-w-full rounded-md bg-[#FAF6EF] text-stone-800 shadow-2xl p-3 pb-5 sm:p-4 sm:pb-6 ${inclinacion}`}
           >
             <video
               key={actual.id}
@@ -335,7 +335,7 @@ export default function MuroClient({
               loop
               playsInline
               onError={avanzar}
-              className="max-h-[58vh] lg:max-h-[66vh] xl:max-h-[70vh] max-w-full object-contain"
+              className="max-h-[58vh] lg:max-h-[60vh] max-w-full object-contain"
             />
             {(actual.mensaje || actual.nombre) && (
               <div className="w-0 min-w-full pt-3 px-1 text-center">
