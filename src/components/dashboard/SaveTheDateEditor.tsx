@@ -42,6 +42,7 @@ export type StdFormData = {
   fechaTextoPersonalizadaEn: string;
   ciudad: string;
   estiloPlantilla: string;
+  tituloPosicion: string; // "arriba" | "centro" | "abajo"
   colorSobre: string;
   colorSello: string;
   fotoPortadaUrl: string;
@@ -94,6 +95,10 @@ export function stdItemAForm(item: StdEditorItem): StdFormData {
       item.fechaTextoPersonalizadaEn ?? TEXTOS_STD_DEFAULTS.fechaTextoPersonalizadaEn,
     ciudad: item.ciudad ?? "",
     estiloPlantilla: item.estiloPlantilla || "QUINCE_ROSADO",
+    tituloPosicion:
+      item.tituloPosicion === "arriba" || item.tituloPosicion === "centro"
+        ? item.tituloPosicion
+        : "abajo",
     colorSobre: item.colorSobre || "#FFE8EE",
     colorSello: item.colorSello || "#D4AF37",
     fotoPortadaUrl: item.fotoPortadaUrl || "",
@@ -457,6 +462,7 @@ export default function SaveTheDateEditor({
       fechaTextoPersonalizada: formData.fechaTextoPersonalizada,
       ciudad: formData.ciudad,
       estiloPlantilla: formData.estiloPlantilla,
+      tituloPosicion: formData.tituloPosicion,
       colorSobre: formData.colorSobre,
       colorSello: formData.colorSello,
       fotoPortadaUrl: formData.fotoPortadaUrl,
@@ -555,6 +561,21 @@ export default function SaveTheDateEditor({
                 <option value="QUINCE_ROSADO">Quince Rosado (Rosa Clásico)</option>
                 <option value="COQUETTE_PINK">Coquette Pink</option>
               </select>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap mt-3">
+              <span className="text-xs font-bold text-stone-700 uppercase tracking-wider">Posición del título:</span>
+              <select
+                value={formData.tituloPosicion}
+                onChange={(e) => set({ tituloPosicion: e.target.value })}
+                className="px-4 py-2 rounded-xl border-2 border-amber-400 bg-white text-xs font-bold text-stone-900 focus:outline-none focus:border-[#7A002A]"
+              >
+                <option value="arriba">Arriba</option>
+                <option value="centro">Centro</option>
+                <option value="abajo">Abajo</option>
+              </select>
+              <span className="text-[11px] text-stone-500">
+                Dónde va el bloque &ldquo;Save the Date&rdquo; + nombre sobre la foto al abrir el sobre. Solo en Coquette Pink: en Quince Rosado el nombre va dentro de la tarjeta del sobre.
+              </span>
             </div>
           </Seccion>
 

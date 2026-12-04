@@ -26,6 +26,10 @@ export const TITULOS_BILINGUES_KEYS = [
   "preguntaRsvpEs",
   "preguntaRsvpEn",
   "subtituloEn",
+  // Posición del bloque de título del hero ("arriba" | "centro" | "abajo").
+  // No es un texto bilingüe, pero usa el mismo mecanismo (columna TEXT
+  // fuera de schema.prisma, leída/escrita por estos helpers).
+  "tituloPosicion",
   ...TEXTOS_STD_KEYS,
 ] as const;
 
@@ -251,6 +255,7 @@ export async function ensureSaveTheDateTables(): Promise<void> {
       // invitaciones existentes sigan viéndose igual hasta que se cambie.
       const columnasExtras = [
         `ALTER TABLE "SaveTheDate" ADD COLUMN IF NOT EXISTS "fotoSobreAbiertoUrl" TEXT DEFAULT '/assets/save-the-date/f291897753a9fc56f20003d177749b21.webp';`,
+        `ALTER TABLE "SaveTheDate" ADD COLUMN IF NOT EXISTS "tituloPosicion" TEXT DEFAULT 'abajo';`,
       ];
       for (const sql of columnasExtras) {
         try {

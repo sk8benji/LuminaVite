@@ -55,6 +55,8 @@ export interface SaveTheDateProps {
     tituloRsvpEn?: string | null;
     preguntaRsvpEs?: string | null;
     preguntaRsvpEn?: string | null;
+    // Posición del bloque de título del hero ("arriba" | "centro" | "abajo").
+    tituloPosicion?: string | null;
   } & TextosStdData;
   skipIntro?: boolean;
   /** Vista previa del editor: la confirmación no se envía a la API. */
@@ -118,6 +120,11 @@ export default function CoquettePinkSaveTheDate({
 
   // Nombre de la niña (por defecto "Melissa Cardenas")
   const nombreFestejada = data.titulo || "Melissa Cardenas";
+  // Posición del bloque de título del hero abierto: inválido/vacío = "abajo" (lo de hoy).
+  const tituloPosicion =
+    data.tituloPosicion === "arriba" || data.tituloPosicion === "centro"
+      ? data.tituloPosicion
+      : "abajo";
   const fotoPrincipal =
     data.fotoPortadaUrl || "/assets/save-the-date/coquette-pink/principal2.jpeg";
 
@@ -457,7 +464,11 @@ export default function CoquettePinkSaveTheDate({
       {/* ============================================================== */}
       {/* 1. PRIMERA SECCIÓN: HERO FULL-BLEED + SOBRE CERRADO / HERO REVELADO */}
       {/* ============================================================== */}
-      <section className="relative h-[100dvh] max-h-[100dvh] flex flex-col justify-end items-center px-0 pt-0 pb-4 overflow-hidden">
+      <section
+        className={`relative h-[100dvh] max-h-[100dvh] flex flex-col items-center px-0 pt-0 pb-4 overflow-hidden ${
+          tituloPosicion === "arriba" ? "justify-start" : tituloPosicion === "centro" ? "justify-center" : "justify-end"
+        }`}
+      >
         {/* FOTO FULL-BLEED A PANTALLA COMPLETA */}
         <div className={`absolute inset-0 w-full ${sobreAbierto ? "h-full" : "h-[68svh] sm:h-[72svh]"} transition-all duration-1000 overflow-hidden z-0`}>
           {/* Foto 1: Estado Sobre Cerrado (principal.jpeg) */}
@@ -497,13 +508,33 @@ export default function CoquettePinkSaveTheDate({
             />
           )}
 
-          {/* Degradado oscuro inferior cuando el sobre está ABIERTO (estilo referencia sample-coquette-pink-xv) */}
-          {sobreAbierto && (
+          {/* Degradado oscuro cuando el sobre está ABIERTO: acompaña a la
+              posición del título para que el texto blanco se lea sobre la foto
+              (abajo = inferior como hoy, arriba = superior, centro = banda central). */}
+          {sobreAbierto && tituloPosicion === "abajo" && (
             <div
               className="absolute inset-x-0 bottom-0 h-64 sm:h-72 pointer-events-none animate-in fade-in duration-700"
               style={{
                 background:
                   "linear-gradient(to top, rgba(15, 10, 12, 0.9) 0%, rgba(20, 12, 16, 0.65) 45%, rgba(25, 15, 20, 0.2) 75%, transparent 100%)",
+              }}
+            />
+          )}
+          {sobreAbierto && tituloPosicion === "arriba" && (
+            <div
+              className="absolute inset-x-0 top-0 h-64 sm:h-72 pointer-events-none animate-in fade-in duration-700"
+              style={{
+                background:
+                  "linear-gradient(to bottom, rgba(15, 10, 12, 0.9) 0%, rgba(20, 12, 16, 0.65) 45%, rgba(25, 15, 20, 0.2) 75%, transparent 100%)",
+              }}
+            />
+          )}
+          {sobreAbierto && tituloPosicion === "centro" && (
+            <div
+              className="absolute inset-0 pointer-events-none animate-in fade-in duration-700"
+              style={{
+                background:
+                  "linear-gradient(to bottom, transparent 0%, transparent 18%, rgba(15, 10, 12, 0.55) 38%, rgba(15, 10, 12, 0.65) 50%, rgba(15, 10, 12, 0.55) 62%, transparent 82%, transparent 100%)",
               }}
             />
           )}
@@ -575,7 +606,11 @@ export default function CoquettePinkSaveTheDate({
           </div>
         ) : (
           /* ESTADO ABIERTO: SIN SOBRE, CON TÍTULO "JOIN US TO CELEBRATE", NOMBRE "MELISSA CARDENAS" Y REPRODUCTOR */
-          <div className="w-full flex flex-col items-center justify-end relative px-4 z-20 pb-5 sm:pb-7 animate-in fade-in duration-700">
+          <div
+            className={`w-full flex flex-col items-center justify-end relative px-4 z-20 animate-in fade-in duration-700 ${
+              tituloPosicion === "arriba" ? "pt-5 sm:pt-7" : tituloPosicion === "centro" ? "" : "pb-5 sm:pb-7"
+            }`}
+          >
             {/* Título: "join us to celebrate" */}
             {heroTitulo !== "" && (
               <p className="text-[11.5px] sm:text-[13px] uppercase tracking-[0.28em] text-white/90 font-medium text-center font-sans">
