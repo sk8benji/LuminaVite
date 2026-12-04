@@ -14,6 +14,8 @@ interface EnvelopeIntroProps {
   template: TemplateConfig;
   onOpen?: (selectedLang?: "es" | "en") => void;
   destinatarioInicial?: string;
+  // "Para: ..." del sobre (Elegant Rose): false lo esconde.
+  mostrarPara?: boolean;
   idiomaDefault?: "es" | "en" | "bilingual" | string;
   coverPhotoUrl?: string;
   reproducirMusicaAlAbrir?: boolean;
@@ -28,6 +30,7 @@ export default function EnvelopeIntro({
   template,
   onOpen,
   destinatarioInicial = "Familia & Amigos",
+  mostrarPara = true,
   idiomaDefault = "es",
   coverPhotoUrl,
   reproducirMusicaAlAbrir = true,
@@ -109,11 +112,11 @@ export default function EnvelopeIntro({
         {/* Degradado y velo translúcido rosa suave */}
         <div className="absolute inset-0 bg-gradient-to-b from-stone-900/40 via-stone-900/20 to-stone-900/60 backdrop-blur-[1.5px]" />
 
-        {/* Destinatario si viene personalizado */}
-        {guestName && (
+        {/* Destinatario si viene personalizado (se esconde con mostrarPara) */}
+        {mostrarPara !== false && guestName && (
           <div className="relative z-10 mb-4 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/40 shadow-lg animate-fade-in text-center">
             <span className="text-xs uppercase tracking-widest text-pink-100 font-serif">
-              Para: <strong className="font-semibold text-white ml-1">{guestName}</strong>
+              {isEnDefault ? "For:" : "Para:"} <strong className="font-semibold text-white ml-1">{guestName}</strong>
             </span>
           </div>
         )}

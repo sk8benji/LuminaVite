@@ -1087,6 +1087,78 @@ export default function TemplateSectionBuilder({
                           handleFileUpload={handleFileUpload}
                         />
                       )}
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div className="p-4 rounded-xl border border-rose-200/60 bg-rose-50/50 space-y-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <div>
+                              <p className="text-xs font-bold text-gray-800">
+                                Destinatario del sobre ("Para: ...")
+                              </p>
+                              <p className="text-[11px] text-gray-500">
+                                La línea de arriba del sobre cerrado. Apágala si no quieres que aparezca.
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={(formData.configPlantilla as any)?.mostrarPara !== false}
+                              onClick={() => {
+                                const cp = { ...((formData as any).configPlantilla || {}) };
+                                cp.mostrarPara = (formData.configPlantilla as any)?.mostrarPara === false ? true : false;
+                                updateField("configPlantilla", cp);
+                              }}
+                              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                                (formData.configPlantilla as any)?.mostrarPara !== false ? "bg-[#7A002A]" : "bg-gray-300"
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                  (formData.configPlantilla as any)?.mostrarPara !== false
+                                    ? "translate-x-6"
+                                    : "translate-x-1"
+                                }`}
+                              />
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Destinatario (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.paraTexto || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.paraTexto = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Familia & Amigos"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Destinatario (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.paraTextoEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.paraTextoEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. Family & Friends"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500">
+                            Sin tocar = Familia & Amigos / Family & Friends (en inglés la etiqueta dice "For:"). Borrar el texto oculta la línea en ese idioma. El enlace personalizado ?para= sigue ganando.
+                          </p>
+                        </div>
+                      )}
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
                           Nombre de la Festejada (Título Principal)
@@ -4532,6 +4604,47 @@ export default function TemplateSectionBuilder({
                           </div>
                           <p className="text-[11px] text-gray-500 mt-1">
                             Sin tocar = Thank you!. Borrar el texto oculta el título en la invitación.
+                          </p>
+                        </div>
+                      )}
+                      {((formData as any).estiloPlantilla === "ELEGANT_ROSE") && (
+                        <div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Frase de cierre de Details (🇲🇽 ES)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.detallesCierreTexto || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.detallesCierreTexto = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. ¡No puedo esperar para celebrar contigo!"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                Frase de cierre de Details (🇺🇸 EN)
+                              </label>
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.detallesCierreTextoEn || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.detallesCierreTextoEn = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="Ej. We can't wait to celebrate with you!"
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-1">
+                            La línea al final de Details. Sin tocar = el texto de hoy en cada idioma. Borrar el texto oculta la línea.
                           </p>
                         </div>
                       )}
