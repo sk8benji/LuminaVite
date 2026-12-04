@@ -1,7 +1,13 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/db";
-import { ensureSaveTheDateTables, getSaveTheDateFotoSobreAbierto, getSaveTheDateTitulos } from "@/lib/save-the-date-table";
+import {
+  ensureSaveTheDateTables,
+  getSaveTheDateArreglo,
+  getSaveTheDateFotoSobreAbierto,
+  getSaveTheDateTitulos,
+} from "@/lib/save-the-date-table";
+import { ARREGLO_FOTO_DEFAULT } from "@/lib/save-the-date-textos";
 import { TEXTOS_STD_DEFAULTS } from "@/lib/save-the-date-textos";
 import QuinceRosadoSaveTheDate from "@/components/save-the-date/QuinceRosadoSaveTheDate";
 import CoquettePinkSaveTheDate from "@/components/save-the-date/CoquettePinkSaveTheDate";
@@ -53,6 +59,9 @@ export const DEMO_SAVE_THE_DATE = {
   tituloRsvpEn: "Early RSVP",
   preguntaRsvpEs: "¿Podrás Acompañarnos?",
   preguntaRsvpEn: "Will You Join Us?",
+  // Sección "Arreglo": foto divisora entre calendario y countdown.
+  arregloFotoUrl: ARREGLO_FOTO_DEFAULT,
+  mostrarArreglo: true,
   // Textos configurables ES/EN (ver save-the-date-textos.ts)
   ...TEXTOS_STD_DEFAULTS,
 };
@@ -97,6 +106,9 @@ export const DEMO_COQUETTE_PINK = {
   tituloRsvpEn: "Early RSVP",
   preguntaRsvpEs: "¿Podrás Acompañarnos?",
   preguntaRsvpEn: "Will You Join Us?",
+  // Sección "Arreglo": foto divisora entre calendario y countdown.
+  arregloFotoUrl: ARREGLO_FOTO_DEFAULT,
+  mostrarArreglo: true,
   // Textos configurables ES/EN (ver save-the-date-textos.ts)
   ...TEXTOS_STD_DEFAULTS,
 };
@@ -139,6 +151,7 @@ async function getSaveTheDateData(rawSlug: string) {
       // al default del demo aunque el admin los hubiera guardado.
       const titulos = await getSaveTheDateTitulos(item.id);
       const fotoSobreAbierto = await getSaveTheDateFotoSobreAbierto(item.id);
+      const arreglo = await getSaveTheDateArreglo(item.id);
       // Incrementar contador de forma asíncrona
       prisma.saveTheDate
         .update({
@@ -165,6 +178,8 @@ async function getSaveTheDateData(rawSlug: string) {
         tipoLetra: item.tipoLetra,
         fotoPortadaUrl: item.fotoPortadaUrl,
         fotoSobreAbiertoUrl: fotoSobreAbierto || DEMO_SAVE_THE_DATE.fotoSobreAbiertoUrl,
+        arregloFotoUrl: arreglo.fotoUrl ?? ARREGLO_FOTO_DEFAULT,
+        mostrarArreglo: arreglo.mostrar,
         galeriaFotosUrls: Array.isArray(item.galeriaFotosUrls) && item.galeriaFotosUrls.length > 0
           ? item.galeriaFotosUrls
           : DEMO_SAVE_THE_DATE.galeriaFotosUrls,

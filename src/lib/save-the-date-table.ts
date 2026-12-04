@@ -1,6 +1,6 @@
 import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
-import { TEXTOS_STD_DEFAULTS, TEXTOS_STD_KEYS } from "@/lib/save-the-date-textos";
+import { ARREGLO_FOTO_DEFAULT, TEXTOS_STD_DEFAULTS, TEXTOS_STD_KEYS } from "@/lib/save-the-date-textos";
 
 /**
  * Títulos bilingües configurables del Save The Date.
@@ -26,6 +26,10 @@ export const TITULOS_BILINGUES_KEYS = [
   "preguntaRsvpEs",
   "preguntaRsvpEn",
   "subtituloEn",
+  // Posición del bloque de título del hero ("arriba" | "centro" | "abajo").
+  // No es un texto bilingüe, pero usa el mismo mecanismo (columna TEXT
+  // fuera de schema.prisma, leída/escrita por estos helpers).
+  "tituloPosicion",
   ...TEXTOS_STD_KEYS,
 ] as const;
 
@@ -144,6 +148,42 @@ export async function updateSaveTheDateFotoSobreAbierto(
   );
 }
 
+/** Sección "Arreglo" (foto divisora entre calendario y countdown). */
+export async function getSaveTheDateArreglo(
+  id: string
+): Promise<{ fotoUrl: string | null; mostrar: boolean }> {
+  try {
+    const rows = await prisma.$queryRaw<
+      Array<{ arregloFotoUrl: string | null; mostrarArreglo: boolean | null }>
+    >(
+      Prisma.sql`SELECT "arregloFotoUrl", "mostrarArreglo" FROM "SaveTheDate" WHERE "id" = ${id}`
+    );
+    return {
+      fotoUrl: rows[0]?.arregloFotoUrl ?? null,
+      mostrar: rows[0]?.mostrarArreglo !== false,
+    };
+  } catch {
+    return { fotoUrl: null, mostrar: true };
+  }
+}
+
+export async function updateSaveTheDateArreglo(
+  id: string,
+  patch: { fotoUrl?: string | null; mostrar?: boolean }
+): Promise<void> {
+  const sets: Prisma.Sql[] = [];
+  if (patch.fotoUrl !== undefined) {
+    sets.push(Prisma.sql`"arregloFotoUrl" = ${patch.fotoUrl}`);
+  }
+  if (patch.mostrar !== undefined) {
+    sets.push(Prisma.sql`"mostrarArreglo" = ${patch.mostrar}`);
+  }
+  if (sets.length === 0) return;
+  await prisma.$executeRaw(
+    Prisma.sql`UPDATE "SaveTheDate" SET ${Prisma.join(sets, ", ")} WHERE "id" = ${id}`
+  );
+}
+
 let isEnsured = false;
 let ensuringPromise: Promise<void> | null = null;
 
@@ -251,6 +291,9 @@ export async function ensureSaveTheDateTables(): Promise<void> {
       // invitaciones existentes sigan viéndose igual hasta que se cambie.
       const columnasExtras = [
         `ALTER TABLE "SaveTheDate" ADD COLUMN IF NOT EXISTS "fotoSobreAbiertoUrl" TEXT DEFAULT '/assets/save-the-date/f291897753a9fc56f20003d177749b21.webp';`,
+        `ALTER TABLE "SaveTheDate" ADD COLUMN IF NOT EXISTS "tituloPosicion" TEXT DEFAULT 'abajo';`,
+        `ALTER TABLE "SaveTheDate" ADD COLUMN IF NOT EXISTS "arregloFotoUrl" TEXT DEFAULT '${ARREGLO_FOTO_DEFAULT}';`,
+        `ALTER TABLE "SaveTheDate" ADD COLUMN IF NOT EXISTS "mostrarArreglo" BOOLEAN NOT NULL DEFAULT true;`,
       ];
       for (const sql of columnasExtras) {
         try {
