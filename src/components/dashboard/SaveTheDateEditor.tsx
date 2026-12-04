@@ -21,7 +21,11 @@ import {
 } from "lucide-react";
 import QuinceRosadoSaveTheDate from "@/components/save-the-date/QuinceRosadoSaveTheDate";
 import CoquettePinkSaveTheDate from "@/components/save-the-date/CoquettePinkSaveTheDate";
-import { TEXTOS_STD_DEFAULTS, type TextoStdKey } from "@/lib/save-the-date-textos";
+import {
+  ARREGLO_FOTO_DEFAULT,
+  TEXTOS_STD_DEFAULTS,
+  type TextoStdKey,
+} from "@/lib/save-the-date-textos";
 import type { SaveTheDateItem } from "./SaveTheDateManager";
 
 // Foto del sobre abierto del demo (igual que en SaveTheDateManager).
@@ -43,6 +47,8 @@ export type StdFormData = {
   ciudad: string;
   estiloPlantilla: string;
   tituloPosicion: string; // "arriba" | "centro" | "abajo"
+  arregloFotoUrl: string;
+  mostrarArreglo: boolean;
   colorSobre: string;
   colorSello: string;
   fotoPortadaUrl: string;
@@ -99,6 +105,8 @@ export function stdItemAForm(item: StdEditorItem): StdFormData {
       item.tituloPosicion === "arriba" || item.tituloPosicion === "centro"
         ? item.tituloPosicion
         : "abajo",
+    arregloFotoUrl: item.arregloFotoUrl ?? ARREGLO_FOTO_DEFAULT,
+    mostrarArreglo: item.mostrarArreglo !== false,
     colorSobre: item.colorSobre || "#FFE8EE",
     colorSello: item.colorSello || "#D4AF37",
     fotoPortadaUrl: item.fotoPortadaUrl || "",
@@ -463,6 +471,8 @@ export default function SaveTheDateEditor({
       ciudad: formData.ciudad,
       estiloPlantilla: formData.estiloPlantilla,
       tituloPosicion: formData.tituloPosicion,
+      arregloFotoUrl: formData.arregloFotoUrl,
+      mostrarArreglo: formData.mostrarArreglo,
       colorSobre: formData.colorSobre,
       colorSello: formData.colorSello,
       fotoPortadaUrl: formData.fotoPortadaUrl,
@@ -873,6 +883,43 @@ export default function SaveTheDateEditor({
                 </label>
               ))}
             </div>
+          </Seccion>
+
+          <Seccion titulo="§11 · Arreglo" descripcion="Foto divisora entre Reserva tu fecha y la Cuenta regresiva. Solo la imagen, sin título.">
+            <div>
+              <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                Foto del Arreglo
+              </label>
+              {formData.arregloFotoUrl ? (
+                <div className="relative rounded-xl overflow-hidden border border-stone-200">
+                  <img src={formData.arregloFotoUrl} alt="Arreglo" className="w-full aspect-[4/5] object-cover" />
+                  <button
+                    onClick={() => set({ arregloFotoUrl: "" })}
+                    className="absolute top-2 right-2 bg-black/50 text-white p-1.5 rounded-full hover:bg-red-600"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center h-32 border-2 border-dashed border-stone-300 rounded-xl cursor-pointer hover:border-[#7A002A] hover:bg-stone-50">
+                  <ImageIcon size={24} className="text-stone-400" />
+                  <span className="text-[11px] text-stone-500 mt-1">Subir foto del arreglo</span>
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "arregloFotoUrl")} />
+                </label>
+              )}
+              <p className="text-[11px] text-stone-500 mt-2">
+                Por defecto sale la foto de flores. Si la quitas, la sección no se muestra hasta que subas otra.
+              </p>
+            </div>
+            <label className="flex items-center gap-2.5 bg-white px-3 py-2.5 rounded-xl border border-stone-200 cursor-pointer hover:border-[#7A002A]/40 mt-3">
+              <input
+                type="checkbox"
+                checked={formData.mostrarArreglo}
+                onChange={(e) => set({ mostrarArreglo: e.target.checked })}
+                className="w-4 h-4 rounded accent-[#7A002A]"
+              />
+              <span className="text-xs font-bold text-stone-800">Mostrar Arreglo</span>
+            </label>
           </Seccion>
 
           <button

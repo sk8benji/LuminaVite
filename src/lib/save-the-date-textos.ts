@@ -20,6 +20,9 @@
  *   Se resuelven con ||.
  * - {nombre} se reemplaza por el nombre de la festejada (ver conNombre).
  */
+/** Foto por defecto de la sección "Arreglo" (divisor entre calendario y countdown). */
+export const ARREGLO_FOTO_DEFAULT = "/assets/save-the-date/arreglo-flores.jpg";
+
 export const TEXTOS_STD_DEFAULTS = {
   // Sobre (título en script) — igual en ambos idiomas hoy
   tituloSobreEs: "Save the Date",

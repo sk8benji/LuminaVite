@@ -57,6 +57,9 @@ export interface SaveTheDateProps {
     preguntaRsvpEn?: string | null;
     // Posición del bloque de título del hero ("arriba" | "centro" | "abajo").
     tituloPosicion?: string | null;
+    // Sección "Arreglo": foto divisora entre calendario y countdown.
+    arregloFotoUrl?: string | null;
+    mostrarArreglo?: boolean;
   } & TextosStdData;
   skipIntro?: boolean;
   /** Vista previa del editor: la confirmación no se envía a la API. */
@@ -1003,6 +1006,16 @@ export default function CoquettePinkSaveTheDate({
                     </button>
                   </div>
                 </div>
+              </section>
+            )}
+
+            {/* ============================================================ */}
+            {/* SECCIÓN ARREGLO: solo la foto, sin título (interlínea / separación de sección) */}
+            {/* ============================================================ */}
+            {data.mostrarArreglo !== false && data.arregloFotoUrl && (
+              <section className="w-full">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={data.arregloFotoUrl} alt="" className="w-full h-auto block" />
               </section>
             )}
 

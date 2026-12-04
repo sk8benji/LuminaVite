@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import {
   ensureSaveTheDateTables,
+  getSaveTheDateArreglo,
   getSaveTheDateFotoSobreAbierto,
   getSaveTheDateTitulos,
   pickTitulosBilingues,
+  updateSaveTheDateArreglo,
   updateSaveTheDateFotoSobreAbierto,
   updateSaveTheDateTitulos,
 } from "@/lib/save-the-date-table";
@@ -86,10 +88,17 @@ export async function GET(req: NextRequest, context: RouteParams) {
     // abierto (no los trae Prisma).
     const titulos = await getSaveTheDateTitulos(item.id);
     const fotoSobreAbierto = await getSaveTheDateFotoSobreAbierto(item.id);
+    const arreglo = await getSaveTheDateArreglo(item.id);
 
     return NextResponse.json({
       success: true,
-      item: { ...item, ...titulos, fotoSobreAbiertoUrl: fotoSobreAbierto },
+      item: {
+        ...item,
+        ...titulos,
+        fotoSobreAbiertoUrl: fotoSobreAbierto,
+        arregloFotoUrl: arreglo.fotoUrl,
+        mostrarArreglo: arreglo.mostrar,
+      },
     });
   } catch (error: any) {
     console.error("Error al obtener Save The Date:", error);
@@ -235,9 +244,28 @@ export async function PATCH(req: NextRequest, context: RouteParams) {
     }
     const fotoSobreAbierto = await getSaveTheDateFotoSobreAbierto(existing.id);
 
+    // Sección "Arreglo", también por SQL crudo (misma razón).
+    if (body.arregloFotoUrl !== undefined || body.mostrarArreglo !== undefined) {
+      await updateSaveTheDateArreglo(existing.id, {
+        ...(body.arregloFotoUrl !== undefined
+          ? { fotoUrl: body.arregloFotoUrl || null }
+          : {}),
+        ...(body.mostrarArreglo !== undefined
+          ? { mostrar: !!body.mostrarArreglo }
+          : {}),
+      });
+    }
+    const arreglo = await getSaveTheDateArreglo(existing.id);
+
     return NextResponse.json({
       success: true,
-      item: { ...updated, ...titulosGuardados, fotoSobreAbiertoUrl: fotoSobreAbierto },
+      item: {
+        ...updated,
+        ...titulosGuardados,
+        fotoSobreAbiertoUrl: fotoSobreAbierto,
+        arregloFotoUrl: arreglo.fotoUrl,
+        mostrarArreglo: arreglo.mostrar,
+      },
     });
   } catch (error: any) {
     console.error("Error al actualizar Save The Date:", error);
