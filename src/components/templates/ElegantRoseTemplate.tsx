@@ -1050,8 +1050,9 @@ export default function ElegantRoseTemplate({
             <div className="space-y-12 w-full max-w-[280px] mt-6">
               {hitos.map((hito, idx) => (
                 <div key={idx} className="text-center group">
-                  {/* Marco Filmstrip Auténtico con Foto Integrada */}
-                  <div className="relative w-full aspect-square max-w-[270px] mx-auto">
+                  {/* Marco Filmstrip Auténtico con Foto Integrada: inclinado
+                      alterno como en Canva (par -2°, impar +2°) */}
+                  <div className={`relative w-full aspect-square max-w-[270px] mx-auto ${idx % 2 === 0 ? "-rotate-2" : "rotate-2"}`}>
                     {/* Foto recortada dentro de la ventana de celuloide */}
                     <div className="absolute top-[13.5%] bottom-[13.5%] left-[4.5%] right-[4.5%] overflow-hidden bg-black flex items-center justify-center">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1074,18 +1075,25 @@ export default function ElegantRoseTemplate({
                       className="absolute inset-0 w-full h-full object-fill pointer-events-none drop-shadow-2xl"
                     />
 
-                    {/* Mariposas de acuarela en las esquinas inferiores como en Canva */}
+                    {/* Mariposas del original en las esquinas inferiores,
+                        grandes como en Canva (antes: dos maripositas de 40px) */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={ELEGANT_ROSE_ASSETS.churchIcon}
+                      src={ELEGANT_ROSE_ASSETS.butterflyLeft}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = ELEGANT_ROSE_ASSETS.s3.butterflyLeft;
+                      }}
                       alt=""
-                      className="absolute -bottom-2 -left-2 w-10 h-10 object-contain drop-shadow-lg -rotate-12 pointer-events-none"
+                      className="absolute -bottom-3 -left-3 w-16 h-auto object-contain drop-shadow-lg -rotate-12 pointer-events-none"
                     />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={ELEGANT_ROSE_ASSETS.dressIcon}
+                      src={ELEGANT_ROSE_ASSETS.butterflyRight}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = ELEGANT_ROSE_ASSETS.s3.butterflyRight;
+                      }}
                       alt=""
-                      className="absolute -bottom-2 -right-2 w-10 h-10 object-contain drop-shadow-lg rotate-12 pointer-events-none"
+                      className="absolute -bottom-3 -right-3 w-16 h-auto object-contain drop-shadow-lg rotate-12 pointer-events-none"
                     />
                   </div>
 
