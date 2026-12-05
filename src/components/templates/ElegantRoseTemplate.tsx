@@ -342,6 +342,20 @@ export default function ElegantRoseTemplate({
   const despedidaTituloTexto = isEn
     ? ((data.configPlantilla as any)?.despedidaTituloEn ?? "Thank you!")
     : ((data.configPlantilla as any)?.despedidaTitulo ?? "Thank you!");
+  // Destinatario del sobre ("Para: ...") y su interruptor (editables en
+  // Sec. 1, ES y EN): el nombre sigue el idioma por defecto; el enlace
+  // personalizado ?para= sigue ganando. Sin tocar = "Familia & Amigos" /
+  // "Family & Friends"; "" = la línea no aparece.
+  const paraNombre = isEn
+    ? ((data.configPlantilla as any)?.paraTextoEn ?? (data.configPlantilla as any)?.paraTexto ?? "Family & Friends")
+    : ((data.configPlantilla as any)?.paraTexto ?? (data.configPlantilla as any)?.paraTextoEn ?? "Familia & Amigos");
+  const mostrarPara = (data.configPlantilla as any)?.mostrarPara !== false;
+  // Frase de cierre de Details (editable en Sec. 18, ES y EN): la línea
+  // "We can't wait to celebrate with you!". Sin tocar = el texto de hoy;
+  // "" = la línea no aparece.
+  const detallesCierreTexto = isEn
+    ? ((data.configPlantilla as any)?.detallesCierreTextoEn ?? (data.configPlantilla as any)?.detallesCierreTexto ?? "We can’t wait to celebrate with you!")
+    : ((data.configPlantilla as any)?.detallesCierreTexto ?? (data.configPlantilla as any)?.detallesCierreTextoEn ?? "¡No puedo esperar para celebrar contigo!");
   const musicaEncabezadoTexto = isEn
     ? ((data.configPlantilla as any)?.musicaEncabezadoEn ?? "Official Quince Song")
     : ((data.configPlantilla as any)?.musicaEncabezado ?? "Canción Oficial");
@@ -681,6 +695,8 @@ export default function ElegantRoseTemplate({
           coverPhotoUrl={fotoFondoSobre || heroPhotoUrl}
           idiomaDefault={data.idiomaDefault || "bilingual"}
           reproducirMusicaAlAbrir={data.reproducirMusicaAlAbrir}
+          destinatarioInicial={paraNombre}
+          mostrarPara={mostrarPara}
           onOpen={handleEnvelopeOpen}
         />
       )}
@@ -1491,9 +1507,11 @@ export default function ElegantRoseTemplate({
 
             {/* Thank you */}
             <div className="mt-8 pt-4 border-t border-white/30 w-full">
+              {detallesCierreTexto !== "" && (
               <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-widest uppercase text-white/95 mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] font-semibold">
-                We can’t wait to celebrate with you!
+                {detallesCierreTexto}
               </p>
+              )}
               {despedidaTituloTexto !== "" && (
               <h4 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
                 {despedidaTituloTexto}
