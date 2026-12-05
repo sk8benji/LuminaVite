@@ -2955,9 +2955,9 @@ export default function TemplateSectionBuilder({
                               />
                             </div>
 
-                            {/* Icono del hito: define qué dibujo y acomodo lleva en la invitación
-                                (Misa = iglesia + botón de mapa, Entrada = vestido + botón de
-                                mapa, Vals = pareja, Cena = plato, Fiesta = música). */}
+                            {/* Icono del hito: define qué dibujo lleva en la invitación
+                                (Misa = iglesia + botón de mapa, Recepción = vestido + botón
+                                de mapa, Vals = pareja, Cena = plato, Fiesta = música). */}
                             <div className="w-36 shrink-0">
                               <select
                                 value={item.tipoIcono || "party"}
@@ -2970,9 +2970,13 @@ export default function TemplateSectionBuilder({
                                 title="Icono del hito en la invitación"
                               >
                                 <option value="church">Misa / Iglesia</option>
-                                <option value="car">Entrada / Salón</option>
+                                <option value="car">Recepción / Entrada</option>
                                 <option value="crown">Vals</option>
                                 <option value="wine">Cena</option>
+                                <option value="banda">Banda</option>
+                                <option value="brindis">Brindis</option>
+                                <option value="pastel">Pastel</option>
+                                <option value="muneca">Última Muñeca</option>
                                 <option value="party">Fiesta</option>
                               </select>
                             </div>

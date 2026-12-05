@@ -508,6 +508,10 @@ export default function ElegantRoseTemplate({
 
   // Un hito del itinerario: hora + divisor dorado + título (+ lugar y botón
   // de mapa en Misa/Entrada). El icono y el acomodo dependen de tipoIcono.
+  // Un hito del itinerario: icono | línea dorada con rombo | hora + título
+  // (+ lugar y botón de mapa en Misa/Entrada). Un solo acomodo para todos
+  // los tipos, como en Canva: la línea dorada continua la pone el
+  // contenedor (absoluta) y cada hito pone su rombo en la columna central.
   const renderItinerarioItem = (
     item: { hora?: string; titulo?: string; tituloEn?: string; tipoIcono?: string },
     key: number
@@ -552,86 +556,30 @@ export default function ElegantRoseTemplate({
         GOOGLE MAPS
       </a>
     );
-    if (icono === "church") {
-      if (data.mostrarCeremonia === false || !isSectionActive("ubicaciones")) return null;
-      return (
-        <div key={key} className="flex flex-col items-center w-full">
-          <div className="grid grid-cols-2 items-center gap-2 w-full text-center">
-            <div className="flex flex-col items-center justify-center">
-              {tituloBloque(data.ceremoniaNombre || undefined)}
-            </div>
-            <div className="flex items-center justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={ELEGANT_ROSE_ASSETS.churchLineArt}
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = ELEGANT_ROSE_ASSETS.s3.churchLineArt;
-                }}
-                alt="Church"
-                className="w-24 sm:w-28 h-auto object-contain mx-auto drop-shadow-xl"
-              />
-            </div>
-          </div>
-          {botonMapa(churchMapUrl)}
-        </div>
-      );
-    }
-    if (icono === "car") {
-      if (data.mostrarRecepcion === false || !isSectionActive("ubicaciones")) return null;
-      return (
-        <div key={key} className="flex flex-col items-center w-full">
-          <div className="grid grid-cols-2 items-center gap-2 w-full text-center">
-            <div className="flex items-center justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={ELEGANT_ROSE_ASSETS.dressIllustration}
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = ELEGANT_ROSE_ASSETS.s3.dressIllustration;
-                }}
-                alt="Quinceañera Dress"
-                className="w-28 sm:w-32 h-auto object-contain mx-auto drop-shadow-2xl"
-              />
-            </div>
-            <div className="flex flex-col items-center justify-center">
-              {tituloBloque(data.recepcionNombre || undefined)}
-            </div>
-          </div>
-          {botonMapa(ballroomMapUrl)}
-        </div>
-      );
-    }
-    if (icono === "crown") {
-      return (
-        <div key={key} className="flex items-center justify-between w-full">
-          <div className="flex-1 flex items-center justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={ELEGANT_ROSE_ASSETS.coupleIcon}
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = ELEGANT_ROSE_ASSETS.s3.coupleIcon;
-              }}
-              alt="Waltz"
-              className="w-20 sm:w-24 h-auto object-contain mx-auto drop-shadow-xl"
-            />
-          </div>
-          <div className="flex flex-col items-center justify-center mx-2 h-20 select-none pointer-events-none">
-            <div className="w-[1.5px] h-8 bg-gradient-to-b from-transparent to-[#e8c872]" />
-            <div className="w-2.5 h-2.5 rotate-45 border border-[#f5db94] bg-[#cda052] shadow-sm my-0.5" />
-            <div className="w-[1.5px] h-8 bg-gradient-to-t from-transparent to-[#e8c872]" />
-          </div>
-          <div className="flex-1 flex flex-col items-center justify-center text-center">
-            {tituloBloque()}
-          </div>
-        </div>
-      );
-    }
-    // wine (cena), party (fiesta) y cualquier otro: icono a la izquierda, texto a la derecha.
+    if (icono === "church" && (data.mostrarCeremonia === false || !isSectionActive("ubicaciones"))) return null;
+    if (icono === "car" && (data.mostrarRecepcion === false || !isSectionActive("ubicaciones"))) return null;
     const iconoSrc =
-      icono === "wine"
+      icono === "church"
+        ? { src: ELEGANT_ROSE_ASSETS.churchLineArt, s3: ELEGANT_ROSE_ASSETS.s3.churchLineArt, alt: "Church", cls: "w-24 sm:w-28 h-auto object-contain mx-auto drop-shadow-xl" }
+        : icono === "car"
+        ? { src: ELEGANT_ROSE_ASSETS.dressIllustration, s3: ELEGANT_ROSE_ASSETS.s3.dressIllustration, alt: "Quinceañera Dress", cls: "w-28 sm:w-32 h-auto object-contain mx-auto drop-shadow-2xl" }
+        : icono === "crown"
+        ? { src: ELEGANT_ROSE_ASSETS.coupleIcon, s3: ELEGANT_ROSE_ASSETS.s3.coupleIcon, alt: "Waltz", cls: "w-20 sm:w-24 h-auto object-contain mx-auto drop-shadow-xl" }
+        : icono === "wine"
         ? { src: ELEGANT_ROSE_ASSETS.ballroomIcon, s3: ELEGANT_ROSE_ASSETS.s3.ballroomIcon, alt: "Dinner", cls: "w-24 sm:w-28 h-auto object-contain mx-auto drop-shadow-xl" }
+        : icono === "banda"
+        ? { src: ELEGANT_ROSE_ASSETS.bandaIcon, s3: ELEGANT_ROSE_ASSETS.s3.bandaIcon, alt: "Band", cls: "w-24 sm:w-28 h-auto object-contain mx-auto drop-shadow-xl" }
+        : icono === "brindis"
+        ? { src: ELEGANT_ROSE_ASSETS.brindisIcon, s3: ELEGANT_ROSE_ASSETS.s3.brindisIcon, alt: "Toast", cls: "w-24 sm:w-28 h-auto object-contain mx-auto drop-shadow-xl" }
+        : icono === "pastel"
+        ? { src: ELEGANT_ROSE_ASSETS.pastelIcon, s3: ELEGANT_ROSE_ASSETS.s3.pastelIcon, alt: "Cake", cls: "w-20 sm:w-24 h-auto object-contain mx-auto drop-shadow-xl" }
+        : icono === "muneca"
+        ? { src: ELEGANT_ROSE_ASSETS.munecaIcon, s3: ELEGANT_ROSE_ASSETS.s3.munecaIcon, alt: "Last Doll", cls: "w-20 sm:w-24 h-auto object-contain mx-auto drop-shadow-xl" }
         : { src: ELEGANT_ROSE_ASSETS.musicIcon, s3: ELEGANT_ROSE_ASSETS.s3.musicIcon, alt: "Party", cls: "w-20 sm:w-24 h-auto object-contain mx-auto drop-shadow-xl" };
+    const venue = icono === "church" ? data.ceremoniaNombre || undefined : icono === "car" ? data.recepcionNombre || undefined : undefined;
+    const mapaHref = icono === "church" ? churchMapUrl : icono === "car" ? ballroomMapUrl : "#";
     return (
-      <div key={key} className="grid grid-cols-2 items-center gap-2 w-full text-center">
+      <div key={key} className="grid grid-cols-[1fr_24px_1fr] items-center gap-2 w-full text-center">
         <div className="flex items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -643,14 +591,16 @@ export default function ElegantRoseTemplate({
             className={iconoSrc.cls}
           />
         </div>
+        <div className="flex items-center justify-center">
+          <div className="w-2.5 h-2.5 rotate-45 border border-[#f5db94] bg-[#cda052] shadow-sm" />
+        </div>
         <div className="flex flex-col items-center justify-center">
-          {tituloBloque()}
+          {tituloBloque(venue)}
+          {botonMapa(mapaHref)}
         </div>
       </div>
     );
   };
-
-
 
   // Datos formateados de fecha para el bloque de la portada
   const eventDate = data.fechaEvento ? new Date(data.fechaEvento) : new Date("2026-07-18T16:00:00");
@@ -1249,7 +1199,10 @@ export default function ElegantRoseTemplate({
             </div>
 
             {/* Contenedor de Itinerario (dinámico: lo que se edita en la Sección 9) */}
-            <div className="w-full max-w-[310px] space-y-6 mt-2 pb-2">
+            <div className="relative w-full max-w-[310px] space-y-6 mt-2 pb-2">
+              {/* Línea dorada continua como en Canva: absoluta en el
+                  contenedor, cada hito pone su rombo encima en el centro. */}
+              <div aria-hidden="true" className="absolute left-1/2 top-10 bottom-10 w-[1.5px] -translate-x-1/2 bg-[linear-gradient(to_bottom,transparent_0%,#e8c872_8%,#e8c872_92%,transparent_100%)] pointer-events-none" />
               {itinerarioItems.map((item, i) => renderItinerarioItem(item, i))}
             </div>
           </WavyColumn>
