@@ -40,6 +40,12 @@ export const ELEGANT_ROSE_ASSETS = {
   mapsPillSvg: `${LOCAL_BASE}/ad98f8c81954215c672fed391be955e7.svg`,
   crownHeader: `${LOCAL_BASE}/94a4c1e3ef77b43e763f0b204204421e.webp`,
   coupleIcon: `${LOCAL_BASE}/de72738875d848a46a2c4e1a8931d762.webp`,
+  // Iconos nuevos del itinerario (Sec. 9): acuarela dorada generada 5 dic 2026,
+  // fondo blanco quitado a transparente. Solo existen en local (sin S3 todavía).
+  bandaIcon: `${LOCAL_BASE}/fed44435f59b087099afdabe4ffb187b.webp`,
+  brindisIcon: `${LOCAL_BASE}/d071fe05e0d1321660943f910e8e1124.webp`,
+  pastelIcon: `${LOCAL_BASE}/7721f5fc66be4195659eb69e6a206f66.webp`,
+  munecaIcon: `${LOCAL_BASE}/c71fc7e686b6d1002f081a1364e30451.webp`,
   sparkleDust: `${LOCAL_BASE}/353f99381a7024374ff5e3aaece4b340.webp`,
   heartDivider: `${LOCAL_BASE}/c73a3cffbcfac02ed98b6abb9fd52d59.webp`,
   ornamentDivider: `${LOCAL_BASE}/6b9e2419d8ca9275e8034c8a462af1a9.webp`,
@@ -79,6 +85,10 @@ export const ELEGANT_ROSE_ASSETS = {
     mapsPillSvg: `${S3_BASE}/ad98f8c81954215c672fed391be955e7.svg`,
     crownHeader: `${S3_BASE}/94a4c1e3ef77b43e763f0b204204421e.png`,
     coupleIcon: `${S3_BASE}/de72738875d848a46a2c4e1a8931d762.png`,
+    bandaIcon: `${S3_BASE}/fed44435f59b087099afdabe4ffb187b.png`,
+    brindisIcon: `${S3_BASE}/d071fe05e0d1321660943f910e8e1124.png`,
+    pastelIcon: `${S3_BASE}/7721f5fc66be4195659eb69e6a206f66.png`,
+    munecaIcon: `${S3_BASE}/c71fc7e686b6d1002f081a1364e30451.png`,
     sparkleDust: `${S3_BASE}/353f99381a7024374ff5e3aaece4b340.png`,
     frostedBlurStrip: `${S3_BASE}/339872b4722f5715a436439eedbd3ab5.png`,
   }
