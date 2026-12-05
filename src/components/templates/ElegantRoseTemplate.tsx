@@ -1260,10 +1260,12 @@ export default function ElegantRoseTemplate({
             {/* Quinceañera */}
             {showQuinceanera && quinceaneraName !== "" && (
               <>
-                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ELEGANT_ROSE_ASSETS.crown} alt="Crown" className="w-16 sm:w-20 h-auto object-contain drop-shadow-md select-none" />
+                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm mt-3 mb-2">
                   QUINCEAÑERA
                 </p>
-                <p className="font-['Cinzel'] text-sm sm:text-base uppercase tracking-widest text-white font-bold mb-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                <p className="font-['Cinzel'] text-sm sm:text-base uppercase tracking-widest text-white font-bold mb-8 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                   {quinceaneraName}
                 </p>
               </>
@@ -1311,7 +1313,7 @@ export default function ElegantRoseTemplate({
                   {chambelanName}
                 </p>
                 <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-widest uppercase text-rose-200 mb-6 font-semibold drop-shadow-sm">
-                  CHAMBERLAIN OF HONOR
+                  {isEn ? "CHAMBERLAIN OF HONOR" : "CHAMBELÁN DE HONOR"}
                 </p>
               </>
             )}
