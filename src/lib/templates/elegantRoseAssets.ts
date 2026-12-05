@@ -40,6 +40,10 @@ export const ELEGANT_ROSE_ASSETS = {
   mapsPillSvg: `${LOCAL_BASE}/ad98f8c81954215c672fed391be955e7.svg`,
   crownHeader: `${LOCAL_BASE}/94a4c1e3ef77b43e763f0b204204421e.webp`,
   coupleIcon: `${LOCAL_BASE}/de72738875d848a46a2c4e1a8931d762.webp`,
+  // Mariposas del original (Growing Up): las dos de Canva. Ya existían
+  // en el repo mal etiquetadas como court1/court4 ("Court portraits").
+  butterflyLeft: `${LOCAL_BASE}/6dea3a02873c16e6a3a380baca819523.webp`,
+  butterflyRight: `${LOCAL_BASE}/12f3e43616a6eeda6b9cb61559093fc2.webp`,
   sparkleDust: `${LOCAL_BASE}/353f99381a7024374ff5e3aaece4b340.webp`,
   heartDivider: `${LOCAL_BASE}/c73a3cffbcfac02ed98b6abb9fd52d59.webp`,
   ornamentDivider: `${LOCAL_BASE}/6b9e2419d8ca9275e8034c8a462af1a9.webp`,
@@ -79,6 +83,8 @@ export const ELEGANT_ROSE_ASSETS = {
     mapsPillSvg: `${S3_BASE}/ad98f8c81954215c672fed391be955e7.svg`,
     crownHeader: `${S3_BASE}/94a4c1e3ef77b43e763f0b204204421e.png`,
     coupleIcon: `${S3_BASE}/de72738875d848a46a2c4e1a8931d762.png`,
+    butterflyLeft: `${S3_BASE}/6dea3a02873c16e6a3a380baca819523.png`,
+    butterflyRight: `${S3_BASE}/12f3e43616a6eeda6b9cb61559093fc2.png`,
     sparkleDust: `${S3_BASE}/353f99381a7024374ff5e3aaece4b340.png`,
     frostedBlurStrip: `${S3_BASE}/339872b4722f5715a436439eedbd3ab5.png`,
   }
