@@ -521,7 +521,7 @@ export default function ElegantRoseTemplate({
     const icono = item.tipoIcono || "party";
     const tituloBloque = (venue?: string) => (
       <>
-        <span className="font-['Bodoni_Moda',serif] text-2xl sm:text-3xl font-bold text-white tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+        <span className="font-['Cinzel',serif] text-2xl sm:text-3xl font-bold text-white tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
           {hora}
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -533,11 +533,11 @@ export default function ElegantRoseTemplate({
           alt=""
           className="w-28 sm:w-32 h-auto my-1 object-contain"
         />
-        <span className="font-['Bodoni_Moda',serif] text-base sm:text-lg font-bold tracking-[0.2em] uppercase text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+        <span className="font-['Cinzel',serif] text-base sm:text-lg font-bold tracking-[0.2em] uppercase text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
           {titulo}
         </span>
         {venue && (
-          <span className="font-['Bodoni_Moda',serif] text-[11px] sm:text-xs uppercase text-white font-medium tracking-wide leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] mt-1 px-1">
+          <span className="font-['Cinzel',serif] text-[11px] sm:text-xs uppercase text-white font-medium tracking-wide leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] mt-1 px-1">
             {venue}
           </span>
         )}
@@ -620,8 +620,21 @@ export default function ElegantRoseTemplate({
     ? eventDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toUpperCase()
     : "4:00 PM";
 
+  // Color del texto (Sec. 1 del editor, configPlantilla.colorTexto):
+  // el original es todo blanco; si se cambia, el <style> de abajo pinta
+  // de ese color TODO el texto blanco de la invitación (títulos, párrafos,
+  // horas, botones) para que siga siendo uniforme. Solo se acepta hex.
+  const colorTextoCrudo = ((data.configPlantilla as any)?.colorTexto || "").trim();
+  const colorTexto = /^#[0-9a-fA-F]{3,8}$/.test(colorTextoCrudo) ? colorTextoCrudo : "#FFFFFF";
+  const colorTextoEsBlanco = /^#(?:fff|ffffff)$/i.test(colorTexto);
+
   return (
-    <div className="min-h-screen flex justify-center bg-[#150D11] selection:bg-rose-300/30 antialiased font-['Montserrat',sans-serif]">
+    <div id="elegant-rose" className="min-h-screen flex justify-center bg-[#150D11] selection:bg-rose-300/30 antialiased font-['Lora',serif]">
+      {/* Sin tocar = blanco (no se emite nada); con otro color, todo el
+          texto blanco de la invitación toma ese color. */}
+      {!colorTextoEsBlanco && (
+        <style>{`#elegant-rose .text-white { color: ${colorTexto} !important; }`}</style>
+      )}
       {/* Audio Real */}
       {data.musicaUrl && isSectionActive("musica") && (
         <audio
@@ -652,7 +665,7 @@ export default function ElegantRoseTemplate({
       )}
 
       {/* Contenedor Principal Móvil (430px) */}
-      <main className="relative w-full max-w-[430px] mx-auto min-h-screen text-white select-none overflow-x-hidden font-['Montserrat',sans-serif] shadow-2xl" style={{ backgroundColor: fondoGeneral }}>
+      <main className="relative w-full max-w-[430px] mx-auto min-h-screen text-white select-none overflow-x-hidden font-['Lora',serif] shadow-2xl" style={{ backgroundColor: fondoGeneral }}>
         {/* ══════════════════════════════════════════════════════════
             1. HERO SECTION: PORTADA EXACTA (SOPHIE DESIGN STUDIO)
                Silueta curva ondulada desde el borde superior absoluto (top-0),
@@ -739,7 +752,7 @@ export default function ElegantRoseTemplate({
             {/* 3. Quinceañera con Resplandor Blanco */}
             {subtituloTexto !== "" && (
             <h1
-              className="font-['Alex_Brush'] text-6xl sm:text-7xl text-white my-1 leading-tight select-none"
+              className="font-['Malibu_Ring','Alex_Brush',cursive] text-6xl sm:text-7xl text-white my-1 leading-tight select-none"
               style={{
                 filter:
                   "drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.65)) drop-shadow(0 4px 8px rgba(0,0,0,0.5))",
@@ -756,7 +769,7 @@ export default function ElegantRoseTemplate({
 
             {/* 5. Nombre con Resplandor Blanco */}
             <h2
-              className="font-['Alex_Brush'] text-5xl sm:text-6xl text-white my-2 leading-tight select-none"
+              className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white my-2 leading-tight select-none"
               style={{
                 filter:
                   "drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.65)) drop-shadow(0 4px 8px rgba(0,0,0,0.5))",
@@ -914,7 +927,7 @@ export default function ElegantRoseTemplate({
               {isEn ? "Dedication" : "Dedicatoria"}
             </p>
             {dedicatoriaTituloTexto !== "" && (
-              <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 drop-shadow-md select-none leading-none mt-1">
+              <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white drop-shadow-md select-none leading-none mt-1">
                 {dedicatoriaTituloTexto}
               </h3>
             )}
@@ -925,7 +938,7 @@ export default function ElegantRoseTemplate({
               className="w-9 h-auto my-2.5 opacity-95 drop-shadow-md"
             />
             {dedicatoriaMensaje !== "" && (
-              <p className="font-['Cormorant_Garamond',serif] italic text-lg sm:text-xl text-white font-medium leading-relaxed mt-2 px-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+              <p className="font-['Lora',serif] italic text-lg sm:text-xl text-white font-medium leading-relaxed mt-2 px-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                 {dedicatoriaMensaje}
               </p>
             )}
@@ -941,7 +954,7 @@ export default function ElegantRoseTemplate({
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <p className="font-['Cormorant_Garamond',serif] italic text-sm text-rose-100 mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                    <p className="font-['Lora',serif] italic text-sm text-white mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                       {isEn ? "As a little girl" : "De niña"}
                     </p>
                   </div>
@@ -956,7 +969,7 @@ export default function ElegantRoseTemplate({
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <p className="font-['Cormorant_Garamond',serif] italic text-sm text-rose-100 mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                    <p className="font-['Lora',serif] italic text-sm text-white mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                       {isEn ? "Today" : "Hoy"}
                     </p>
                   </div>
@@ -979,11 +992,11 @@ export default function ElegantRoseTemplate({
           <WavyColumn className="py-12">
             {historiaTituloTexto.trim() !== "" && (
               <>
-                <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 drop-shadow-md select-none leading-none">
+                <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white drop-shadow-md select-none leading-none">
                   {historiaTituloLinea1}
                 </h3>
                 {historiaTituloLinea2 !== "" && (
-                  <p className="font-['Alex_Brush'] text-4xl sm:text-5xl text-rose-200 drop-shadow-md select-none -mt-2">
+                  <p className="font-['Malibu_Ring','Alex_Brush',cursive] text-4xl sm:text-5xl text-white drop-shadow-md select-none -mt-2">
                     {historiaTituloLinea2}
                   </p>
                 )}
@@ -1048,20 +1061,20 @@ export default function ElegantRoseTemplate({
                   </div>
 
                   {/* Fecha elegante en Bodoni Moda itálica */}
-                  <p className="font-['Bodoni_Moda',serif] italic text-2xl sm:text-3xl text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] mt-3">
+                  <p className="font-['Cinzel',serif] italic text-2xl sm:text-3xl text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] mt-3">
                     {hito.fecha}
                   </p>
 
                   {/* Título del hito (editable en Sec. 15): antes solo iba
                       al alt de la foto. Vacío = no se muestra la línea. */}
                   {hito.titulo !== "" && (
-                    <p className="font-['Cinzel'] text-[11px] sm:text-xs tracking-[0.3em] uppercase text-rose-200 font-bold mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                    <p className="font-['Cinzel'] text-[11px] sm:text-xs tracking-[0.3em] uppercase text-white font-bold mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                       {hito.titulo}
                     </p>
                   )}
 
                   {/* Descripción altamente legible */}
-                  <p className="font-['Cormorant_Garamond',serif] text-sm sm:text-[15px] text-white font-medium leading-relaxed mt-1.5 px-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                  <p className="font-['Lora',serif] text-sm sm:text-[15px] text-white font-medium leading-relaxed mt-1.5 px-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                     {hito.texto}
                   </p>
                 </div>
@@ -1071,7 +1084,7 @@ export default function ElegantRoseTemplate({
             {/* Frase Cierre Growing Up */}
             {cierreGrowingUp !== "" && (
               <div className="mt-10 border-t border-white/30 pt-4 w-full">
-                <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-[0.2em] uppercase text-rose-100 font-bold leading-relaxed drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-[0.2em] uppercase text-white font-bold leading-relaxed drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                   {cierreGrowingUp}
                 </p>
               </div>
@@ -1090,7 +1103,7 @@ export default function ElegantRoseTemplate({
         >
           <WavyColumn className="py-12">
             {countdownEncabezadoTexto !== "" && (
-              <h3 className="font-['Alex_Brush'] text-5xl text-rose-100 select-none">
+              <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl text-white select-none">
                 {countdownEncabezadoTexto}
               </h3>
             )}
@@ -1100,7 +1113,7 @@ export default function ElegantRoseTemplate({
               alt="Corona"
               className="w-7 h-auto my-1.5 opacity-90 drop-shadow"
             />
-            <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-[0.25em] uppercase text-rose-100 font-bold mb-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+            <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-[0.25em] uppercase text-white font-bold mb-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
               {isEn ? "TO SWEET QUINCE DAY HAS BEGUN!" : "¡RUMBO A LOS QUINCE AÑOS!"}
             </p>
 
@@ -1110,7 +1123,7 @@ export default function ElegantRoseTemplate({
                 <span className="block font-['Cinzel'] text-3xl sm:text-4xl font-bold text-white drop-shadow-md">
                   {String(timeLeft.days).padStart(2, "0")}
                 </span>
-                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-rose-200 font-bold drop-shadow-sm mt-1 block">
+                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-white font-bold drop-shadow-sm mt-1 block">
                   {isEn ? "Days" : "Días"}
                 </span>
               </div>
@@ -1118,7 +1131,7 @@ export default function ElegantRoseTemplate({
                 <span className="block font-['Cinzel'] text-3xl sm:text-4xl font-bold text-white drop-shadow-md">
                   {String(timeLeft.hours).padStart(2, "0")}
                 </span>
-                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-rose-200 font-bold drop-shadow-sm mt-1 block">
+                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-white font-bold drop-shadow-sm mt-1 block">
                   {isEn ? "Hours" : "Horas"}
                 </span>
               </div>
@@ -1126,7 +1139,7 @@ export default function ElegantRoseTemplate({
                 <span className="block font-['Cinzel'] text-3xl sm:text-4xl font-bold text-white drop-shadow-md">
                   {String(timeLeft.minutes).padStart(2, "0")}
                 </span>
-                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-rose-200 font-bold drop-shadow-sm mt-1 block">
+                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-white font-bold drop-shadow-sm mt-1 block">
                   {isEn ? "Mins" : "Min"}
                 </span>
               </div>
@@ -1134,13 +1147,13 @@ export default function ElegantRoseTemplate({
                 <span className="block font-['Cinzel'] text-3xl sm:text-4xl font-bold text-white drop-shadow-md">
                   {String(timeLeft.seconds).padStart(2, "0")}
                 </span>
-                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-rose-200 font-bold drop-shadow-sm mt-1 block">
+                <span className="text-[10px] sm:text-xs uppercase tracking-widest text-white font-bold drop-shadow-sm mt-1 block">
                   {isEn ? "Secs" : "Seg"}
                 </span>
               </div>
             </div>
 
-            <p className="font-['Alex_Brush'] text-3xl sm:text-4xl text-rose-100 mt-8 select-none drop-shadow-md">
+            <p className="font-['Malibu_Ring','Alex_Brush',cursive] text-3xl sm:text-4xl text-white mt-8 select-none drop-shadow-md">
               {isEn ? "I can’t wait to celebrate with you!" : "¡No puedo esperar para celebrar contigo!"}
             </p>
           </WavyColumn>
@@ -1177,7 +1190,7 @@ export default function ElegantRoseTemplate({
               {itinerarioTituloTexto !== "" && (
               <div className="relative flex items-center justify-center gap-2.5 z-10">
                 <h3
-                  className="font-['Alex_Brush'] text-5xl sm:text-6xl text-white select-none leading-none"
+                  className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none leading-none"
                   style={{
                     filter:
                       "drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.6)) drop-shadow(0 4px 8px rgba(0,0,0,0.6))",
@@ -1223,7 +1236,7 @@ export default function ElegantRoseTemplate({
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={ELEGANT_ROSE_ASSETS.crown} alt="Crown" className="w-16 sm:w-20 h-auto object-contain drop-shadow-md select-none" />
-                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm mt-3 mb-2">
+                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white drop-shadow-sm mt-3 mb-2">
                   QUINCEAÑERA
                 </p>
                 <p className="font-['Cinzel'] text-sm sm:text-base uppercase tracking-widest text-white font-bold mb-8 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -1235,7 +1248,7 @@ export default function ElegantRoseTemplate({
             {/* Mini Quinceañera */}
             {showMiniQuinceanera && (
               <>
-                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm">
+                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white drop-shadow-sm">
                   {isEn ? "JUNIOR QUINCEAÑERA" : "MINI QUINCEAÑERA"}
                 </p>
                 <p className="font-['Cinzel'] text-sm sm:text-base uppercase tracking-widest text-white font-bold mb-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -1248,7 +1261,7 @@ export default function ElegantRoseTemplate({
             {showPadrinos && (
               <>
                 {cortePadrinosTituloTexto !== "" && (
-                <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
+                <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
                   {cortePadrinosTituloTexto}
                 </h3>
                 )}
@@ -1264,7 +1277,7 @@ export default function ElegantRoseTemplate({
             {showChambelan && (
               <>
                 {corteChambelanTituloTexto !== "" && (
-                <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
+                <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
                   {corteChambelanTituloTexto}
                 </h3>
                 )}
@@ -1273,7 +1286,7 @@ export default function ElegantRoseTemplate({
                 <p className="font-['Cinzel'] text-sm sm:text-base uppercase tracking-widest text-white font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                   {chambelanName}
                 </p>
-                <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-widest uppercase text-rose-200 mb-6 font-semibold drop-shadow-sm">
+                <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-widest uppercase text-white mb-6 font-semibold drop-shadow-sm">
                   {isEn ? "CHAMBERLAIN OF HONOR" : "CHAMBELÁN DE HONOR"}
                 </p>
               </>
@@ -1282,7 +1295,7 @@ export default function ElegantRoseTemplate({
             {/* Mini Chambelán */}
             {showMiniChambelan && (
               <>
-                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm">
+                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white drop-shadow-sm">
                   {isEn ? "JUNIOR ESCORT" : "MINI CHAMBELÁN"}
                 </p>
                 <p className="font-['Cinzel'] text-sm sm:text-base uppercase tracking-widest text-white font-bold mb-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -1294,7 +1307,7 @@ export default function ElegantRoseTemplate({
             {/* Damas */}
             {showDamas && (
               <>
-                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 mt-3 mb-2 drop-shadow-sm">
+                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white mt-3 mb-2 drop-shadow-sm">
                   DAMAS
                 </p>
                 <div className="space-y-1 text-xs sm:text-sm font-['Cinzel'] tracking-wider text-white font-medium drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -1308,7 +1321,7 @@ export default function ElegantRoseTemplate({
             {/* Damitas de Hojitas */}
             {showDamitasHojitas && (
               <>
-                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 mt-6 mb-2 drop-shadow-sm">
+                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white mt-6 mb-2 drop-shadow-sm">
                   {isEn ? "FLOWER GIRLS" : "DAMITAS DE HOJITAS"}
                 </p>
                 <div className="space-y-1 text-xs sm:text-sm font-['Cinzel'] tracking-wider text-white font-medium drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -1322,7 +1335,7 @@ export default function ElegantRoseTemplate({
             {/* Chambelanes */}
             {showChambelanes && (
               <>
-                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 mt-6 mb-2 drop-shadow-sm">
+                <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white mt-6 mb-2 drop-shadow-sm">
                   CHAMBELANES
                 </p>
                 <div className="space-y-1 text-xs sm:text-sm font-['Cinzel'] tracking-wider text-white font-medium drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -1337,7 +1350,7 @@ export default function ElegantRoseTemplate({
             {agradecimientoMensaje !== "" && (
               <div className="mt-8">
                 {agradecimientoTituloTexto !== "" && (
-                  <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 mb-2 drop-shadow-sm">
+                  <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white mb-2 drop-shadow-sm">
                     {agradecimientoTituloTexto}
                   </p>
                 )}
@@ -1359,7 +1372,7 @@ export default function ElegantRoseTemplate({
         >
           <WavyColumn className="py-12">
             {detailsTituloTexto !== "" && (
-            <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
+            <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
               {detailsTituloTexto}
             </h3>
             )}
@@ -1370,7 +1383,7 @@ export default function ElegantRoseTemplate({
             {isSectionActive("dressCode") && (
             <div className="mt-6 mb-6">
               {dressCodeEncabezadoTexto !== "" && (
-              <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm">
+              <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white drop-shadow-sm">
                 {dressCodeEncabezadoTexto}
               </p>
               )}
@@ -1393,7 +1406,7 @@ export default function ElegantRoseTemplate({
                 </p>
               )}
               {coloresReservadosTexto !== "" && (
-                <p className="text-xs sm:text-[13px] italic text-amber-200/90 font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                <p className="text-xs sm:text-[13px] italic text-white/90 font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                   {coloresReservadosTexto}
                 </p>
               )}
@@ -1405,7 +1418,7 @@ export default function ElegantRoseTemplate({
             <div className="my-6">
               {regalosTitulo !== "" && (
                 <>
-                  <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm">
+                  <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white drop-shadow-sm">
                     {regalosTitulo}
                   </p>
                   <div className="w-40 h-auto mx-auto my-2.5">
@@ -1430,12 +1443,12 @@ export default function ElegantRoseTemplate({
                 <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
                   {data.regalosZelle && (
                     <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white/25 border border-white/60 text-white rounded-full text-[11px] sm:text-xs shadow-md backdrop-blur-sm drop-shadow">
-                      <span className="font-bold text-amber-200">Zelle:</span> {data.regalosZelle}
+                      <span className="font-bold text-white">Zelle:</span> {data.regalosZelle}
                     </span>
                   )}
                   {data.regalosCashApp && (
                     <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white/25 border border-white/60 text-white rounded-full text-[11px] sm:text-xs shadow-md backdrop-blur-sm drop-shadow">
-                      <span className="font-bold text-amber-200">Cash App:</span> {data.regalosCashApp}
+                      <span className="font-bold text-white">Cash App:</span> {data.regalosCashApp}
                     </span>
                   )}
                 </div>
@@ -1457,7 +1470,7 @@ export default function ElegantRoseTemplate({
             {isSectionActive("accommodation") && accommodationTexto !== "" && (
             <div className="my-6">
               {accommodationTituloTexto !== "" && (
-              <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-rose-200 drop-shadow-sm">
+              <p className="font-['Cinzel'] text-xs sm:text-sm font-bold tracking-[0.25em] uppercase text-white drop-shadow-sm">
                 {accommodationTituloTexto}
               </p>
               )}
@@ -1476,7 +1489,7 @@ export default function ElegantRoseTemplate({
               </p>
               )}
               {despedidaTituloTexto !== "" && (
-              <h4 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
+              <h4 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
                 {despedidaTituloTexto}
               </h4>
               )}
@@ -1495,7 +1508,7 @@ export default function ElegantRoseTemplate({
         >
           <WavyColumn className="py-12">
             {rsvpEncabezadoTexto !== "" && (
-            <h3 className="font-['Alex_Brush'] text-5xl sm:text-6xl text-rose-100 select-none drop-shadow-md">
+            <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
               {rsvpEncabezadoTexto}
             </h3>
             )}
@@ -1508,7 +1521,7 @@ export default function ElegantRoseTemplate({
             )}
 
             {fraseFechaLimiteRsvp(data, isEn ? "en" : "es") && (
-              <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-widest uppercase text-rose-100 mb-6 font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+              <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-widest uppercase text-white mb-6 font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                 {fraseFechaLimiteRsvp(data, isEn ? "en" : "es")}
               </p>
             )}
@@ -1561,7 +1574,7 @@ export default function ElegantRoseTemplate({
               alt="Corona"
               className="w-9 h-auto my-2.5 opacity-95 drop-shadow-md"
             />
-            <p className="font-['Cormorant_Garamond',serif] italic text-lg sm:text-xl text-white font-medium leading-relaxed mt-2 px-2 max-w-[560px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+            <p className="font-['Lora',serif] italic text-lg sm:text-xl text-white font-medium leading-relaxed mt-2 px-2 max-w-[560px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
               {dedicatoriaFinalTexto}
             </p>
           </WavyColumn>

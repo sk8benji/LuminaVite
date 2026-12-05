@@ -1157,6 +1157,56 @@ export default function TemplateSectionBuilder({
                           <p className="text-[11px] text-gray-500">
                             Sin tocar = Familia & Amigos / Family & Friends (en inglés la etiqueta dice "For:"). Borrar el texto oculta la línea en ese idioma. El enlace personalizado ?para= sigue ganando.
                           </p>
+                          {/* Color del texto de la invitación (Elegant Rose):
+                              el original es todo blanco; cambiarlo pinta TODO
+                              el texto (títulos, párrafos, horas) de ese color
+                              para que siga siendo uniforme. */}
+                          <div>
+                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                              Color del texto
+                            </label>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <input
+                                type="color"
+                                value={/^#[0-9a-fA-F]{6}$/.test((formData.configPlantilla as any)?.colorTexto || "") ? (formData.configPlantilla as any).colorTexto : "#FFFFFF"}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.colorTexto = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                className="w-10 h-10 rounded-xl border border-stone-300 cursor-pointer p-0.5 bg-white shrink-0"
+                              />
+                              <input
+                                type="text"
+                                value={(formData.configPlantilla as any)?.colorTexto || ""}
+                                onChange={(e) => {
+                                  const cp = { ...((formData as any).configPlantilla || {}) };
+                                  cp.colorTexto = e.target.value;
+                                  updateField("configPlantilla", cp);
+                                }}
+                                placeholder="#FFFFFF (vacío = blanco)"
+                                className="px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs font-mono uppercase w-36"
+                              />
+                              {["#FFFFFF", "#F9A8D4", "#E8C872"].map((preset) => (
+                                <button
+                                  key={preset}
+                                  type="button"
+                                  onClick={() => {
+                                    const cp = { ...((formData as any).configPlantilla || {}) };
+                                    cp.colorTexto = preset === "#FFFFFF" ? "" : preset;
+                                    updateField("configPlantilla", cp);
+                                  }}
+                                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white text-[11px] font-bold text-gray-700 hover:border-[#7A002A]"
+                                >
+                                  <span className="inline-block w-3.5 h-3.5 rounded-full border border-gray-300" style={{ backgroundColor: preset }} />
+                                  {preset === "#FFFFFF" ? "Blanco" : preset === "#F9A8D4" ? "Rosa" : "Dorado"}
+                                </button>
+                              ))}
+                            </div>
+                            <p className="text-[11px] text-gray-500 mt-1">
+                              Sin tocar = blanco, como el original. Cambiarlo pinta todo el texto de la invitación de ese color (títulos, párrafos y horas), para que siga siendo uniforme.
+                            </p>
+                          </div>
                         </div>
                       )}
                       <div>
