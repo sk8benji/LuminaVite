@@ -25,6 +25,21 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Malibu Ring';
+  src: url('/fonts/MalibuRing.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Script del original (Sophie Design Studio): Malibu Ring. Alex Brush queda
+   solo como respaldo si el woff no carga (y para el glifo "¡", que Malibu
+   Ring no trae). */
+.font-malibu {
+  font-family: 'Malibu Ring', 'Alex Brush', cursive;
+}
+
 .font-gatsby-display {
   font-family: 'Gatsby Display', 'Limelight', serif;
   font-weight: 400;
