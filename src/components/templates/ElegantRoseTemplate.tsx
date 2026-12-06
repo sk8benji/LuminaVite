@@ -624,12 +624,19 @@ export default function ElegantRoseTemplate({
   // el original es todo blanco; si se cambia, el <style> de abajo pinta
   // de ese color TODO el texto blanco de la invitación (títulos, párrafos,
   // horas, botones) para que siga siendo uniforme. Solo se acepta hex.
+  // Fuente de caligrafía (Sec. 1 del editor, configPlantilla.fuenteScript):
+  // "malibu" (Malibu Ring, la del original) o "alex" (Alex Brush, la
+  // anterior). Sin tocar = Malibu Ring. Se aplica con la variable CSS
+  // --er-script a los 13 títulos en caligrafía (nombre, Quinceañera,
+  // Padrinos, Growing Up, ...), para que todos cambien juntos.
+  const fuenteScript = ((data.configPlantilla as any)?.fuenteScript || "malibu") === "alex" ? "alex" : "malibu";
+  const fuenteScriptStack = fuenteScript === "alex" ? "'Alex Brush', cursive" : "'Malibu Ring', 'Alex Brush', cursive";
   const colorTextoCrudo = ((data.configPlantilla as any)?.colorTexto || "").trim();
   const colorTexto = /^#[0-9a-fA-F]{3,8}$/.test(colorTextoCrudo) ? colorTextoCrudo : "#FFFFFF";
   const colorTextoEsBlanco = /^#(?:fff|ffffff)$/i.test(colorTexto);
 
   return (
-    <div id="elegant-rose" className="min-h-screen flex justify-center bg-[#150D11] selection:bg-rose-300/30 antialiased font-['Lora',serif]">
+    <div id="elegant-rose" className="min-h-screen flex justify-center bg-[#150D11] selection:bg-rose-300/30 antialiased font-['Lora',serif]" style={{ "--er-script": fuenteScriptStack } as React.CSSProperties}>
       {/* Sin tocar = blanco (no se emite nada); con otro color, todo el
           texto blanco de la invitación toma ese color. */}
       {!colorTextoEsBlanco && (
@@ -752,7 +759,7 @@ export default function ElegantRoseTemplate({
             {/* 3. Quinceañera con Resplandor Blanco */}
             {subtituloTexto !== "" && (
             <h1
-              className="font-['Malibu_Ring','Alex_Brush',cursive] text-6xl sm:text-7xl text-white my-1 leading-tight select-none"
+              className="font-[family-name:var(--er-script)] text-6xl sm:text-7xl text-white my-1 leading-tight select-none"
               style={{
                 filter:
                   "drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.65)) drop-shadow(0 4px 8px rgba(0,0,0,0.5))",
@@ -769,7 +776,7 @@ export default function ElegantRoseTemplate({
 
             {/* 5. Nombre con Resplandor Blanco */}
             <h2
-              className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white my-2 leading-tight select-none"
+              className="font-[family-name:var(--er-script)] text-5xl sm:text-6xl text-white my-2 leading-tight select-none"
               style={{
                 filter:
                   "drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.65)) drop-shadow(0 4px 8px rgba(0,0,0,0.5))",
@@ -927,7 +934,7 @@ export default function ElegantRoseTemplate({
               {isEn ? "Dedication" : "Dedicatoria"}
             </p>
             {dedicatoriaTituloTexto !== "" && (
-              <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white drop-shadow-md select-none leading-none mt-1">
+              <h3 className="font-[family-name:var(--er-script)] text-5xl sm:text-6xl text-white drop-shadow-md select-none leading-none mt-1">
                 {dedicatoriaTituloTexto}
               </h3>
             )}
@@ -992,11 +999,11 @@ export default function ElegantRoseTemplate({
           <WavyColumn className="py-12">
             {historiaTituloTexto.trim() !== "" && (
               <>
-                <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white drop-shadow-md select-none leading-none">
+                <h3 className="font-[family-name:var(--er-script)] text-5xl sm:text-6xl text-white drop-shadow-md select-none leading-none">
                   {historiaTituloLinea1}
                 </h3>
                 {historiaTituloLinea2 !== "" && (
-                  <p className="font-['Malibu_Ring','Alex_Brush',cursive] text-4xl sm:text-5xl text-white drop-shadow-md select-none -mt-2">
+                  <p className="font-[family-name:var(--er-script)] text-4xl sm:text-5xl text-white drop-shadow-md select-none -mt-2">
                     {historiaTituloLinea2}
                   </p>
                 )}
@@ -1103,7 +1110,7 @@ export default function ElegantRoseTemplate({
         >
           <WavyColumn className="py-12">
             {countdownEncabezadoTexto !== "" && (
-              <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl text-white select-none">
+              <h3 className="font-[family-name:var(--er-script)] text-5xl text-white select-none">
                 {countdownEncabezadoTexto}
               </h3>
             )}
@@ -1153,7 +1160,7 @@ export default function ElegantRoseTemplate({
               </div>
             </div>
 
-            <p className="font-['Malibu_Ring','Alex_Brush',cursive] text-3xl sm:text-4xl text-white mt-8 select-none drop-shadow-md">
+            <p className="font-[family-name:var(--er-script)] text-3xl sm:text-4xl text-white mt-8 select-none drop-shadow-md">
               {isEn ? "I can’t wait to celebrate with you!" : "¡No puedo esperar para celebrar contigo!"}
             </p>
           </WavyColumn>
@@ -1190,7 +1197,7 @@ export default function ElegantRoseTemplate({
               {itinerarioTituloTexto !== "" && (
               <div className="relative flex items-center justify-center gap-2.5 z-10">
                 <h3
-                  className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none leading-none"
+                  className="font-[family-name:var(--er-script)] text-5xl sm:text-6xl text-white select-none leading-none"
                   style={{
                     filter:
                       "drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.6)) drop-shadow(0 4px 8px rgba(0,0,0,0.6))",
@@ -1261,7 +1268,7 @@ export default function ElegantRoseTemplate({
             {showPadrinos && (
               <>
                 {cortePadrinosTituloTexto !== "" && (
-                <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
+                <h3 className="font-[family-name:var(--er-script)] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
                   {cortePadrinosTituloTexto}
                 </h3>
                 )}
@@ -1277,7 +1284,7 @@ export default function ElegantRoseTemplate({
             {showChambelan && (
               <>
                 {corteChambelanTituloTexto !== "" && (
-                <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
+                <h3 className="font-[family-name:var(--er-script)] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
                   {corteChambelanTituloTexto}
                 </h3>
                 )}
@@ -1372,7 +1379,7 @@ export default function ElegantRoseTemplate({
         >
           <WavyColumn className="py-12">
             {detailsTituloTexto !== "" && (
-            <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
+            <h3 className="font-[family-name:var(--er-script)] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
               {detailsTituloTexto}
             </h3>
             )}
@@ -1489,7 +1496,7 @@ export default function ElegantRoseTemplate({
               </p>
               )}
               {despedidaTituloTexto !== "" && (
-              <h4 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
+              <h4 className="font-[family-name:var(--er-script)] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
                 {despedidaTituloTexto}
               </h4>
               )}
@@ -1508,7 +1515,7 @@ export default function ElegantRoseTemplate({
         >
           <WavyColumn className="py-12">
             {rsvpEncabezadoTexto !== "" && (
-            <h3 className="font-['Malibu_Ring','Alex_Brush',cursive] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
+            <h3 className="font-[family-name:var(--er-script)] text-5xl sm:text-6xl text-white select-none drop-shadow-md">
               {rsvpEncabezadoTexto}
             </h3>
             )}
