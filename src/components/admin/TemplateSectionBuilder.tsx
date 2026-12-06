@@ -1714,7 +1714,7 @@ export default function TemplateSectionBuilder({
                             Mensaje en Español (🇲🇽 ES)
                           </label>
                           <textarea
-                            rows={4}
+                            rows={6}
                             value={formData.frasePersonalizada || ""}
                             onChange={(e) => updateField("frasePersonalizada", e.target.value)}
                             placeholder="Hoy comienzo a escribir un nuevo capítulo..."
@@ -1752,7 +1752,7 @@ export default function TemplateSectionBuilder({
                             </button>
                           </div>
                           <textarea
-                            rows={4}
+                            rows={6}
                             value={formData.frasePersonalizadaEn || ""}
                             onChange={(e) => updateField("frasePersonalizadaEn", e.target.value)}
                             placeholder="Today I begin to write a new chapter..."
@@ -1760,6 +1760,10 @@ export default function TemplateSectionBuilder({
                           />
                         </div>
                       </div>
+
+                      <p className="text-[11px] text-gray-500">
+                        Para separar el mensaje en párrafos, deja una línea en blanco entre ellos (Enter dos veces). Un Enter solo es un salto de línea.
+                      </p>
 
                       {/* Las 2 Fotos Polaroids */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -4495,7 +4499,7 @@ export default function TemplateSectionBuilder({
                             Mensaje de agradecimiento (🇲🇽 ES)
                           </label>
                           <textarea
-                            rows={4}
+                            rows={6}
                             value={(formData.configPlantilla as any)?.dedicatoriaFinalTexto || ""}
                             onChange={(e) => {
                               const cp = { ...((formData as any).configPlantilla || {}) };
@@ -4511,7 +4515,7 @@ export default function TemplateSectionBuilder({
                             Mensaje de agradecimiento (🇺🇸 EN)
                           </label>
                           <textarea
-                            rows={4}
+                            rows={6}
                             value={(formData.configPlantilla as any)?.dedicatoriaFinalTextoEn || ""}
                             onChange={(e) => {
                               const cp = { ...((formData as any).configPlantilla || {}) };
@@ -4524,7 +4528,7 @@ export default function TemplateSectionBuilder({
                         </div>
                       </div>
                       <p className="text-[11px] text-gray-500 mt-1">
-                        Sin texto en inglés se muestra el texto en español.
+                        Sin texto en inglés se muestra el texto en español. Para separar en párrafos, deja una línea en blanco entre ellos (Enter dos veces).
                       </p>
                     </div>
                   )}
