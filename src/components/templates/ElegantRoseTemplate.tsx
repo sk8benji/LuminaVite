@@ -375,6 +375,30 @@ export default function ElegantRoseTemplate({
     ? ((data.configPlantilla as any)?.dedicatoriaFinalTextoEn || (data.configPlantilla as any)?.dedicatoriaFinalTexto || "")
     : ((data.configPlantilla as any)?.dedicatoriaFinalTexto || "");
 
+  // Texto con párrafos (Dedicatoria Sec. 3 y Dedicatoria final Sec. 19):
+  // el HTML se come los Enter del editor, por eso el mensaje salía todo
+  // pegado en un solo bloque. Una línea en blanco (Enter dos veces) =
+  // párrafo aparte con su separación; un Enter solo = salto de línea.
+  // Sin líneas en blanco se ve igual que hoy (un solo párrafo).
+  const conSaltos = (texto: string) =>
+    texto.split(/\r?\n/).flatMap((linea, i, arr) =>
+      i < arr.length - 1 ? [linea, <br key={`br-${i}`} />] : [linea]
+    );
+  const renderParrafos = (texto: string, className: string) => {
+    const parrafos = texto.split(/\r?\n\s*\r?\n/).map((par) => par.trim()).filter(Boolean);
+    if (parrafos.length === 0) return null;
+    if (parrafos.length === 1) {
+      return <p className={className}>{conSaltos(parrafos[0])}</p>;
+    }
+    return (
+      <div className="space-y-5">
+        {parrafos.map((par, i) => (
+          <p key={i} className={className}>{conSaltos(par)}</p>
+        ))}
+      </div>
+    );
+  };
+
   // Fondos de sección editables (configPlantilla, Abraham 1 dic 2026).
   // Sin tocar = el fondo de hoy; color solo = sólido en vez de la imagen;
   // imagen sola = reemplaza la imagen de hoy; ambas = imagen encima y el
@@ -937,11 +961,7 @@ export default function ElegantRoseTemplate({
               alt="Corona"
               className="w-9 h-auto my-2.5 opacity-95 drop-shadow-md"
             />
-            {dedicatoriaMensaje !== "" && (
-              <p className="font-['Lora',serif] italic text-lg sm:text-xl text-white font-medium leading-relaxed mt-2 px-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
-                {dedicatoriaMensaje}
-              </p>
-            )}
+            {dedicatoriaMensaje !== "" && renderParrafos(dedicatoriaMensaje, "font-['Lora',serif] italic text-lg sm:text-xl text-white font-medium leading-relaxed mt-2 px-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]")}
             {(data.fotoInfanciaUrl || data.fotoActualUrl) && (
               <div className="flex justify-center gap-4 w-full mt-8">
                 {data.fotoInfanciaUrl && (
@@ -1574,9 +1594,7 @@ export default function ElegantRoseTemplate({
               alt="Corona"
               className="w-9 h-auto my-2.5 opacity-95 drop-shadow-md"
             />
-            <p className="font-['Lora',serif] italic text-lg sm:text-xl text-white font-medium leading-relaxed mt-2 px-2 max-w-[560px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
-              {dedicatoriaFinalTexto}
-            </p>
+            {renderParrafos(dedicatoriaFinalTexto, "font-['Lora',serif] italic text-lg sm:text-xl text-white font-medium leading-relaxed mt-2 px-2 max-w-[560px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]")}
           </WavyColumn>
         </section>
         )}
