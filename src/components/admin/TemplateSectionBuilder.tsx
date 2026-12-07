@@ -1206,6 +1206,28 @@ export default function TemplateSectionBuilder({
                             <p className="text-[11px] text-gray-500 mt-1">
                               Sin tocar = blanco, como el original. Cambiarlo pinta todo el texto de la invitación de ese color (títulos, párrafos y horas), para que siga siendo uniforme.
                             </p>
+                          {/* Fuente de caligrafía (Elegant Rose): Malibu Ring
+                              (la del original) o Alex Brush (la anterior). */}
+                          <div>
+                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                              Fuente de caligrafía
+                            </label>
+                            <select
+                              value={(formData.configPlantilla as any)?.fuenteScript || "malibu"}
+                              onChange={(e) => {
+                                const cp = { ...((formData as any).configPlantilla || {}) };
+                                cp.fuenteScript = e.target.value;
+                                updateField("configPlantilla", cp);
+                              }}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm bg-white focus:outline-none focus:border-[#7A002A]"
+                            >
+                              <option value="malibu">Malibu Ring (nueva, la del original)</option>
+                              <option value="alex">Alex Brush (anterior)</option>
+                            </select>
+                            <p className="text-[11px] text-gray-500 mt-1">
+                              La caligrafía de los títulos (Quinceañera, nombre, Padrinos, Growing Up...). Sin tocar = Malibu Ring. Cambia toda la invitación junta para que siga uniforme.
+                            </p>
+                          </div>
                           </div>
                         </div>
                       )}
