@@ -581,7 +581,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Cómo Mandar Invitaciones por WhatsApp sin Crear Grupos Molestos",
     description:
       "Manda invitaciones digitales para WhatsApp sin crear grupos molestos: lista de difusión o mensaje individual, qué escribir y cómo confirmar con RSVP en vivo.",
-    datePublished: "2026-12-04",
+    datePublished: "2026-12-07",
     readMinutes: 5,
     lang: "es",
     landing: {
