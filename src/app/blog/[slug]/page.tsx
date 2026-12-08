@@ -60,8 +60,16 @@ export default async function BlogPostPage({
     },
     publisher: {
       "@type": "Organization",
-      name: "Click & Love",
+      "@id": "https://clickandlove.app/#organization",
+      name: "Digital Invitations Click and Love",
+      alternateName: "Click & Love",
       url: "https://clickandlove.app/",
+      telephone: "+1-818-918-2519",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://clickandlove.app/logo.png",
+      },
+      sameAs: ["https://maps.app.goo.gl/me9AFmejerUwaY6K6"],
     },
     mainEntityOfPage: canonical,
   };
