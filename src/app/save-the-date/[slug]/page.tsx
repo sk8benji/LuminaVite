@@ -193,6 +193,9 @@ async function getSaveTheDateData(rawSlug: string) {
         textoPreRsvp: item.textoPreRsvp || "¿Podrás Acompañarnos?",
         telefonoWhatsapp:
           item.telefonoWhatsapp || item.evento?.telefonoWhatsappRsvp || null,
+        // Slug del evento vinculado: el STD muestra el mismo formulario
+        // RSVP de la invitación principal (sin evento no hay formulario).
+        eventoSlug: item.evento?.slug ?? null,
         tituloCalendarioEs: titulos.tituloCalendarioEs || DEMO_SAVE_THE_DATE.tituloCalendarioEs,
         tituloCalendarioEn: titulos.tituloCalendarioEn || DEMO_SAVE_THE_DATE.tituloCalendarioEn,
         tituloContadorEs: titulos.tituloContadorEs || DEMO_SAVE_THE_DATE.tituloContadorEs,
