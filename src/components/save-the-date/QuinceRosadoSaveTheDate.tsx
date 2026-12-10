@@ -873,10 +873,10 @@ export default function QuinceRosadoSaveTheDate({
           {/* ============================================================ */}
           {/* SECCIÓN RSVP — el mismo formulario de la invitación principal
               (DynamicRsvpForm): misma lista de invitados y mismo dashboard.
-              Sin evento vinculado (demos) no se muestra nada, y en la vista
-              previa del editor tampoco se renderiza el formulario en vivo. */}
+              Sin evento vinculado (demos) no se muestra nada. En la vista
+              previa del editor se muestra con preview (sin enviar nada). */}
           {/* ============================================================ */}
-          {data.eventoSlug && !preview && (
+          {data.eventoSlug && (
             <section className="w-full px-5 pt-2 pb-4">
               <DynamicRsvpForm
                 slug={data.eventoSlug}
@@ -884,6 +884,7 @@ export default function QuinceRosadoSaveTheDate({
                 eventDate={data.fechaEvento}
                 telefonoWhatsapp={data.telefonoWhatsapp}
                 lang={idioma === "EN" ? "en" : "es"}
+                preview={preview}
               />
             </section>
           )}

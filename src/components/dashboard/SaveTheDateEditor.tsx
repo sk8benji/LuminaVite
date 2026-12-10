@@ -455,13 +455,16 @@ export default function SaveTheDateEditor({
       mostrarContador: formData.mostrarContador,
       mostrarCalendario: formData.mostrarCalendario,
       telefonoWhatsapp: formData.telefonoWhatsapp,
+      // Slug del evento vinculado: el preview muestra el formulario RSVP
+      // (en modo preview, sin enviar nada).
+      eventoSlug: eventos.find((ev) => ev.id === formData.eventoId)?.slug ?? null,
       tituloCalendarioEs: formData.tituloCalendarioEs,
       tituloCalendarioEn: formData.tituloCalendarioEn,
       tituloContadorEs: formData.tituloContadorEs,
       tituloContadorEn: formData.tituloContadorEn,
       ...textos,
     };
-  }, [formData]);
+  }, [formData, eventos]);
 
   const esCoquette = formData.estiloPlantilla === "COQUETTE_PINK";
   return (

@@ -49,6 +49,9 @@ interface DynamicRsvpFormProps {
   modalidadRsvp?: "ESTRICTO" | "HIBRIDO" | "ABIERTO" | string;
   maxPasesPorInvitado?: number;
   permitirConfirmacionTelefono?: boolean;
+  // Vista previa del editor del STD: muestra el formulario sin enviar nada
+  // (sin búsqueda de invitado, sin confirmar ni registrar).
+  preview?: boolean;
 }
 
 export default function DynamicRsvpForm({
@@ -74,6 +77,7 @@ export default function DynamicRsvpForm({
   modalidadRsvp = "HIBRIDO",
   maxPasesPorInvitado = 4,
   permitirConfirmacionTelefono = true,
+  preview = false,
 }: DynamicRsvpFormProps) {
   const isEn = lang === "en";
   // Blanco = se oculta (""), sin definir = título original de la plantilla.
@@ -154,7 +158,7 @@ export default function DynamicRsvpForm({
 
   // 1. Detección y carga directa de invitado por URL (?guest=UUID o ?guest_id=UUID)
   useEffect(() => {
-    if (!directGuestId) return;
+    if (preview || !directGuestId) return;
 
     let isMounted = true;
     setIsSearching(true);
@@ -184,7 +188,7 @@ export default function DynamicRsvpForm({
     return () => {
       isMounted = false;
     };
-  }, [directGuestId, slug]);
+  }, [directGuestId, slug, preview]);
 
   // Debounce para búsqueda pública
   useEffect(() => {
@@ -238,6 +242,7 @@ export default function DynamicRsvpForm({
   // Envío del RSVP
   const handleSubmitRsvp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (preview) return;
     if (!selectedGuest) return;
 
     setIsSubmitting(true);
@@ -328,6 +333,7 @@ export default function DynamicRsvpForm({
   // Envío de registro directo para Modo Híbrido o Modo Abierto
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (preview) return;
     if (!manualName.trim()) return;
 
     setIsSubmittingManual(true);
@@ -383,6 +389,15 @@ export default function DynamicRsvpForm({
 
   return (
     <div className={`w-full max-w-[340px] mx-auto p-5 sm:p-6 rounded-3xl shadow-xl border border-pink-200/80 ${accentBgColor} text-center select-none`}>
+      {/* En vista previa el formulario se muestra pero no envía nada: el
+          fieldset deshabilitado bloquea todos los controles (clic y
+          teclado) y los envíos están bloqueados en los handlers. */}
+      <fieldset disabled={preview} className="min-w-0 border-0 p-0 m-0">
+      {preview && (
+        <p className="text-[10px] font-semibold tracking-wider uppercase text-stone-400 mb-3">
+          {isEn ? "Preview — this form does not send anything" : "Vista previa — el formulario no envía nada"}
+        </p>
+      )}
       {/* ─────────────────────────────────────────────────────────────
           ESTADO 1: BÚSQUEDA DEL INVITADO (MODO ESTRICTO & HÍBRIDO)
       ───────────────────────────────────────────────────────────── */}
@@ -1009,6 +1024,7 @@ export default function DynamicRsvpForm({
           )}
         </div>
       )}
+      </fieldset>
     </div>
   );
 }
