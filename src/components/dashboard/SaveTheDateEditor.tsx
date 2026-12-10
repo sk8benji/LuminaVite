@@ -75,6 +75,7 @@ export type StdEventoOpcion = {
   // Ajustes RSVP de la invitación principal (opcionales: sin ellos el
   // preview usa los defaults del formulario).
   modalidadRsvp?: string | null;
+  telefonoWhatsappRsvp?: string | null;
   maxPasesPorInvitado?: number | null;
   permitirConfirmacionTelefono?: boolean | null;
   fechaLimiteRsvp?: string | null;
@@ -439,14 +440,15 @@ export default function SaveTheDateEditor({
     }
   };
 
+  // Evento vinculado (se usa en el preview y en §6): el STD toma de la
+  // invitación sus ajustes RSVP y su teléfono.
+  const eventoVinculado = eventos.find((ev) => ev.id === formData.eventoId);
+
   // Datos para la vista previa: el template real con el formData en vivo.
   const previewData = useMemo(() => {
     const textos = Object.fromEntries(
       (Object.keys(TEXTOS_STD_DEFAULTS) as TextoStdKey[]).map((k) => [k, formData[k]])
     );
-    // Evento vinculado: el preview muestra el formulario RSVP con los
-    // ajustes de la invitación principal (modalidad, títulos...).
-    const eventoVinculado = eventos.find((ev) => ev.id === formData.eventoId);
     return {
       slug: formData.slug,
       titulo: formData.titulo,
@@ -473,7 +475,9 @@ export default function SaveTheDateEditor({
       mostrarGaleria: formData.mostrarGaleria,
       mostrarContador: formData.mostrarContador,
       mostrarCalendario: formData.mostrarCalendario,
-      telefonoWhatsapp: formData.telefonoWhatsapp,
+      // Teléfono para confirmar por teléfono: manda el de la invitación
+      // vinculada; el propio del STD solo es respaldo.
+      telefonoWhatsapp: eventoVinculado?.telefonoWhatsappRsvp || formData.telefonoWhatsapp,
       // Slug del evento vinculado: el preview muestra el formulario RSVP
       // (en modo preview, sin enviar nada).
       eventoSlug: eventos.find((ev) => ev.id === formData.eventoId)?.slug ?? null,
@@ -775,14 +779,27 @@ export default function SaveTheDateEditor({
             </div>
           </Seccion>
 
-          <Seccion titulo="§6 · RSVP" descripcion="El STD ya no tiene formulario propio: muestra el mismo RSVP de la invitación principal, con su lista de invitados.">
-            <Campo
-              label="Teléfono / WhatsApp para confirmar por teléfono"
-              value={formData.telefonoWhatsapp}
-              onChange={(v) => set({ telefonoWhatsapp: v })}
-              placeholder="1818..."
-              ayuda="Número que se muestra en el formulario RSVP para confirmar por teléfono (ej. 18185551234)."
-            />
+          <Seccion titulo="§6 · RSVP" descripcion="El STD ya no tiene formulario propio: muestra el mismo RSVP de la invitación principal, con su lista de invitados. El teléfono también se toma de la invitación.">
+            {eventoVinculado?.telefonoWhatsappRsvp ? (
+              <div>
+                <label className="text-[11px] font-bold text-stone-700">Teléfono / WhatsApp para confirmar por teléfono</label>
+                <input
+                  type="text"
+                  value={eventoVinculado.telefonoWhatsappRsvp}
+                  disabled
+                  className="mt-2 w-full px-3 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-xs text-stone-500"
+                />
+                <p className="text-[11px] text-stone-500">Número de la invitación vinculada. Para cambiarlo, edítalo en la invitación.</p>
+              </div>
+            ) : (
+              <Campo
+                label="Teléfono / WhatsApp para confirmar por teléfono"
+                value={formData.telefonoWhatsapp}
+                onChange={(v) => set({ telefonoWhatsapp: v })}
+                placeholder="1818..."
+                ayuda="Sin invitación vinculada (o sin número en ella): este número se muestra en el formulario RSVP para confirmar por teléfono (ej. 18185551234)."
+              />
+            )}
           </Seccion>
 
           <Seccion titulo="§7 · Títulos Bilingües" descripcion="Los títulos editables. Vacío = se oculta ese título." tono="rosa">

@@ -207,8 +207,11 @@ async function getSaveTheDateData(rawSlug: string) {
         mostrarCalendario: item.mostrarCalendario,
         mostrarPreRsvp: item.mostrarPreRsvp,
         textoPreRsvp: item.textoPreRsvp || "¿Podrás Acompañarnos?",
+        // Teléfono para confirmar por teléfono: manda el de la invitación
+        // vinculada; el propio del STD solo es respaldo (sin invitación
+        // vinculada, o si la invitación no tiene número).
         telefonoWhatsapp:
-          item.telefonoWhatsapp || item.evento?.telefonoWhatsappRsvp || null,
+          item.evento?.telefonoWhatsappRsvp || item.telefonoWhatsapp || null,
         // Slug del evento vinculado: el STD muestra el mismo formulario
         // RSVP de la invitación principal (sin evento no hay formulario).
         eventoSlug: item.evento?.slug ?? null,
