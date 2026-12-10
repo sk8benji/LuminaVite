@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Check,
+  ChevronDown,
   ChevronLeft,
   ExternalLink,
   Eye,
@@ -18,6 +19,7 @@ import {
   Square,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import QuinceRosadoSaveTheDate from "@/components/save-the-date/QuinceRosadoSaveTheDate";
 import CoquettePinkSaveTheDate from "@/components/save-the-date/CoquettePinkSaveTheDate";
@@ -151,12 +153,16 @@ function Seccion({
   descripcion,
   children,
   tono,
+  abiertoPorDefecto = true,
 }: {
   titulo: string;
   descripcion?: string;
   children: React.ReactNode;
   tono?: "ambar" | "rosa" | "neutro";
+  /** false = la sección arranca cerrada (para las largas: Fotos, Textos, Arreglo). */
+  abiertoPorDefecto?: boolean;
 }) {
+  const [abierto, setAbierto] = useState(abiertoPorDefecto);
   const borde =
     tono === "ambar"
       ? "bg-amber-50/60 border-amber-200/80"
@@ -165,11 +171,18 @@ function Seccion({
         : "bg-white border-stone-200";
   return (
     <section className={`p-4 sm:p-5 rounded-2xl border ${borde} space-y-4 shadow-2xs`}>
-      <div>
-        <h2 className="text-sm font-bold text-stone-900">{titulo}</h2>
-        {descripcion && <p className="text-xs text-stone-500 mt-0.5">{descripcion}</p>}
-      </div>
-      {children}
+      <button
+        type="button"
+        onClick={() => setAbierto((v) => !v)}
+        className="w-full flex items-start justify-between gap-2 text-left"
+      >
+        <div>
+          <h2 className="text-sm font-bold text-stone-900">{titulo}</h2>
+          {descripcion && <p className="text-xs text-stone-500 mt-0.5">{descripcion}</p>}
+        </div>
+        <ChevronDown size={16} className={`shrink-0 text-stone-400 transition-transform mt-0.5 ${abierto ? "rotate-180" : ""}`} />
+      </button>
+      {abierto && children}
     </section>
   );
 }
@@ -205,6 +218,24 @@ function Campo({
         className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-xs text-stone-900 focus:outline-none focus:border-[#7A002A] disabled:opacity-60"
       />
       {ayuda && <p className="text-[11px] text-stone-500 mt-1">{ayuda}</p>}
+    </div>
+  );
+}
+
+/** Bloque plegable dentro de una sección (textos automáticos de §8). Arranca cerrado. */
+function GrupoPlegable({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <div className="rounded-xl border border-stone-200 bg-stone-50/60">
+      <button
+        type="button"
+        onClick={() => setAbierto((v) => !v)}
+        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left"
+      >
+        <span className="text-xs font-bold text-stone-700">{titulo}</span>
+        <ChevronDown size={14} className={`shrink-0 text-stone-400 transition-transform ${abierto ? "rotate-180" : ""}`} />
+      </button>
+      {abierto && <div className="px-3 pb-3 space-y-2">{children}</div>}
     </div>
   );
 }
@@ -297,6 +328,8 @@ export default function SaveTheDateEditor({
   const [guardando, setGuardando] = useState(false);
   const [guardadoEn, setGuardadoEn] = useState<Date | null>(null);
   const [cambiosSinGuardar, setCambiosSinGuardar] = useState(false);
+  // Foto ampliada (lightbox) en §5/§11.
+  const [fotoAmpliada, setFotoAmpliada] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [subiendoArchivo, setSubiendoArchivo] = useState<string | null>(null);
   const [montado, setMontado] = useState(false);
@@ -623,8 +656,6 @@ export default function SaveTheDateEditor({
               />
               <Campo label="Subtítulo (ES)" value={formData.subtitulo} onChange={(v) => set({ subtitulo: v })} placeholder="Mis Quince Años" ayuda="Se muestra bajo el nombre (título y pie del hero)." />
               <Campo label="Subtítulo (EN)" value={formData.subtituloEn} onChange={(v) => set({ subtituloEn: v })} placeholder="My Sweet Fifteen" ayuda="Vacío = se usa el subtítulo en español." />
-              <Campo label="Frase o Mensaje de Cabecera (ES)" value={formData.mensaje} onChange={(v) => set({ mensaje: v })} placeholder="Ej. Queremos compartir contigo…" ayuda="Se muestra bajo la pregunta de pre-confirmación. Vacío = se usa la pregunta (ES)." />
-              <Campo label="Frase de Cabecera (EN)" value={formData.mensajeEn} onChange={(v) => set({ mensajeEn: v })} placeholder="Please help us confirm your tentative attendance…" ayuda="Vacío = el texto fijo en inglés de hoy." />
               <Campo
                 label="Texto Visible de Fecha (ES)"
                 value={formData.fechaTextoPersonalizada}
@@ -682,17 +713,21 @@ export default function SaveTheDateEditor({
             </div>
           </Seccion>
 
-          <Seccion titulo="§5 · Fotos" descripcion="Portada del sobre, foto al abrirlo y galería (se ve en la vista previa).">
+          <Seccion titulo="§5 · Fotos" descripcion="Portada del sobre, foto al abrirlo y galería (se ve en la vista previa). Clic en una foto para verla grande." abiertoPorDefecto={false}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
                   Foto de Portada (Sobre, 9:16)
                 </label>
                 {formData.fotoPortadaUrl ? (
-                  <div className="relative rounded-xl overflow-hidden border border-stone-200">
+                  <div
+                    className="relative w-28 rounded-xl overflow-hidden border border-stone-200 cursor-pointer"
+                    onClick={() => setFotoAmpliada(formData.fotoPortadaUrl)}
+                    title="Clic para ver grande"
+                  >
                     <img src={formData.fotoPortadaUrl} alt="Portada" className="w-full aspect-[9/16] object-cover" />
                     <button
-                      onClick={() => set({ fotoPortadaUrl: "" })}
+                      onClick={(e) => { e.stopPropagation(); set({ fotoPortadaUrl: "" }); }}
                       className="absolute top-2 right-2 bg-black/50 text-white p-1.5 rounded-full hover:bg-red-600"
                     >
                       <Trash2 size={14} />
@@ -711,10 +746,14 @@ export default function SaveTheDateEditor({
                   Foto al Abrir el Sobre
                 </label>
                 {formData.fotoSobreAbiertoUrl ? (
-                  <div className="relative rounded-xl overflow-hidden border border-stone-200">
+                  <div
+                    className="relative w-28 rounded-xl overflow-hidden border border-stone-200 cursor-pointer"
+                    onClick={() => setFotoAmpliada(formData.fotoSobreAbiertoUrl)}
+                    title="Clic para ver grande"
+                  >
                     <img src={formData.fotoSobreAbiertoUrl} alt="Al abrir" className="w-full aspect-[9/16] object-cover" />
                     <button
-                      onClick={() => set({ fotoSobreAbiertoUrl: "" })}
+                      onClick={(e) => { e.stopPropagation(); set({ fotoSobreAbiertoUrl: "" }); }}
                       className="absolute top-2 right-2 bg-black/50 text-white p-1.5 rounded-full hover:bg-red-600"
                     >
                       <Trash2 size={14} />
@@ -800,17 +839,23 @@ export default function SaveTheDateEditor({
             </div>
           </Seccion>
 
-          <Seccion titulo="§8 · Textos de la Invitación (ES / EN)" descripcion="Todo lo que antes estaba fijo en el código. Vacío en un título = no aparece; vacío en una etiqueta o botón = vuelve el texto de hoy. Los campos de Coquette solo se ven en esa plantilla." tono="rosa">
+          <Seccion titulo="§8 · Textos de la Invitación (ES / EN)" descripcion="Todo lo que antes estaba fijo en el código. Vacío en un título = no aparece; vacío en una etiqueta o botón = vuelve el texto de hoy. Los campos de Coquette solo se ven en esa plantilla." tono="rosa" abiertoPorDefecto={false}>
             <h3 className="text-xs font-bold text-stone-800 flex items-center gap-1.5"><Sparkles size={13} /> Sobre y hero</h3>
             {TEXTOS_SOBRE_HERO.map((t) => (
               <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} />
             ))}
-            <h3 className="text-xs font-bold text-stone-800 flex items-center gap-1.5 pt-2"><Music size={13} /> Música y contador</h3>
-            {TEXTOS_MUSICA_CONTADOR.map((t) => (
-              <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} />
-            ))}
-            <h3 className="text-xs font-bold text-stone-800 pt-2">Galería y despedida (solo Coquette)</h3>
-            {TEXTOS_GALERIA_DESPEDIDA.map((t) => (
+            <GrupoPlegable titulo="Textos automáticos (música, contador, galería) — casi nunca se tocan">
+              <h3 className="text-xs font-bold text-stone-800 flex items-center gap-1.5"><Music size={13} /> Música y contador</h3>
+              {TEXTOS_MUSICA_CONTADOR.map((t) => (
+                <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} />
+              ))}
+              <h3 className="text-xs font-bold text-stone-800 pt-2">Galería (solo Coquette)</h3>
+              {TEXTOS_GALERIA_DESPEDIDA.filter((t) => t.es !== "despedidaEs").map((t) => (
+                <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} />
+              ))}
+            </GrupoPlegable>
+            <h3 className="text-xs font-bold text-stone-800 pt-2">Despedida (solo Coquette)</h3>
+            {TEXTOS_GALERIA_DESPEDIDA.filter((t) => t.es === "despedidaEs").map((t) => (
               <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} />
             ))}
             <div className="bg-white p-3 rounded-xl border border-stone-200 space-y-2">
@@ -864,16 +909,20 @@ export default function SaveTheDateEditor({
             </div>
           </Seccion>
 
-          <Seccion titulo="§11 · Arreglo" descripcion="Foto divisora entre Reserva tu fecha y la Cuenta regresiva. Solo la imagen, sin título.">
+          <Seccion titulo="§11 · Arreglo" descripcion="Foto divisora entre Reserva tu fecha y la Cuenta regresiva. Solo la imagen, sin título. Clic en la foto para verla grande." abiertoPorDefecto={false}>
             <div>
               <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
                 Foto del Arreglo
               </label>
               {formData.arregloFotoUrl ? (
-                <div className="relative rounded-xl overflow-hidden border border-stone-200">
+                <div
+                  className="relative w-28 rounded-xl overflow-hidden border border-stone-200 cursor-pointer"
+                  onClick={() => setFotoAmpliada(formData.arregloFotoUrl)}
+                  title="Clic para ver grande"
+                >
                   <img src={formData.arregloFotoUrl} alt="Arreglo" className="w-full aspect-[4/5] object-cover" />
                   <button
-                    onClick={() => set({ arregloFotoUrl: "" })}
+                    onClick={(e) => { e.stopPropagation(); set({ arregloFotoUrl: "" }); }}
                     className="absolute top-2 right-2 bg-black/50 text-white p-1.5 rounded-full hover:bg-red-600"
                   >
                     <Trash2 size={14} />
@@ -934,12 +983,20 @@ export default function SaveTheDateEditor({
               <div className="absolute bottom-[6px] left-1/2 -translate-x-1/2 w-[120px] h-[4px] bg-white/30 rounded-full" />
             </div>
             <p className="text-[11px] text-stone-500 mt-3 text-center max-w-[400px]">
-              Toca el sobre para abrirlo como lo haría el invitado. La pre-confirmación no se
-              envía en la vista previa: solo se muestra la pantalla de agradecimiento.
+              Toca el sobre para abrirlo como lo haría el invitado. El formulario RSVP no
+              envía nada en la vista previa.
             </p>
           </div>
         </div>
       </div>
+      {fotoAmpliada && (
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onClick={() => setFotoAmpliada(null)}>
+          <button type="button" onClick={() => setFotoAmpliada(null)} className="absolute top-4 right-4 bg-white/10 text-white p-2 rounded-full hover:bg-white/20" aria-label="Cerrar">
+            <X size={20} />
+          </button>
+          <img src={fotoAmpliada} alt="Foto ampliada" className="max-h-[90vh] max-w-full object-contain rounded-xl" />
+        </div>
+      )}
     </div>
   );
 }
