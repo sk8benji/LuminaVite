@@ -1502,7 +1502,7 @@ export default function ElegantRoseTemplate({
               </p>
               )}
               <div
-                className="text-xs sm:text-[13px] text-white font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] [&>p]:mb-3 [&>p:last-child]:mb-0"
+                className="text-sm sm:text-base text-white font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] [&>p]:mb-3 [&>p:last-child]:mb-0"
                 dangerouslySetInnerHTML={{ __html: accommodationHtml }}
               />
             </div>
