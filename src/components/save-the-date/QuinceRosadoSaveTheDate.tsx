@@ -7,13 +7,10 @@ import {
   Heart,
   Sparkles,
   MapPin,
-  CheckCircle2,
   CalendarPlus,
   Volume2,
   VolumeX,
   Share2,
-  Send,
-  Loader2,
   ChevronDown,
   Play,
   Pause,
@@ -22,6 +19,7 @@ import {
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { generateGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar-generator";
+import DynamicRsvpForm from "@/components/invitation/DynamicRsvpForm";
 import { TEXTOS_STD_DEFAULTS, conNombre, type TextoStdKey, type TextosStdData } from "@/lib/save-the-date-textos";
 
 export interface SaveTheDateProps {
@@ -45,18 +43,16 @@ export interface SaveTheDateProps {
     mostrarGaleria: boolean;
     mostrarContador: boolean;
     mostrarCalendario: boolean;
-    mostrarPreRsvp: boolean;
-    textoPreRsvp?: string | null;
     telefonoWhatsapp?: string | null;
+    // Slug del evento vinculado: el RSVP es el mismo formulario de la
+    // invitación principal (DynamicRsvpForm). Sin evento no hay lista de
+    // invitados y no se muestra el formulario (demos).
+    eventoSlug?: string | null;
     // Títulos bilingües configurables desde el admin
     tituloCalendarioEs?: string | null;
     tituloCalendarioEn?: string | null;
     tituloContadorEs?: string | null;
     tituloContadorEn?: string | null;
-    tituloRsvpEs?: string | null;
-    tituloRsvpEn?: string | null;
-    preguntaRsvpEs?: string | null;
-    preguntaRsvpEn?: string | null;
     // Sección "Arreglo": foto divisora entre calendario y countdown.
     arregloFotoUrl?: string | null;
     mostrarArreglo?: boolean;
@@ -109,17 +105,6 @@ export default function QuinceRosadoSaveTheDate({
     minutos: 0,
     segundos: 0,
   });
-
-  // Formulario Pre-RSVP
-  const [nombre, setNombre] = useState("");
-  const [telefono, setTelefono] = useState("");
-  const [email, setEmail] = useState("");
-  const [respuesta, setRespuesta] = useState<"SI" | "TAL_VEZ" | "NO">("SI");
-  const [pases, setPases] = useState(1);
-  const [notas, setNotas] = useState("");
-  const [enviandoRsvp, setEnviandoRsvp] = useState(false);
-  const [rsvpCompletado, setRsvpCompletado] = useState(false);
-  const [rsvpError, setRsvpError] = useState<string | null>(null);
 
   // Nombre de la niña (por defecto "Melissa")
   const nombreFestejada = data.titulo || "Melissa";
@@ -203,56 +188,6 @@ export default function QuinceRosadoSaveTheDate({
     }
   };
 
-  // Enviar Pre-RSVP
-  const handleEnviarPreRsvp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!nombre.trim()) return;
-
-    // En la vista previa del editor no se envía nada a la API: solo se
-    // muestra el estado de agradecimiento para ver esos textos.
-    if (preview) {
-      setRsvpCompletado(true);
-      return;
-    }
-
-    setEnviandoRsvp(true);
-    setRsvpError(null);
-
-    try {
-      const res = await fetch(`/api/save-the-date/${data.slug}/pre-rsvp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre,
-          telefono,
-          email,
-          respuesta,
-          pasesTentativos: respuesta === "NO" ? 0 : pases,
-          notas,
-        }),
-      });
-
-      const resData = await res.json();
-      if (!res.ok || resData.error) {
-        throw new Error(resData.error || "No se pudo enviar la confirmación");
-      }
-
-      setRsvpCompletado(true);
-      try {
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ["#C5A059", "#B87C82", "#FDF9F4", "#E8C8CB"],
-        });
-      } catch {}
-    } catch (err: any) {
-      setRsvpError(err.message || "Error al procesar la confirmación");
-    } finally {
-      setEnviandoRsvp(false);
-    }
-  };
-
   // Días y nombres del mes para el calendario bilingüe
   const anio = fechaObj.getFullYear();
   const mesIdx = fechaObj.getMonth();
@@ -281,21 +216,6 @@ export default function QuinceRosadoSaveTheDate({
     ? (data.tituloContadorEn || "Countdown...")
     : (data.tituloContadorEs || "Solo Faltan...");
 
-  const tituloRsvp = idioma === "EN"
-    ? (data.tituloRsvpEn || "Early RSVP")
-    : (data.tituloRsvpEs || "Confirmación Anticipada");
-
-  const preguntaRsvp = idioma === "EN"
-    ? (data.preguntaRsvpEn || "Will You Join Us?")
-    : (data.preguntaRsvpEs || data.textoPreRsvp || "¿Podrás Acompañarnos?");
-
-  // Mensaje bajo la pregunta pre-RSVP. ES: el campo `mensaje` (Frase de
-  // cabecera del admin) y si está vacío el textoPreRsvp, como hoy.
-  // EN: el campo `mensajeEn`; si está vacío, el texto fijo de hoy.
-  const mensajeRsvp = idioma === "EN"
-    ? (data.mensajeEn || TEXTOS_STD_DEFAULTS.mensajeEn)
-    : (data.mensaje || data.textoPreRsvp || "Ayúdanos confirmando tu asistencia tentativa para apartar tu lugar con anticipación.");
-
   const subtituloTarjeta = idioma === "EN"
     ? (data.subtituloEn || "MY SWEET FIFTEEN")
     : (data.subtitulo || "MIS XV AÑOS");
@@ -320,21 +240,6 @@ export default function QuinceRosadoSaveTheDate({
   const labelHoras = textoUi("etiquetaHorasEs", "etiquetaHorasEn");
   const labelMin = textoUi("etiquetaMinEs", "etiquetaMinEn");
   const labelSeg = textoUi("etiquetaSegEs", "etiquetaSegEn");
-  const opcionSi = textoUi("opcionSiEs", "opcionSiEn");
-  const opcionTalVez = textoUi("opcionTalVezEs", "opcionTalVezEn");
-  const opcionNo = textoUi("opcionNoEs", "opcionNoEn");
-  const etiquetaNombre = textoUi("etiquetaNombreEs", "etiquetaNombreEn");
-  const etiquetaTelefono = textoUi("etiquetaTelefonoEs", "etiquetaTelefonoEn");
-  const etiquetaPases = textoUi("etiquetaPasesEs", "etiquetaPasesEn");
-  const etiquetaNota = conNombre(textoUi("etiquetaNotaEs", "etiquetaNotaEn"), nombreFestejada);
-  const placeholderNombre = textoUi("placeholderNombreEs", "placeholderNombreEn");
-  const placeholderNota = textoUi("placeholderNotaEs", "placeholderNotaEn");
-  const botonEnviar = textoUi("botonEnviarEs", "botonEnviarEn");
-  const botonEnviando = textoUi("botonEnviandoEs", "botonEnviandoEn");
-  const graciasTitulo = textoUi("graciasTituloEs", "graciasTituloEn");
-  const graciasTexto = textoUi("graciasTextoEs", "graciasTextoEn");
-  const paseSingular = textoUi("paseSingularEs", "paseSingularEn");
-  const pasePlural = textoUi("pasePluralEs", "pasePluralEn");
   const descripcionCalendario = conNombre(textoUi("descripcionCalendarioEs", "descripcionCalendarioEn"), nombreFestejada);
   // Texto visible de fecha (campo `fechaTextoPersonalizada` + su variante
   // EN): si tiene valor se muestra bajo el título del calendario; si está
@@ -966,219 +871,20 @@ export default function QuinceRosadoSaveTheDate({
 
 
           {/* ============================================================ */}
-          {/* SECCIÓN PRE-RSVP / CONFIRMACIÓN */}
+          {/* SECCIÓN RSVP — el mismo formulario de la invitación principal
+              (DynamicRsvpForm): misma lista de invitados y mismo dashboard.
+              Sin evento vinculado (demos) no se muestra nada, y en la vista
+              previa del editor tampoco se renderiza el formulario en vivo. */}
           {/* ============================================================ */}
-          {data.mostrarPreRsvp && (
-            <section
-              className="rounded-[32px] p-6 sm:p-7 shadow-xl space-y-5"
-              style={{
-                background: "rgba(253, 249, 244, 0.88)",
-                backdropFilter: "blur(8px)",
-                WebkitBackdropFilter: "blur(8px)",
-                border: "1px solid rgba(197, 160, 89, 0.45)",
-              }}
-            >
-              <div className="text-center space-y-1">
-                <span className="text-[10px] uppercase font-bold tracking-widest text-[#C5A059] block">
-                  {tituloRsvp}
-                </span>
-                <h3
-                  className="text-[2.3rem] sm:text-[2.6rem] leading-tight text-[#7A5C32] block"
-                  style={{ fontFamily: "'Great Vibes', cursive" }}
-                >
-                  {preguntaRsvp}
-                </h3>
-                <p className="text-xs text-stone-600 px-2 leading-relaxed">
-                  {mensajeRsvp}
-                </p>
-              </div>
-
-              {rsvpCompletado ? (
-                <div className="rounded-2xl bg-white/70 border border-[#C5A059]/40 p-5 text-center space-y-2 animate-in zoom-in-95">
-                  <div className="w-12 h-12 bg-[#B87C82]/15 text-[#B87C82] rounded-full flex items-center justify-center mx-auto shadow-xs">
-                    <CheckCircle2 className="w-7 h-7" />
-                  </div>
-                  <h4 className="font-serif text-lg font-bold text-[#7A5C32]">
-                    {graciasTitulo}
-                  </h4>
-                  <p className="text-xs text-stone-600">
-                    {graciasTexto}
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleEnviarPreRsvp} className="space-y-4">
-                  {rsvpError && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
-                      {rsvpError}
-                    </div>
-                  )}
-
-                  {/* Selector de respuesta con iconos SVG minimalistas y palo de rosa */}
-                  <div className="grid grid-cols-3 gap-2">
-                    {/* Opción 1: ¡Sí asistiré! */}
-                    <button
-                      type="button"
-                      onClick={() => setRespuesta("SI")}
-                      className={`py-3 px-2 rounded-2xl text-xs font-medium border text-center transition cursor-pointer flex flex-col items-center gap-1.5 shadow-xs ${
-                        respuesta === "SI"
-                          ? "bg-[#B87C82] text-white border-[#B87C82] shadow-sm"
-                          : "bg-[#FDF9F4]/90 text-[#7A5C32] border-[rgba(197,160,89,0.35)] hover:border-[rgba(197,160,89,0.6)]"
-                      }`}
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                      <span>{opcionSi}</span>
-                    </button>
-
-                    {/* Opción 2: Tal vez */}
-                    <button
-                      type="button"
-                      onClick={() => setRespuesta("TAL_VEZ")}
-                      className={`py-3 px-2 rounded-2xl text-xs font-medium border text-center transition cursor-pointer flex flex-col items-center gap-1.5 shadow-xs ${
-                        respuesta === "TAL_VEZ"
-                          ? "bg-[#B87C82] text-white border-[#B87C82] shadow-sm"
-                          : "bg-[#FDF9F4]/90 text-[#7A5C32] border-[rgba(197,160,89,0.35)] hover:border-[rgba(197,160,89,0.6)]"
-                      }`}
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <circle cx="12" cy="12" r="10" />
-                        <polyline points="12 6 12 12 16 14" />
-                      </svg>
-                      <span>{opcionTalVez}</span>
-                    </button>
-
-                    {/* Opción 3: No podré */}
-                    <button
-                      type="button"
-                      onClick={() => setRespuesta("NO")}
-                      className={`py-3 px-2 rounded-2xl text-xs font-medium border text-center transition cursor-pointer flex flex-col items-center gap-1.5 shadow-xs ${
-                        respuesta === "NO"
-                          ? "bg-[#B87C82] text-white border-[#B87C82] shadow-sm"
-                          : "bg-[#FDF9F4]/90 text-[#7A5C32] border-[rgba(197,160,89,0.35)] hover:border-[rgba(197,160,89,0.6)]"
-                      }`}
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
-                      <span>{opcionNo}</span>
-                    </button>
-                  </div>
-
-                  {/* Campos de contacto */}
-                  <div className="space-y-3 pt-1">
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#7A5C32] mb-1">
-                        {etiquetaNombre}
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={nombre}
-                        onChange={(e) => setNombre(e.target.value)}
-                        placeholder={placeholderNombre}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[rgba(197,160,89,0.35)] text-xs focus:ring-2 focus:ring-[#B87C82] focus:border-transparent outline-none bg-white/95 text-[#5C4538]"
-                      />
-                    </div>
-
-                    {/* Teléfono y Pases (Pases se oculta si seleccionó "No podré") */}
-                    <div className={`grid ${respuesta === "NO" ? "grid-cols-1" : "grid-cols-2"} gap-2`}>
-                      <div className={respuesta === "NO" ? "col-span-1" : ""}>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#7A5C32] mb-1">
-                          {etiquetaTelefono}
-                        </label>
-                        <input
-                          type="tel"
-                          value={telefono}
-                          onChange={(e) => setTelefono(e.target.value)}
-                          placeholder="+1 (555) 000-0000"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[rgba(197,160,89,0.35)] text-xs focus:ring-2 focus:ring-[#B87C82] outline-none bg-white/95 text-[#5C4538]"
-                        />
-                      </div>
-
-                      {respuesta !== "NO" && (
-                        <div>
-                          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#7A5C32] mb-1">
-                            {etiquetaPases}
-                          </label>
-                          <select
-                            value={pases}
-                            onChange={(e) => setPases(Number(e.target.value))}
-                            className="w-full px-3 py-2.5 rounded-xl border border-[rgba(197,160,89,0.35)] text-xs focus:ring-2 focus:ring-[#B87C82] outline-none bg-white/95 text-[#5C4538]"
-                          >
-                            {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
-                              <option key={num} value={num}>
-                                {num} {num === 1 ? paseSingular : pasePlural}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#7A5C32] mb-1">
-                        {etiquetaNota}
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={notas}
-                        onChange={(e) => setNotas(e.target.value)}
-                        placeholder={placeholderNota}
-                        className="w-full px-3.5 py-2 rounded-xl border border-[rgba(197,160,89,0.35)] text-xs focus:ring-2 focus:ring-[#B87C82] outline-none bg-white/95 text-[#5C4538]"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Botón con degradado dorado elegante */}
-                  <button
-                    type="submit"
-                    disabled={enviandoRsvp}
-                    className="w-full py-3.5 px-4 rounded-xl text-white font-semibold text-xs uppercase tracking-[0.18em] shadow-md hover:brightness-105 active:scale-95 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
-                    style={{
-                      background: "linear-gradient(135deg, #c5a059 0%, #a88340 100%)",
-                      boxShadow: "0 4px 14px rgba(197, 160, 89, 0.3)",
-                    }}
-                  >
-                    {enviandoRsvp ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>{botonEnviando}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4" />
-                        <span>{botonEnviar}</span>
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
+          {data.eventoSlug && !preview && (
+            <section className="w-full px-5 pt-2 pb-4">
+              <DynamicRsvpForm
+                slug={data.eventoSlug}
+                eventTitle={data.titulo}
+                eventDate={data.fechaEvento}
+                telefonoWhatsapp={data.telefonoWhatsapp}
+                lang={idioma === "EN" ? "en" : "es"}
+              />
             </section>
           )}
 

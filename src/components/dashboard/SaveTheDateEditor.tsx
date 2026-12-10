@@ -60,17 +60,11 @@ export type StdFormData = {
   mostrarGaleria: boolean;
   mostrarContador: boolean;
   mostrarCalendario: boolean;
-  mostrarPreRsvp: boolean;
-  textoPreRsvp: string;
   telefonoWhatsapp: string;
   tituloCalendarioEs: string;
   tituloCalendarioEn: string;
   tituloContadorEs: string;
   tituloContadorEn: string;
-  tituloRsvpEs: string;
-  tituloRsvpEn: string;
-  preguntaRsvpEs: string;
-  preguntaRsvpEn: string;
 } & { [K in TextoStdKey]: string };
 
 export type StdEventoOpcion = {
@@ -118,17 +112,11 @@ export function stdItemAForm(item: StdEditorItem): StdFormData {
     mostrarGaleria: item.mostrarGaleria !== false,
     mostrarContador: item.mostrarContador !== false,
     mostrarCalendario: item.mostrarCalendario !== false,
-    mostrarPreRsvp: item.mostrarPreRsvp !== false,
-    textoPreRsvp: item.textoPreRsvp ?? "¿Podrás Acompañarnos?",
     telefonoWhatsapp: item.telefonoWhatsapp ?? "",
     tituloCalendarioEs: item.tituloCalendarioEs ?? "RESERVA LA FECHA",
     tituloCalendarioEn: item.tituloCalendarioEn ?? "SAVE THE DATE",
     tituloContadorEs: item.tituloContadorEs ?? "Solo Faltan...",
     tituloContadorEn: item.tituloContadorEn ?? "Countdown...",
-    tituloRsvpEs: item.tituloRsvpEs ?? "Confirmación Anticipada",
-    tituloRsvpEn: item.tituloRsvpEn ?? "Early RSVP",
-    preguntaRsvpEs: item.preguntaRsvpEs ?? "¿Podrás Acompañarnos?",
-    preguntaRsvpEn: item.preguntaRsvpEn ?? "Will You Join Us?",
   };
   // Textos configurables: ?? default ("" se preserva: en títulos = ocultar).
   const textos = Object.fromEntries(
@@ -278,24 +266,6 @@ const TEXTOS_GALERIA_DESPEDIDA: Array<{ label: string; es: TextoStdKey; en: Text
   { label: "Pista de la galería (solo Coquette)", es: "galeriaPistaEs", en: "galeriaPistaEn" },
   { label: "Despedida (solo Coquette)", es: "despedidaEs", en: "despedidaEn", titulo: true },
 ];
-const TEXTOS_FORMULARIO: Array<{ label: string; es: TextoStdKey; en: TextoStdKey; titulo?: boolean; ayuda?: string }> = [
-  { label: "Opción: sí asistiré", es: "opcionSiEs", en: "opcionSiEn" },
-  { label: "Opción: tal vez", es: "opcionTalVezEs", en: "opcionTalVezEn" },
-  { label: "Opción: no podré", es: "opcionNoEs", en: "opcionNoEn" },
-  { label: "Etiqueta: nombre completo", es: "etiquetaNombreEs", en: "etiquetaNombreEn" },
-  { label: "Etiqueta: teléfono / WhatsApp", es: "etiquetaTelefonoEs", en: "etiquetaTelefonoEn" },
-  { label: "Etiqueta: pases estimados", es: "etiquetaPasesEs", en: "etiquetaPasesEn" },
-  { label: "Etiqueta: nota o mensaje", es: "etiquetaNotaEs", en: "etiquetaNotaEn", ayuda: "Usa {nombre} para el nombre de la festejada." },
-  { label: "Placeholder: nombre", es: "placeholderNombreEs", en: "placeholderNombreEn" },
-  { label: "Placeholder: nota", es: "placeholderNotaEs", en: "placeholderNotaEn" },
-  { label: "Pases: singular (1 …)", es: "paseSingularEs", en: "paseSingularEn" },
-  { label: "Pases: plural (2 …)", es: "pasePluralEs", en: "pasePluralEn" },
-  { label: "Botón: confirmar", es: "botonEnviarEs", en: "botonEnviarEn" },
-  { label: "Botón: enviando…", es: "botonEnviandoEs", en: "botonEnviandoEn" },
-  { label: "Gracias: título", es: "graciasTituloEs", en: "graciasTituloEn" },
-  { label: "Gracias: texto", es: "graciasTextoEs", en: "graciasTextoEn" },
-];
-
 export default function SaveTheDateEditor({
   slug,
   data,
@@ -484,17 +454,11 @@ export default function SaveTheDateEditor({
       mostrarGaleria: formData.mostrarGaleria,
       mostrarContador: formData.mostrarContador,
       mostrarCalendario: formData.mostrarCalendario,
-      mostrarPreRsvp: formData.mostrarPreRsvp,
-      textoPreRsvp: formData.textoPreRsvp,
       telefonoWhatsapp: formData.telefonoWhatsapp,
       tituloCalendarioEs: formData.tituloCalendarioEs,
       tituloCalendarioEn: formData.tituloCalendarioEn,
       tituloContadorEs: formData.tituloContadorEs,
       tituloContadorEn: formData.tituloContadorEn,
-      tituloRsvpEs: formData.tituloRsvpEs,
-      tituloRsvpEn: formData.tituloRsvpEn,
-      preguntaRsvpEs: formData.preguntaRsvpEs,
-      preguntaRsvpEn: formData.preguntaRsvpEn,
       ...textos,
     };
   }, [formData]);
@@ -774,24 +738,17 @@ export default function SaveTheDateEditor({
             </div>
           </Seccion>
 
-          <Seccion titulo="§6 · Pre-RSVP" descripcion="La pregunta y el formulario de pre-confirmación.">
+          <Seccion titulo="§6 · RSVP" descripcion="El STD ya no tiene formulario propio: muestra el mismo RSVP de la invitación principal, con su lista de invitados.">
             <Campo
-              label="Pregunta / Título Pre-RSVP"
-              value={formData.textoPreRsvp}
-              onChange={(v) => set({ textoPreRsvp: v })}
-              placeholder="¿Podrás Acompañarnos?"
-              ayuda="Es la pregunta que se ve antes del formulario. (La pregunta bilingüe de §7 manda si tiene valor.)"
-            />
-            <Campo
-              label="Teléfono / WhatsApp para Notificaciones"
+              label="Teléfono / WhatsApp para confirmar por teléfono"
               value={formData.telefonoWhatsapp}
               onChange={(v) => set({ telefonoWhatsapp: v })}
               placeholder="1818..."
-              ayuda="Número que recibe las pre-confirmaciones (ej. 18185551234)."
+              ayuda="Número que se muestra en el formulario RSVP para confirmar por teléfono (ej. 18185551234)."
             />
           </Seccion>
 
-          <Seccion titulo="§7 · Títulos Bilingües" descripcion="Los 9 títulos editables de siempre. Vacío = se oculta ese título." tono="rosa">
+          <Seccion titulo="§7 · Títulos Bilingües" descripcion="Los títulos editables. Vacío = se oculta ese título." tono="rosa">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="bg-white p-3 rounded-xl border border-stone-200">
                 <label className="text-[11px] font-bold text-stone-700">📅 Título del Calendario <span className="font-medium text-stone-400 normal-case">(vacío lo oculta)</span></label>
@@ -802,16 +759,6 @@ export default function SaveTheDateEditor({
                 <label className="text-[11px] font-bold text-stone-700">⏰ Título del Contador <span className="font-medium text-stone-400 normal-case">(vacío lo oculta)</span></label>
                 <input type="text" value={formData.tituloContadorEs} onChange={(e) => set({ tituloContadorEs: e.target.value })} placeholder="Solo Faltan..." className="mt-2 w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs" />
                 <input type="text" value={formData.tituloContadorEn} onChange={(e) => set({ tituloContadorEn: e.target.value })} placeholder="Countdown..." className="mt-1.5 w-full px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-medium text-amber-900" />
-              </div>
-              <div className="bg-white p-3 rounded-xl border border-stone-200">
-                <label className="text-[11px] font-bold text-stone-700">✉️ Etiqueta / Título Pre-RSVP <span className="font-medium text-stone-400 normal-case">(vacío lo oculta)</span></label>
-                <input type="text" value={formData.tituloRsvpEs} onChange={(e) => set({ tituloRsvpEs: e.target.value })} placeholder="Confirmación Anticipada" className="mt-2 w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs" />
-                <input type="text" value={formData.tituloRsvpEn} onChange={(e) => set({ tituloRsvpEn: e.target.value })} placeholder="Early RSVP" className="mt-1.5 w-full px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-medium text-amber-900" />
-              </div>
-              <div className="bg-white p-3 rounded-xl border border-stone-200">
-                <label className="text-[11px] font-bold text-stone-700">❓ Pregunta Pre-RSVP <span className="font-medium text-stone-400 normal-case">(vacío = pregunta de §6)</span></label>
-                <input type="text" value={formData.preguntaRsvpEs} onChange={(e) => set({ preguntaRsvpEs: e.target.value })} placeholder="¿Podrás Acompañarnos?" className="mt-2 w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs" />
-                <input type="text" value={formData.preguntaRsvpEn} onChange={(e) => set({ preguntaRsvpEn: e.target.value })} placeholder="Will You Join Us?" className="mt-1.5 w-full px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-medium text-amber-900" />
               </div>
             </div>
           </Seccion>
@@ -850,10 +797,6 @@ export default function SaveTheDateEditor({
               set={set}
               ayuda="Es la descripción que se guarda en Google/Apple Calendar. Usa {nombre} para el nombre de la festejada."
             />
-            <h3 className="text-xs font-bold text-stone-800 pt-2">Formulario pre-RSVP</h3>
-            {TEXTOS_FORMULARIO.map((t) => (
-              <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} ayuda={t.ayuda} />
-            ))}
           </Seccion>
 
           <Seccion titulo="§9 · Colores">
@@ -870,7 +813,6 @@ export default function SaveTheDateEditor({
                 ["mostrarGaleria", "Mostrar Galería de Fotos"],
                 ["mostrarContador", "Mostrar Cuenta Regresiva"],
                 ["mostrarCalendario", "Mostrar Calendario"],
-                ["mostrarPreRsvp", "Mostrar Pre-Registro (Pre-RSVP)"],
               ] as const).map(([key, label]) => (
                 <label key={key} className="flex items-center gap-2.5 bg-white px-3 py-2.5 rounded-xl border border-stone-200 cursor-pointer hover:border-[#7A002A]/40">
                   <input

@@ -6,13 +6,10 @@ import {
   Clock,
   Sparkles,
   MapPin,
-  CheckCircle2,
   CalendarPlus,
   Volume2,
   VolumeX,
   Share2,
-  Send,
-  Loader2,
   ChevronDown,
   ChevronRight,
   Play,
@@ -20,6 +17,7 @@ import {
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { generateGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar-generator";
+import DynamicRsvpForm from "@/components/invitation/DynamicRsvpForm";
 import { TEXTOS_STD_DEFAULTS, conNombre, type TextoStdKey, type TextosStdData } from "@/lib/save-the-date-textos";
 
 export interface SaveTheDateProps {
@@ -43,18 +41,16 @@ export interface SaveTheDateProps {
     mostrarGaleria: boolean;
     mostrarContador: boolean;
     mostrarCalendario: boolean;
-    mostrarPreRsvp: boolean;
-    textoPreRsvp?: string | null;
     telefonoWhatsapp?: string | null;
+    // Slug del evento vinculado: el RSVP es el mismo formulario de la
+    // invitación principal (DynamicRsvpForm). Sin evento no hay lista de
+    // invitados y no se muestra el formulario (demos).
+    eventoSlug?: string | null;
     // Títulos bilingües configurables desde el admin
     tituloCalendarioEs?: string | null;
     tituloCalendarioEn?: string | null;
     tituloContadorEs?: string | null;
     tituloContadorEn?: string | null;
-    tituloRsvpEs?: string | null;
-    tituloRsvpEn?: string | null;
-    preguntaRsvpEs?: string | null;
-    preguntaRsvpEn?: string | null;
     // Posición del bloque de título del hero ("arriba" | "centro" | "abajo").
     tituloPosicion?: string | null;
     // Sección "Arreglo": foto divisora entre calendario y countdown.
@@ -109,17 +105,6 @@ export default function CoquettePinkSaveTheDate({
     minutos: 0,
     segundos: 0,
   });
-
-  // Formulario Pre-RSVP
-  const [nombre, setNombre] = useState("");
-  const [telefono, setTelefono] = useState("");
-  const [email, setEmail] = useState("");
-  const [respuesta, setRespuesta] = useState<"SI" | "TAL_VEZ" | "NO">("SI");
-  const [pases, setPases] = useState(1);
-  const [notas, setNotas] = useState("");
-  const [enviandoRsvp, setEnviandoRsvp] = useState(false);
-  const [rsvpCompletado, setRsvpCompletado] = useState(false);
-  const [rsvpError, setRsvpError] = useState<string | null>(null);
 
   // Nombre de la niña (por defecto "Melissa Cardenas")
   const nombreFestejada = data.titulo || "Melissa Cardenas";
@@ -264,56 +249,6 @@ export default function CoquettePinkSaveTheDate({
     }
   };
 
-  // Enviar Pre-RSVP
-  const handleEnviarPreRsvp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!nombre.trim()) return;
-
-    // En la vista previa del editor no se envía nada a la API: solo se
-    // muestra el estado de agradecimiento para ver esos textos.
-    if (preview) {
-      setRsvpCompletado(true);
-      return;
-    }
-
-    setEnviandoRsvp(true);
-    setRsvpError(null);
-
-    try {
-      const res = await fetch(`/api/save-the-date/${data.slug}/pre-rsvp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre,
-          telefono,
-          email,
-          respuesta,
-          pasesTentativos: respuesta === "NO" ? 0 : pases,
-          notas,
-        }),
-      });
-
-      const resData = await res.json();
-      if (!res.ok || resData.error) {
-        throw new Error(resData.error || "No se pudo enviar la confirmación");
-      }
-
-      setRsvpCompletado(true);
-      try {
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ["#C5A059", "#B87C82", "#FDF9F4", "#E8C8CB"],
-        });
-      } catch {}
-    } catch (err: any) {
-      setRsvpError(err.message || "Error al procesar la confirmación");
-    } finally {
-      setEnviandoRsvp(false);
-    }
-  };
-
   // Días y nombres del mes para el calendario bilingüe
   const anio = fechaObj.getFullYear();
   const mesIdx = fechaObj.getMonth();
@@ -341,21 +276,6 @@ export default function CoquettePinkSaveTheDate({
   const tituloContador = idioma === "EN"
     ? (data.tituloContadorEn || "Countdown...")
     : (data.tituloContadorEs || "Solo Faltan...");
-
-  const tituloRsvp = idioma === "EN"
-    ? (data.tituloRsvpEn || "Early RSVP")
-    : (data.tituloRsvpEs || "Confirmación Anticipada");
-
-  const preguntaRsvp = idioma === "EN"
-    ? (data.preguntaRsvpEn || "Will You Join Us?")
-    : (data.preguntaRsvpEs || data.textoPreRsvp || "¿Podrás Acompañarnos?");
-
-  // Mensaje bajo la pregunta pre-RSVP. ES: el campo `mensaje` (Frase de
-  // cabecera del admin) y si está vacío el textoPreRsvp, como hoy.
-  // EN: el campo `mensajeEn`; si está vacío, el texto fijo de hoy.
-  const mensajeRsvp = idioma === "EN"
-    ? (data.mensajeEn || TEXTOS_STD_DEFAULTS.mensajeEn)
-    : (data.mensaje || data.textoPreRsvp || "Ayúdanos confirmando tu asistencia tentativa para apartar tu lugar con anticipación.");
 
   const subtituloTarjeta = idioma === "EN"
     ? (data.subtituloEn || "MY SWEET FIFTEEN")
@@ -385,21 +305,6 @@ export default function CoquettePinkSaveTheDate({
   const labelHoras = textoUi("etiquetaHorasEs", "etiquetaHorasEn");
   const labelMin = textoUi("etiquetaMinEs", "etiquetaMinEn");
   const labelSeg = textoUi("etiquetaSegEs", "etiquetaSegEn");
-  const opcionSi = textoUi("opcionSiEs", "opcionSiEn");
-  const opcionTalVez = textoUi("opcionTalVezEs", "opcionTalVezEn");
-  const opcionNo = textoUi("opcionNoEs", "opcionNoEn");
-  const etiquetaNombre = textoUi("etiquetaNombreEs", "etiquetaNombreEn");
-  const etiquetaTelefono = textoUi("etiquetaTelefonoEs", "etiquetaTelefonoEn");
-  const etiquetaPases = textoUi("etiquetaPasesEs", "etiquetaPasesEn");
-  const etiquetaNota = conNombre(textoUi("etiquetaNotaEs", "etiquetaNotaEn"), nombreFestejada);
-  const placeholderNombre = textoUi("placeholderNombreEs", "placeholderNombreEn");
-  const placeholderNota = textoUi("placeholderNotaEs", "placeholderNotaEn");
-  const botonEnviar = textoUi("botonEnviarEs", "botonEnviarEn");
-  const botonEnviando = textoUi("botonEnviandoEs", "botonEnviandoEn");
-  const graciasTitulo = textoUi("graciasTituloEs", "graciasTituloEn");
-  const graciasTexto = textoUi("graciasTextoEs", "graciasTextoEn");
-  const paseSingular = textoUi("paseSingularEs", "paseSingularEn");
-  const pasePlural = textoUi("pasePluralEs", "pasePluralEn");
   const descripcionCalendario = conNombre(textoUi("descripcionCalendarioEs", "descripcionCalendarioEn"), nombreFestejada);
   // Texto visible de fecha (campo `fechaTextoPersonalizada` + su variante
   // EN): si tiene valor se muestra bajo el título del calendario; si está
@@ -1124,247 +1029,20 @@ export default function CoquettePinkSaveTheDate({
 
 
           {/* ============================================================ */}
-          {/* SECCIÓN PRE-RSVP / CONFIRMACIÓN */}
+          {/* SECCIÓN RSVP — el mismo formulario de la invitación principal
+              (DynamicRsvpForm): misma lista de invitados y mismo dashboard.
+              Sin evento vinculado (demos) no se muestra nada, y en la vista
+              previa del editor tampoco se renderiza el formulario en vivo. */}
           {/* ============================================================ */}
-          {data.mostrarPreRsvp && (
-            <section
-              className="w-full max-w-[340px] mx-auto rounded-[24px] p-6 sm:p-7 pt-6 pb-7 space-y-5"
-              style={{
-                backgroundColor: "#FAF6F0",
-                border: "1px solid #C5A059",
-                boxShadow: "0 20px 50px rgba(0, 0, 0, 0.5)",
-              }}
-            >
-              <div className="text-center flex flex-col items-center space-y-1">
-                {/* Moño rosa pequeño (73.png), ~48px ancho */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/assets/save-the-date/coquette-pink/73.png"
-                  alt="Lazo rosa"
-                  className="w-12 h-auto object-contain mb-1.5"
-                />
-                <span
-                  className="text-[10.5px] uppercase font-bold tracking-[0.25em] block"
-                  style={{ color: "#E8B4C4" }}
-                >
-                  {tituloRsvp}
-                </span>
-                <h3
-                  className="text-[2.5rem] sm:text-[2.8rem] leading-tight block"
-                  style={{
-                    fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
-                    color: "#1A1216",
-                  }}
-                >
-                  {preguntaRsvp}
-                </h3>
-                <p className="text-xs px-1 leading-relaxed" style={{ color: "#6B5B60" }}>
-                  {mensajeRsvp}
-                </p>
-              </div>
-
-              {rsvpCompletado ? (
-                <div className="rounded-2xl bg-white/70 border border-[#D9C7A7] p-5 text-center space-y-2 animate-in zoom-in-95">
-                  <div className="w-12 h-12 bg-[#D98A9E]/15 text-[#D98A9E] rounded-full flex items-center justify-center mx-auto shadow-xs">
-                    <CheckCircle2 className="w-7 h-7" />
-                  </div>
-                  <h4 className="font-serif text-lg font-bold" style={{ color: "#1A1216" }}>
-                    {graciasTitulo}
-                  </h4>
-                  <p className="text-xs leading-relaxed" style={{ color: "#6B5B60" }}>
-                    {graciasTexto}
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleEnviarPreRsvp} className="space-y-4">
-                  {rsvpError && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
-                      {rsvpError}
-                    </div>
-                  )}
-
-                  {/* Selector de respuesta */}
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {/* Opción 1: Will Attend! */}
-                    <button
-                      type="button"
-                      onClick={() => setRespuesta("SI")}
-                      className={`py-2.5 px-2 rounded-full text-[11px] font-medium border text-center transition cursor-pointer flex items-center justify-center gap-1 ${
-                        respuesta === "SI"
-                          ? "bg-[#D98A9E] text-white border-[#D98A9E]"
-                          : "bg-transparent text-[#1A1216] border-[#D9C7A7] hover:border-[#C5A059]"
-                      }`}
-                    >
-                      {respuesta === "SI" && (
-                        <svg
-                          className="w-3 h-3 shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                      )}
-                      <span className="truncate">{opcionSi}</span>
-                    </button>
-
-                    {/* Opción 2: Maybe */}
-                    <button
-                      type="button"
-                      onClick={() => setRespuesta("TAL_VEZ")}
-                      className={`py-2.5 px-2 rounded-full text-[11px] font-medium border text-center transition cursor-pointer flex items-center justify-center gap-1 ${
-                        respuesta === "TAL_VEZ"
-                          ? "bg-[#D98A9E] text-white border-[#D98A9E]"
-                          : "bg-transparent text-[#1A1216] border-[#D9C7A7] hover:border-[#C5A059]"
-                      }`}
-                    >
-                      {respuesta === "TAL_VEZ" && (
-                        <svg
-                          className="w-3 h-3 shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                      )}
-                      <span className="truncate">{opcionTalVez}</span>
-                    </button>
-
-                    {/* Opción 3: Can't Make It */}
-                    <button
-                      type="button"
-                      onClick={() => setRespuesta("NO")}
-                      className={`py-2.5 px-2 rounded-full text-[11px] font-medium border text-center transition cursor-pointer flex items-center justify-center gap-1 ${
-                        respuesta === "NO"
-                          ? "bg-[#D98A9E] text-white border-[#D98A9E]"
-                          : "bg-transparent text-[#1A1216] border-[#D9C7A7] hover:border-[#C5A059]"
-                      }`}
-                    >
-                      {respuesta === "NO" && (
-                        <svg
-                          className="w-3 h-3 shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                      )}
-                      <span className="truncate">{opcionNo}</span>
-                    </button>
-                  </div>
-
-                  {/* Campos de contacto */}
-                  <div className="space-y-3 pt-1">
-                    <div>
-                      <label
-                        className="block text-[10px] font-semibold uppercase tracking-[0.18em] mb-1"
-                        style={{ color: "#1A1216" }}
-                      >
-                        {etiquetaNombre}
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={nombre}
-                        onChange={(e) => setNombre(e.target.value)}
-                        placeholder={placeholderNombre}
-                        className="w-full px-3.5 py-2.5 rounded-[12px] border border-[#D9C7A7] text-xs bg-white text-[#1A1216] placeholder:text-[#A89A9E] focus:border-[1.5px] focus:border-[#C5A059] focus:outline-none focus:ring-0 transition-colors"
-                      />
-                    </div>
-
-                    {/* Teléfono y Pases (Pases se oculta si seleccionó "No podré") */}
-                    <div className={`grid ${respuesta === "NO" ? "grid-cols-1" : "grid-cols-2"} gap-2`}>
-                      <div className={respuesta === "NO" ? "col-span-1" : ""}>
-                        <label
-                          className="block text-[10px] font-semibold uppercase tracking-[0.18em] mb-1"
-                          style={{ color: "#1A1216" }}
-                        >
-                          {etiquetaTelefono}
-                        </label>
-                        <input
-                          type="tel"
-                          value={telefono}
-                          onChange={(e) => setTelefono(e.target.value)}
-                          placeholder="+1 (555) 000-0000"
-                          className="w-full px-3 py-2.5 rounded-[12px] border border-[#D9C7A7] text-xs bg-white text-[#1A1216] placeholder:text-[#A89A9E] focus:border-[1.5px] focus:border-[#C5A059] focus:outline-none focus:ring-0 transition-colors"
-                        />
-                      </div>
-
-                      {respuesta !== "NO" && (
-                        <div>
-                          <label
-                            className="block text-[10px] font-semibold uppercase tracking-[0.18em] mb-1"
-                            style={{ color: "#1A1216" }}
-                          >
-                            {etiquetaPases}
-                          </label>
-                          <select
-                            value={pases}
-                            onChange={(e) => setPases(Number(e.target.value))}
-                            className="w-full px-3 py-2.5 rounded-[12px] border border-[#D9C7A7] text-xs bg-white text-[#1A1216] focus:border-[1.5px] focus:border-[#C5A059] focus:outline-none focus:ring-0 transition-colors"
-                          >
-                            {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
-                              <option key={num} value={num}>
-                                {num} {num === 1 ? paseSingular : pasePlural}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        className="block text-[10px] font-semibold uppercase tracking-[0.18em] mb-1"
-                        style={{ color: "#1A1216" }}
-                      >
-                        {etiquetaNota}
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={notas}
-                        onChange={(e) => setNotas(e.target.value)}
-                        placeholder={placeholderNota}
-                        className="w-full px-3.5 py-2 rounded-[12px] border border-[#D9C7A7] text-xs bg-white text-[#1A1216] placeholder:text-[#A89A9E] focus:border-[1.5px] focus:border-[#C5A059] focus:outline-none focus:ring-0 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Botón dorado #C5A059 con texto oscuro #1A1216 */}
-                  <button
-                    type="submit"
-                    disabled={enviandoRsvp}
-                    className="w-full py-3.5 px-4 rounded-xl font-semibold text-xs uppercase tracking-[0.18em] shadow-sm hover:brightness-105 active:scale-95 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
-                    style={{
-                      backgroundColor: "#C5A059",
-                      color: "#1A1216",
-                    }}
-                  >
-                    {enviandoRsvp ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>{botonEnviando}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4" />
-                        <span>{botonEnviar}</span>
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
+          {data.eventoSlug && !preview && (
+            <section className="w-full px-5 pt-2 pb-4">
+              <DynamicRsvpForm
+                slug={data.eventoSlug}
+                eventTitle={data.titulo}
+                eventDate={data.fechaEvento}
+                telefonoWhatsapp={data.telefonoWhatsapp}
+                lang={idioma === "EN" ? "en" : "es"}
+              />
             </section>
           )}
 
