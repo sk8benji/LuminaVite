@@ -46,6 +46,7 @@ function EditorContenido() {
               // Ajustes RSVP de la invitación (el preview del STD los usa
               // para mostrar el mismo formulario que la invitación).
               modalidadRsvp: ev.modalidadRsvp ?? null,
+              telefonoWhatsappRsvp: ev.telefonoWhatsappRsvp ?? null,
               maxPasesPorInvitado: ev.maxPasesPorInvitado ?? null,
               permitirConfirmacionTelefono: ev.permitirConfirmacionTelefono ?? null,
               fechaLimiteRsvp: ev.fechaLimiteRsvp ?? null,
