@@ -20,6 +20,7 @@ import {
 import confetti from "canvas-confetti";
 import { generateGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar-generator";
 import DynamicRsvpForm from "@/components/invitation/DynamicRsvpForm";
+import { fraseFechaLimiteRsvp } from "@/lib/fecha-limite";
 import { TEXTOS_STD_DEFAULTS, conNombre, type TextoStdKey, type TextosStdData } from "@/lib/save-the-date-textos";
 
 export interface SaveTheDateProps {
@@ -48,6 +49,22 @@ export interface SaveTheDateProps {
     // invitación principal (DynamicRsvpForm). Sin evento no hay lista de
     // invitados y no se muestra el formulario (demos).
     eventoSlug?: string | null;
+    // Ajustes RSVP del evento vinculado: el STD toma lo que está en la
+    // invitación principal (modalidad, títulos, fecha límite, pases...).
+    eventoModalidadRsvp?: string | null;
+    eventoMaxPases?: number | null;
+    eventoPermitirTelefono?: boolean | null;
+    eventoFechaLimiteRsvp?: string | Date | null;
+    eventoRsvpFechaLimite?: string | null;
+    eventoRsvpFechaLimiteEn?: string | null;
+    eventoRsvpTitulo?: string | null;
+    eventoRsvpTituloEn?: string | null;
+    eventoRsvpSubtitulo?: string | null;
+    eventoRsvpSubtituloEn?: string | null;
+    eventoRsvpTelefonoTitulo?: string | null;
+    eventoRsvpTelefonoTituloEn?: string | null;
+    eventoCeremoniaMapUrl?: string | null;
+    eventoRecepcionMapUrl?: string | null;
     // Títulos bilingües configurables desde el admin
     tituloCalendarioEs?: string | null;
     tituloCalendarioEn?: string | null;
@@ -215,6 +232,16 @@ export default function QuinceRosadoSaveTheDate({
   const tituloContador = idioma === "EN"
     ? (data.tituloContadorEn || "Countdown...")
     : (data.tituloContadorEs || "Solo Faltan...");
+
+  // Frase de fecha límite del RSVP: la misma que la invitación principal
+  // (deriva de la fecha/frase guardada en el evento vinculado).
+  const datosFechaLimiteRsvp = {
+    rsvpFechaLimite: data.eventoRsvpFechaLimite,
+    rsvpFechaLimiteEn: data.eventoRsvpFechaLimiteEn,
+    fechaLimiteRsvp: data.eventoFechaLimiteRsvp,
+  };
+  const rsvpFechaLimiteEs = fraseFechaLimiteRsvp(datosFechaLimiteRsvp, "es");
+  const rsvpFechaLimiteEn = fraseFechaLimiteRsvp(datosFechaLimiteRsvp, "en");
 
   const subtituloTarjeta = idioma === "EN"
     ? (data.subtituloEn || "MY SWEET FIFTEEN")
@@ -882,8 +909,21 @@ export default function QuinceRosadoSaveTheDate({
                 slug={data.eventoSlug}
                 eventTitle={data.titulo}
                 eventDate={data.fechaEvento}
+                ceremoniaMapUrl={data.eventoCeremoniaMapUrl}
+                recepcionMapUrl={data.eventoRecepcionMapUrl}
                 telefonoWhatsapp={data.telefonoWhatsapp}
+                deadlineText={rsvpFechaLimiteEs ?? undefined}
+                deadlineTextEn={rsvpFechaLimiteEn ?? undefined}
+                rsvpTitulo={data.eventoRsvpTitulo}
+                rsvpTituloEn={data.eventoRsvpTituloEn}
+                rsvpSubtitulo={data.eventoRsvpSubtitulo}
+                rsvpSubtituloEn={data.eventoRsvpSubtituloEn}
+                rsvpTelefonoTitulo={data.eventoRsvpTelefonoTitulo}
+                rsvpTelefonoTituloEn={data.eventoRsvpTelefonoTituloEn}
                 lang={idioma === "EN" ? "en" : "es"}
+                modalidadRsvp={data.eventoModalidadRsvp || undefined}
+                maxPasesPorInvitado={data.eventoMaxPases ?? undefined}
+                permitirConfirmacionTelefono={data.eventoPermitirTelefono !== false}
                 preview={preview}
               />
             </section>
