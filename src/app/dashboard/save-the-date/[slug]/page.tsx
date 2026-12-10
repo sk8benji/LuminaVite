@@ -38,7 +38,28 @@ function EditorContenido() {
           const eventosData = await eventosRes.json();
           const lista = (eventosData.eventos || []) as StdEventoOpcion[];
           setEventos(
-            lista.map((ev) => ({ id: ev.id, slug: ev.slug, titulo: ev.titulo, fechaEvento: ev.fechaEvento }))
+            lista.map((ev) => ({
+              id: ev.id,
+              slug: ev.slug,
+              titulo: ev.titulo,
+              fechaEvento: ev.fechaEvento,
+              // Ajustes RSVP de la invitación (el preview del STD los usa
+              // para mostrar el mismo formulario que la invitación).
+              modalidadRsvp: ev.modalidadRsvp ?? null,
+              maxPasesPorInvitado: ev.maxPasesPorInvitado ?? null,
+              permitirConfirmacionTelefono: ev.permitirConfirmacionTelefono ?? null,
+              fechaLimiteRsvp: ev.fechaLimiteRsvp ?? null,
+              rsvpFechaLimite: ev.rsvpFechaLimite ?? null,
+              rsvpFechaLimiteEn: ev.rsvpFechaLimiteEn ?? null,
+              rsvpTitulo: ev.rsvpTitulo ?? null,
+              rsvpTituloEn: ev.rsvpTituloEn ?? null,
+              rsvpSubtitulo: ev.rsvpSubtitulo ?? null,
+              rsvpSubtituloEn: ev.rsvpSubtituloEn ?? null,
+              rsvpTelefonoTitulo: ev.rsvpTelefonoTitulo ?? null,
+              rsvpTelefonoTituloEn: ev.rsvpTelefonoTituloEn ?? null,
+              ceremoniaMapUrl: ev.ceremoniaMapUrl ?? null,
+              recepcionMapUrl: ev.recepcionMapUrl ?? null,
+            }))
           );
         }
       } catch (err: any) {

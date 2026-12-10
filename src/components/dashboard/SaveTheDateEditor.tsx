@@ -72,6 +72,22 @@ export type StdEventoOpcion = {
   slug: string;
   titulo: string;
   fechaEvento: string;
+  // Ajustes RSVP de la invitación principal (opcionales: sin ellos el
+  // preview usa los defaults del formulario).
+  modalidadRsvp?: string | null;
+  maxPasesPorInvitado?: number | null;
+  permitirConfirmacionTelefono?: boolean | null;
+  fechaLimiteRsvp?: string | null;
+  rsvpFechaLimite?: string | null;
+  rsvpFechaLimiteEn?: string | null;
+  rsvpTitulo?: string | null;
+  rsvpTituloEn?: string | null;
+  rsvpSubtitulo?: string | null;
+  rsvpSubtituloEn?: string | null;
+  rsvpTelefonoTitulo?: string | null;
+  rsvpTelefonoTituloEn?: string | null;
+  ceremoniaMapUrl?: string | null;
+  recepcionMapUrl?: string | null;
 };
 
 /** Item tal como lo devuelve GET /api/save-the-date/[slug] (fila + títulos). */
@@ -428,6 +444,9 @@ export default function SaveTheDateEditor({
     const textos = Object.fromEntries(
       (Object.keys(TEXTOS_STD_DEFAULTS) as TextoStdKey[]).map((k) => [k, formData[k]])
     );
+    // Evento vinculado: el preview muestra el formulario RSVP con los
+    // ajustes de la invitación principal (modalidad, títulos...).
+    const eventoVinculado = eventos.find((ev) => ev.id === formData.eventoId);
     return {
       slug: formData.slug,
       titulo: formData.titulo,
@@ -455,13 +474,31 @@ export default function SaveTheDateEditor({
       mostrarContador: formData.mostrarContador,
       mostrarCalendario: formData.mostrarCalendario,
       telefonoWhatsapp: formData.telefonoWhatsapp,
+      // Slug del evento vinculado: el preview muestra el formulario RSVP
+      // (en modo preview, sin enviar nada).
+      eventoSlug: eventos.find((ev) => ev.id === formData.eventoId)?.slug ?? null,
+      // Ajustes RSVP del evento vinculado (lo que está en la invitación).
+      eventoModalidadRsvp: eventoVinculado?.modalidadRsvp ?? null,
+      eventoMaxPases: eventoVinculado?.maxPasesPorInvitado ?? null,
+      eventoPermitirTelefono: eventoVinculado?.permitirConfirmacionTelefono ?? null,
+      eventoFechaLimiteRsvp: eventoVinculado?.fechaLimiteRsvp ?? null,
+      eventoRsvpFechaLimite: eventoVinculado?.rsvpFechaLimite ?? null,
+      eventoRsvpFechaLimiteEn: eventoVinculado?.rsvpFechaLimiteEn ?? null,
+      eventoRsvpTitulo: eventoVinculado?.rsvpTitulo ?? null,
+      eventoRsvpTituloEn: eventoVinculado?.rsvpTituloEn ?? null,
+      eventoRsvpSubtitulo: eventoVinculado?.rsvpSubtitulo ?? null,
+      eventoRsvpSubtituloEn: eventoVinculado?.rsvpSubtituloEn ?? null,
+      eventoRsvpTelefonoTitulo: eventoVinculado?.rsvpTelefonoTitulo ?? null,
+      eventoRsvpTelefonoTituloEn: eventoVinculado?.rsvpTelefonoTituloEn ?? null,
+      eventoCeremoniaMapUrl: eventoVinculado?.ceremoniaMapUrl ?? null,
+      eventoRecepcionMapUrl: eventoVinculado?.recepcionMapUrl ?? null,
       tituloCalendarioEs: formData.tituloCalendarioEs,
       tituloCalendarioEn: formData.tituloCalendarioEn,
       tituloContadorEs: formData.tituloContadorEs,
       tituloContadorEn: formData.tituloContadorEn,
       ...textos,
     };
-  }, [formData]);
+  }, [formData, eventos]);
 
   const esCoquette = formData.estiloPlantilla === "COQUETTE_PINK";
   return (
