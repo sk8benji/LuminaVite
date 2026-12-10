@@ -1227,6 +1227,47 @@ export default function TemplateSectionBuilder({
                             <p className="text-[11px] text-gray-500 mt-1">
                               La caligrafía de los títulos (Quinceañera, nombre, Padrinos, Growing Up...). Sin tocar = Malibu Ring. Cambia toda la invitación junta para que siga uniforme.
                             </p>
+                          {/* Texto de Details (Elegant Rose): fuente y tamaño
+                              del cuerpo de Vestimenta, Regalos y Hospedaje. */}
+                          <div>
+                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                              Texto de Details — Fuente
+                            </label>
+                            <select
+                              value={(formData.configPlantilla as any)?.detallesFuente || "lora"}
+                              onChange={(e) => {
+                                const cp = { ...((formData as any).configPlantilla || {}) };
+                                cp.detallesFuente = e.target.value;
+                                updateField("configPlantilla", cp);
+                              }}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm bg-white focus:outline-none focus:border-[#7A002A]"
+                            >
+                              <option value="lora">Lora (actual, serif)</option>
+                              <option value="montserrat">Montserrat (sin serifa, más limpia)</option>
+                              <option value="cormorant">Cormorant Garamond (serif fina y elegante)</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                              Texto de Details — Tamaño
+                            </label>
+                            <select
+                              value={(formData.configPlantilla as any)?.detallesTamano || "normal"}
+                              onChange={(e) => {
+                                const cp = { ...((formData as any).configPlantilla || {}) };
+                                cp.detallesTamano = e.target.value;
+                                updateField("configPlantilla", cp);
+                              }}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm bg-white focus:outline-none focus:border-[#7A002A]"
+                            >
+                              <option value="chico">Pequeño (12px teléfono / 13px escritorio)</option>
+                              <option value="normal">Normal (14px teléfono / 16px escritorio)</option>
+                              <option value="grande">Grande (16px teléfono / 18px escritorio)</option>
+                            </select>
+                            <p className="text-[11px] text-gray-500 mt-1">
+                              El cuerpo de Details: la nota de vestimenta, el mensaje de regalos y el texto de hospedaje. Sin tocar = Lora y Normal. Los títulos (CÓDIGO DE VESTIMENTA, REGALO, ALOJAMIENTO) siguen en Cinzel.
+                            </p>
+                          </div>
                           </div>
                           </div>
                         </div>
