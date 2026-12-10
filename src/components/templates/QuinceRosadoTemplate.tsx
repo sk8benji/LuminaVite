@@ -923,6 +923,7 @@ export default function QuinceRosadoTemplate({
                   telefonoWhatsapp={data.telefonoWhatsappRsvp}
                   primaryColor="#7A002A"
                   accentBgColor="bg-white/95"
+                  temaOscuro={false}
                   deadlineText={fraseFechaLimiteRsvp(data, "es") ?? undefined}
                   deadlineTextEn={fraseFechaLimiteRsvp(data, "en") ?? undefined}
                   rsvpTitulo={data.rsvpTitulo}

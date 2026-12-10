@@ -67,7 +67,7 @@ export const SECCIONES_QUINCE_ROSADO: SeccionMeta[] = [
     id: 'rsvp',
     numero: 4,
     label: 'RSVP',
-    descripcion: 'Títulos de la tarjeta de confirmación en español e inglés y la frase de fecha límite.',
+    descripcion: 'Títulos de la tarjeta de confirmación en español e inglés, la frase de fecha límite y el texto del botón.',
     icono: 'Users',
     defaultEnabled: true,
   },
