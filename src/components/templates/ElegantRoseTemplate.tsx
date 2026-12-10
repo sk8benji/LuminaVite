@@ -655,12 +655,24 @@ export default function ElegantRoseTemplate({
   // Padrinos, Growing Up, ...), para que todos cambien juntos.
   const fuenteScript = ((data.configPlantilla as any)?.fuenteScript || "malibu") === "alex" ? "alex" : "malibu";
   const fuenteScriptStack = fuenteScript === "alex" ? "'Alex Brush', cursive" : "'Malibu Ring', 'Alex Brush', cursive";
+  // Fuente y tamaño del texto de Details (Sec. 1 del editor,
+  // configPlantilla.detallesFuente / detallesTamano): el cuerpo de
+  // Vestimenta, Regalos y Hospedaje (Sec. 7, 8 y 18). Sin tocar =
+  // Lora y Normal (14/16px): Normal es lo que ya está en vivo para
+  // Hospedaje y lo que unifica todo Details. Los títulos
+  // (CÓDIGO DE VESTIMENTA, REGALO, ALOJAMIENTO) siguen en Cinzel.
+  const detallesFuenteRaw = ((data.configPlantilla as any)?.detallesFuente || "lora") as string;
+  const detallesFuente = detallesFuenteRaw === "montserrat" || detallesFuenteRaw === "cormorant" ? detallesFuenteRaw : "lora";
+  const detallesFuenteStack = detallesFuente === "montserrat" ? "'Montserrat', sans-serif" : detallesFuente === "cormorant" ? "'Cormorant Garamond', serif" : "'Lora', serif";
+  const detallesTamanoRaw = ((data.configPlantilla as any)?.detallesTamano || "normal") as string;
+  const detallesTamano = detallesTamanoRaw === "chico" || detallesTamanoRaw === "grande" ? detallesTamanoRaw : "normal";
+  const detallesTamanoClase = detallesTamano === "chico" ? "text-xs sm:text-[13px]" : detallesTamano === "grande" ? "text-base sm:text-lg" : "text-sm sm:text-base";
   const colorTextoCrudo = ((data.configPlantilla as any)?.colorTexto || "").trim();
   const colorTexto = /^#[0-9a-fA-F]{3,8}$/.test(colorTextoCrudo) ? colorTextoCrudo : "#FFFFFF";
   const colorTextoEsBlanco = /^#(?:fff|ffffff)$/i.test(colorTexto);
 
   return (
-    <div id="elegant-rose" className="min-h-screen flex justify-center bg-[#150D11] selection:bg-rose-300/30 antialiased font-['Lora',serif]" style={{ "--er-script": fuenteScriptStack } as React.CSSProperties}>
+    <div id="elegant-rose" className="min-h-screen flex justify-center bg-[#150D11] selection:bg-rose-300/30 antialiased font-['Lora',serif]" style={{ "--er-script": fuenteScriptStack, "--er-detalles-fuente": detallesFuenteStack } as React.CSSProperties}>
       {/* Sin tocar = blanco (no se emite nada); con otro color, todo el
           texto blanco de la invitación toma ese color. */}
       {!colorTextoEsBlanco && (
@@ -1428,12 +1440,12 @@ export default function ElegantRoseTemplate({
                 </p>
               )}
               {dressCodeNotaTexto !== "" && (
-                <p className="text-xs sm:text-[13px] text-white font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                <p className={`font-[family-name:var(--er-detalles-fuente)] ${detallesTamanoClase} text-white font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]`}>
                   {dressCodeNotaTexto}
                 </p>
               )}
               {coloresReservadosTexto !== "" && (
-                <p className="text-xs sm:text-[13px] italic text-white/90 font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                <p className={`font-[family-name:var(--er-detalles-fuente)] ${detallesTamanoClase} italic text-white/90 font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]`}>
                   {coloresReservadosTexto}
                 </p>
               )}
@@ -1459,7 +1471,7 @@ export default function ElegantRoseTemplate({
                 </>
               )}
               {regalosMensajeTexto !== "" && (
-                <p className="text-xs sm:text-[13px] text-white font-medium max-w-[280px] mx-auto leading-relaxed drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                <p className={`font-[family-name:var(--er-detalles-fuente)] ${detallesTamanoClase} text-white font-medium max-w-[280px] mx-auto leading-relaxed drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]`}>
                   {regalosMensajeTexto}
                 </p>
               )}
@@ -1502,7 +1514,7 @@ export default function ElegantRoseTemplate({
               </p>
               )}
               <div
-                className="text-sm sm:text-base text-white font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] [&>p]:mb-3 [&>p:last-child]:mb-0"
+                className={`font-[family-name:var(--er-detalles-fuente)] ${detallesTamanoClase} text-white font-medium max-w-[280px] mx-auto leading-relaxed mt-1.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] [&>p]:mb-3 [&>p:last-child]:mb-0`}
                 dangerouslySetInnerHTML={{ __html: accommodationHtml }}
               />
             </div>
