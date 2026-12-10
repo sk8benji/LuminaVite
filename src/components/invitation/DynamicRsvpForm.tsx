@@ -32,7 +32,7 @@ interface DynamicRsvpFormProps {
   ceremoniaMapUrl?: string | null;
   recepcionMapUrl?: string | null;
   telefonoWhatsapp?: string | null;
-  primaryColor?: string; // Ej: "#7A002A" para rosa o "#C5A059" para dorado
+  primaryColor?: string; // Dorado champán del tema de gala (#C8A97E)
   accentBgColor?: string;
   deadlineText?: string;
   deadlineTextEn?: string;
@@ -43,6 +43,13 @@ interface DynamicRsvpFormProps {
   rsvpSubtituloEn?: string | null;
   rsvpTelefonoTitulo?: string | null;
   rsvpTelefonoTituloEn?: string | null;
+  // Texto del botón de confirmar (Sec. 4 RSVP del editor, configPlantilla).
+  // Sin definir: "CONFIRM EARLY RSVP" / "CONFIRMAR ANTICIPADAMENTE".
+  botonTexto?: string | null;
+  botonTextoEn?: string | null;
+  // Tema oscuro de gala (Elegant Rose, STDs, Gatsby, Gypsy). false = tema
+  // claro original (Quince Rosado).
+  temaOscuro?: boolean;
   lang?: "es" | "en";
   permiteSms?: boolean;
   tipoPlan?: string | null;
@@ -61,8 +68,8 @@ export default function DynamicRsvpForm({
   ceremoniaMapUrl,
   recepcionMapUrl,
   telefonoWhatsapp,
-  primaryColor = "#7A002A",
-  accentBgColor = "bg-white",
+  primaryColor = "#C8A97E",
+  accentBgColor = "bg-[#1E1C1D]",
   deadlineText = "Favor de confirmar antes de la fecha límite",
   deadlineTextEn = "Please confirm before the deadline",
   rsvpTitulo,
@@ -71,6 +78,9 @@ export default function DynamicRsvpForm({
   rsvpSubtituloEn,
   rsvpTelefonoTitulo,
   rsvpTelefonoTituloEn,
+  botonTexto,
+  botonTextoEn,
+  temaOscuro = true,
   lang = "es",
   permiteSms,
   tipoPlan,
@@ -84,6 +94,87 @@ export default function DynamicRsvpForm({
   const tituloOculto = (isEn ? rsvpTituloEn : rsvpTitulo) === "";
   const subtituloOculto = (isEn ? rsvpSubtituloEn : rsvpSubtitulo) === "";
   const telefonoOculto = (isEn ? rsvpTelefonoTituloEn : rsvpTelefonoTitulo) === "";
+  // Texto del botón de confirmar. "" o sin definir = texto por defecto.
+  const textoBoton = isEn
+    ? (botonTextoEn || "CONFIRM EARLY RSVP")
+    : (botonTexto || "CONFIRMAR ANTICIPADAMENTE");
+  // Tema de gala oscuro (por defecto) o claro original: la tarjeta oscura
+  // lleva textos claros e inputs oscuros; la clara conserva sus colores.
+  const c = temaOscuro
+    ? {
+        card: "rounded-2xl border-[#C8A97E]/30",
+        label: "text-[#F5F0EB]/70",
+        input:
+          "bg-black/40 border-white/15 text-[#F5F0EB] placeholder-white/40 focus:ring-[#C8A97E]/60 focus:bg-black/50",
+        title: "text-[#F5F0EB]",
+        body: "text-white/60",
+        muted: "text-white/40",
+        helperTel: "text-white/50",
+        divider: "border-white/10",
+        dividerRose: "border-white/10",
+        resultBtn:
+          "border-white/15 bg-black/40 hover:bg-white/[0.07] hover:border-[#C8A97E]/50",
+        resultName: "text-[#F5F0EB]",
+        attendSub: "text-emerald-300/80",
+        errorBox: "bg-red-500/10 border-red-400/30 text-red-200",
+        errorSub: "text-red-300/80",
+        ctaBox: "bg-white/[0.06] border-[#C8A97E]/30 text-[#F5F0EB]",
+        goldBtn: "bg-[#C8A97E] hover:bg-[#B78472] text-[#1E1C1D]",
+        goldBtnIcon: "text-[#1E1C1D]",
+        yesSel: "bg-emerald-500/15 border-emerald-400/60 text-emerald-200",
+        noSel: "bg-red-500/15 border-red-400/60 text-red-200",
+        toggleOff: "bg-black/40 border-white/15 text-white/70 hover:bg-white/[0.07]",
+        yesIcon: "text-emerald-400",
+        noIcon: "text-red-400",
+        counterBtn: "bg-black/40 border-white/15 text-[#F5F0EB]",
+        check: "bg-emerald-500/15 border-emerald-400/40 text-emerald-400",
+        attendBox: "bg-emerald-500/10 border-emerald-400/30 text-emerald-100",
+        declineBox: "bg-black/40 border-white/15 text-white/70",
+        linkBtn: "bg-black/40 hover:bg-white/[0.07] border-white/15 text-[#F5F0EB]",
+        linkIcon: "text-[#C8A97E]",
+        phonePill: "bg-white/[0.06] hover:bg-white/10 text-[#C8A97E] border-[#C8A97E]/30",
+        phoneIcon: "text-[#C8A97E]",
+        submitText: "text-[#1E1C1D]",
+        backBtn: "text-white/50 hover:text-[#F5F0EB]",
+        option: "bg-[#1E1C1D] text-[#F5F0EB]",
+      }
+    : {
+        card: "rounded-3xl border-pink-200/80",
+        label: "text-stone-600",
+        input:
+          "bg-stone-50 border-stone-200 text-stone-800 placeholder-stone-400 focus:ring-stone-400 focus:bg-white",
+        title: "text-stone-900",
+        body: "text-stone-500",
+        muted: "text-stone-400",
+        helperTel: "text-neutral-500",
+        divider: "border-stone-100",
+        dividerRose: "border-pink-100/90",
+        resultBtn:
+          "border-stone-200 bg-stone-50/80 hover:bg-stone-100 hover:border-stone-400",
+        resultName: "text-stone-900 group-hover:text-black",
+        attendSub: "text-emerald-600",
+        errorBox: "bg-rose-50 border-rose-200 text-rose-700",
+        errorSub: "text-rose-600",
+        ctaBox: "bg-amber-50/80 border-amber-200 text-amber-950",
+        goldBtn: "bg-stone-900 hover:bg-black text-white",
+        goldBtnIcon: "text-amber-300",
+        yesSel: "bg-emerald-50 border-emerald-500 text-emerald-800",
+        noSel: "bg-rose-50 border-rose-400 text-rose-800",
+        toggleOff: "bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100",
+        yesIcon: "text-emerald-600",
+        noIcon: "text-rose-500",
+        counterBtn: "bg-stone-50 border-stone-200 text-stone-700",
+        check: "bg-emerald-50 border-emerald-200 text-emerald-600",
+        attendBox: "bg-emerald-50/90 border-emerald-200 text-emerald-900",
+        declineBox: "bg-stone-50 border-stone-200 text-stone-600",
+        linkBtn: "bg-stone-50 hover:bg-stone-100 border-stone-200 text-stone-800",
+        linkIcon: "text-stone-600",
+        phonePill: "bg-pink-50 hover:bg-pink-100/90 text-[#7A002A] border-pink-200/80",
+        phoneIcon: "text-[#B74F5F]",
+        submitText: "text-white",
+        backBtn: "text-stone-500 hover:text-stone-800",
+        option: "",
+      };
   const isSmsEnabled = permiteSms ?? (!tipoPlan || !tipoPlan.toLowerCase().includes("basic"));
   const searchParams = useSearchParams();
 
@@ -388,13 +479,13 @@ export default function DynamicRsvpForm({
   };
 
   return (
-    <div className={`w-full max-w-[340px] mx-auto p-5 sm:p-6 rounded-3xl shadow-xl border border-pink-200/80 ${accentBgColor} text-center select-none`}>
+    <div className={`w-full max-w-[340px] mx-auto p-5 sm:p-6 shadow-xl border ${c.card} ${accentBgColor} text-center select-none`}>
       {/* En vista previa el formulario se muestra pero no envía nada: el
           fieldset deshabilitado bloquea todos los controles (clic y
           teclado) y los envíos están bloqueados en los handlers. */}
       <fieldset disabled={preview} className="min-w-0 border-0 p-0 m-0">
       {preview && (
-        <p className="text-[10px] font-semibold tracking-wider uppercase text-stone-400 mb-3">
+        <p className={`text-[10px] font-semibold tracking-wider uppercase ${c.muted} mb-3`}>
           {isEn ? "Preview — this form does not send anything" : "Vista previa — el formulario no envía nada"}
         </p>
       )}
@@ -404,7 +495,11 @@ export default function DynamicRsvpForm({
       {step === 1 && (
         <div className="space-y-4">
           <div>
-            <span className="text-2xl">💌</span>
+            <div className="flex items-center justify-center gap-2 pt-1" aria-hidden="true">
+              <span className="h-px w-8" style={{ backgroundColor: primaryColor, opacity: 0.6 }} />
+              <span className="block h-1.5 w-1.5 rotate-45" style={{ backgroundColor: primaryColor }} />
+              <span className="h-px w-8" style={{ backgroundColor: primaryColor, opacity: 0.6 }} />
+            </div>
             {!tituloOculto && (
               <h3
                 className="text-xs font-bold uppercase tracking-[0.2em] mt-1"
@@ -421,13 +516,13 @@ export default function DynamicRsvpForm({
                 {isEn ? (rsvpSubtituloEn || "Our Celebration?") : (rsvpSubtitulo || "Mi Celebración?")}
               </h2>
             )}
-            <p className="text-[10px] font-semibold tracking-wider uppercase text-stone-500 mt-2">
+            <p className={`text-[10px] font-semibold tracking-wider uppercase ${c.body} mt-2`}>
               {isEn ? deadlineTextEn : deadlineText}
             </p>
           </div>
 
           <div className="text-left pt-1">
-            <label className="block text-[10px] font-bold tracking-wider uppercase text-stone-600 mb-1.5">
+            <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-1.5`}>
               {isEn ? "Find your name on the guest list:" : "Escribe tu nombre o apellido:"}
             </label>
             <div className="relative">
@@ -436,14 +531,14 @@ export default function DynamicRsvpForm({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isEn ? "e.g. Rodriguez Family or Maria..." : "Ej. Familia Rodríguez o María..."}
-                className="w-full pl-9 pr-8 py-2.5 bg-stone-50 border border-stone-200 rounded-2xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:bg-white transition"
+                className={`w-full pl-9 pr-8 py-2.5 border ${c.input} rounded-2xl text-xs focus:outline-none focus:ring-2 transition`}
               />
-              <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className={`w-4 h-4 ${c.muted} absolute left-3 top-1/2 -translate-y-1/2`} />
               {isSearching && (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-stone-400 absolute right-3 top-1/2 -translate-y-1/2" />
+                <Loader2 className={`w-3.5 h-3.5 animate-spin ${c.muted} absolute right-3 top-1/2 -translate-y-1/2`} />
               )}
             </div>
-            <p className="text-[9px] text-stone-400 mt-1">
+            <p className={`text-[9px] ${c.muted} mt-1`}>
               {isEn ? "Type at least 3 characters to search." : "Escribe al menos 3 letras para buscar tu pase."}
             </p>
           </div>
@@ -453,41 +548,41 @@ export default function DynamicRsvpForm({
             <div className="space-y-2 pt-1 animate-fade-in">
               {searchResults.length > 0 ? (
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 text-left">
+                  <p className={`text-[10px] font-bold uppercase tracking-wider ${c.body} text-left`}>
                     {isEn ? "Matching Guests Found:" : "Resultados encontrados:"}
                   </p>
                   {searchResults.map((guest) => (
                     <button
                       key={guest.id}
                       onClick={() => handleSelectGuest(guest)}
-                      className="w-full p-3 rounded-2xl border border-stone-200 bg-stone-50/80 hover:bg-stone-100 hover:border-stone-400 transition flex items-center justify-between text-left group cursor-pointer shadow-xs"
+                      className={`w-full p-3 rounded-2xl border ${c.resultBtn} transition flex items-center justify-between text-left group cursor-pointer shadow-xs`}
                     >
                       <div>
-                        <p className="text-xs font-bold text-stone-900 group-hover:text-black">
+                        <p className={`text-xs font-bold ${c.resultName}`}>
                           {guest.name}
                         </p>
-                        <p className="text-[10px] text-stone-500 flex items-center gap-1 mt-0.5">
-                          <Users className="w-3 h-3 text-stone-400" />
+                        <p className={`text-[10px] ${c.body} flex items-center gap-1 mt-0.5`}>
+                          <Users className={`w-3 h-3 ${c.muted}`} />
                           <span>
                             {guest.max_pax} {guest.max_pax === 1 ? (isEn ? "Pass" : "Pase asignado") : (isEn ? "Passes" : "Pases asignados")}
                           </span>
                           {guest.status === "attending" && (
-                            <span className="text-emerald-600 font-bold ml-1.5">✓ Ya confirmado</span>
+                            <span className={`${c.attendSub} font-bold ml-1.5`}>✓ Ya confirmado</span>
                           )}
                         </p>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-stone-400 group-hover:translate-x-0.5 transition-transform" />
+                      <ChevronRight className={`w-4 h-4 ${c.muted} group-hover:translate-x-0.5 transition-transform`} />
                     </button>
                   ))}
                 </div>
               ) : hasSearched && !isSearching ? (
                 isEstricto ? (
                   /* Modo Estricto: Solo lista oficial */
-                  <div className="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200 text-rose-800 text-xs text-center space-y-1">
+                  <div className={`p-3.5 rounded-2xl border ${c.errorBox} text-xs text-center space-y-1`}>
                     <p className="font-bold">
                       {isEn ? "You are not on the official guest list." : "No estás en la lista oficial."}
                     </p>
-                    <p className="text-[10px] text-rose-600">
+                    <p className={`text-[10px] ${c.errorSub}`}>
                       {isEn
                         ? "Contact the hosts to request your passes."
                         : "Por favor contacta directamente a los anfitriones."}
@@ -495,11 +590,11 @@ export default function DynamicRsvpForm({
                   </div>
                 ) : (
                   /* Modo Híbrido: Registro de nuevo invitado */
-                  <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-950 text-xs text-center space-y-2">
-                    <p className="font-semibold text-stone-800">
+                  <div className={`p-3.5 rounded-2xl border ${c.ctaBox} text-xs text-center space-y-2`}>
+                    <p className={`font-semibold ${c.title}`}>
                       {isEn ? "Can't find your name?" : "¿No encuentras tu nombre en la lista?"}
                     </p>
-                    <p className="text-[11px] text-stone-600 leading-relaxed">
+                    <p className={`text-[11px] ${c.label} leading-relaxed`}>
                       {isEn
                         ? "Register here to confirm your attendance."
                         : "Regístrate aquí para confirmar tu asistencia a la celebración."}
@@ -510,9 +605,9 @@ export default function DynamicRsvpForm({
                         setManualName(searchQuery.trim());
                         setStep("register");
                       }}
-                      className="w-full py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-black text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+                      className={`w-full py-2.5 px-3 rounded-xl ${c.goldBtn} text-xs font-bold transition shadow-xs cursor-pointer flex items-center justify-center gap-1.5`}
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                      <Sparkles className={`w-3.5 h-3.5 ${c.goldBtnIcon}`} />
                       <span>{isEn ? "Confirm RSVP" : "Confirmar Asistencia"}</span>
                     </button>
                   </div>
@@ -523,16 +618,16 @@ export default function DynamicRsvpForm({
 
           {/* Mini sección de confirmación telefónica directa */}
           {permitirConfirmacionTelefono && Boolean(telefonoWhatsapp) && (
-            <div className="pt-3.5 mt-2 border-t border-pink-100/90 text-center animate-fade-in">
+            <div className={`pt-3.5 mt-2 border-t ${c.dividerRose} text-center animate-fade-in`}>
               {!telefonoOculto && (
-                <p className="text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-1.5 flex items-center justify-center gap-1.5">
-                  <Phone className="w-3 h-3 text-[#B74F5F]" />
+                <p className={`text-[10px] uppercase font-bold tracking-wider ${c.muted} mb-1.5 flex items-center justify-center gap-1.5`}>
+                  <Phone className={`w-3 h-3 ${c.phoneIcon}`} />
                   <span>{isEn ? (rsvpTelefonoTituloEn || "Prefer to RSVP by phone?") : (rsvpTelefonoTitulo || "¿Prefieres confirmar por teléfono?")}</span>
                 </p>
               )}
               <a
                 href={`tel:${dialPhone}`}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100/90 text-[#7A002A] text-xs font-semibold border border-pink-200/80 transition shadow-xs active:scale-95"
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full border ${c.phonePill} text-xs font-semibold transition shadow-xs active:scale-95`}
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>{isEn ? "Call" : "Llamar"}</span>
@@ -551,27 +646,27 @@ export default function DynamicRsvpForm({
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-stone-500 hover:text-stone-800 transition cursor-pointer mb-1"
+            className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${c.backBtn} transition cursor-pointer mb-1`}
           >
             <ArrowLeft className="w-3 h-3" />
             <span>{isEn ? "Change guest" : "Buscar otro invitado"}</span>
           </button>
 
-          <div className="border-b border-stone-100 pb-3">
-            <span className="text-[11px] text-stone-500 uppercase font-semibold tracking-wider">
+          <div className={`border-b ${c.divider} pb-3`}>
+            <span className={`text-[11px] ${c.body} uppercase font-semibold tracking-wider`}>
               {isEn ? "Welcome," : "Hola,"}
             </span>
-            <h3 className="text-base font-bold text-stone-900 leading-tight">
+            <h3 className={`text-base font-bold ${c.title} leading-tight`}>
               {selectedGuest.name}
             </h3>
-            <p className="text-[11px] text-stone-500 mt-0.5">
+            <p className={`text-[11px] ${c.body} mt-0.5`}>
               {isEn ? `You have ${selectedGuest.max_pax} allotted pass(es).` : `Tienes hasta ${selectedGuest.max_pax} ${selectedGuest.max_pax === 1 ? "pase asignado" : "pases asignados"}.`}
             </p>
           </div>
 
           {/* Selector de presencia (Radio Buttons) */}
           <div>
-            <label className="block text-[10px] font-bold tracking-wider uppercase text-stone-600 mb-2">
+            <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-2`}>
               {isEn ? "¿Will you attend?" : "¿Podrás acompañarnos?"}
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -579,12 +674,10 @@ export default function DynamicRsvpForm({
                 type="button"
                 onClick={() => setAsistencia("SI")}
                 className={`py-2.5 px-3 rounded-2xl border text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  asistencia === "SI"
-                    ? "bg-emerald-50 border-emerald-500 text-emerald-800 shadow-xs"
-                    : "bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100"
+                  asistencia === "SI" ? `${c.yesSel} shadow-xs` : c.toggleOff
                 }`}
               >
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <CheckCircle2 className={`w-3.5 h-3.5 ${c.yesIcon}`} />
                 <span>{isEn ? "Yes, I will attend" : "Sí, asistiré"}</span>
               </button>
 
@@ -592,12 +685,10 @@ export default function DynamicRsvpForm({
                 type="button"
                 onClick={() => setAsistencia("NO")}
                 className={`py-2.5 px-3 rounded-2xl border text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  asistencia === "NO"
-                    ? "bg-rose-50 border-rose-400 text-rose-800 shadow-xs"
-                    : "bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100"
+                  asistencia === "NO" ? `${c.noSel} shadow-xs` : c.toggleOff
                 }`}
               >
-                <XCircle className="w-3.5 h-3.5 text-rose-500" />
+                <XCircle className={`w-3.5 h-3.5 ${c.noIcon}`} />
                 <span>{isEn ? "Cannot attend" : "No podré asistir"}</span>
               </button>
             </div>
@@ -607,16 +698,16 @@ export default function DynamicRsvpForm({
           {asistencia === "SI" ? (
             <div className="space-y-3 pt-1">
               <div>
-                <label className="block text-[10px] font-bold tracking-wider uppercase text-stone-600 mb-1">
+                <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-1`}>
                   {isEn ? "Confirmed Guests / Passes:" : "Número de personas que asistirán:"}
                 </label>
                 <select
                   value={confirmedPax}
                   onChange={(e) => setConfirmedPax(Number(e.target.value))}
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-400 font-medium"
+                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 font-medium`}
                 >
                   {Array.from({ length: selectedGuest.max_pax }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={n}>
+                    <option key={n} value={n} className={c.option}>
                       {n} {n === 1 ? (isEn ? "Person / Pass" : "Persona / Pase") : (isEn ? "Persons / Passes" : "Personas / Pases")}
                     </option>
                   ))}
@@ -624,7 +715,7 @@ export default function DynamicRsvpForm({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold tracking-wider uppercase text-stone-600 mb-1">
+                <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-1`}>
                   {isSmsEnabled
                     ? isEn
                       ? "MOBILE NUMBER TO RECEIVE YOUR PASSES VIA SMS:"
@@ -644,9 +735,9 @@ export default function DynamicRsvpForm({
                       ? "name@example.com"
                       : "nombre@ejemplo.com"
                   }
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-400"
+                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2`}
                 />
-                <p className="text-xs text-neutral-500 mt-1 text-left">
+                <p className={`text-xs ${c.helperTel} mt-1 text-left`}>
                   {isSmsEnabled
                     ? isEn
                       ? "We'll send your access details and location via text message."
@@ -660,7 +751,7 @@ export default function DynamicRsvpForm({
           ) : (
             /* Si selecciona "No podré asistir" */
             <div className="pt-1">
-              <label className="block text-[10px] font-bold tracking-wider uppercase text-stone-600 mb-1">
+              <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-1`}>
                 {isEn ? "Message for the hosts (Optional):" : "Mensaje para los anfitriones (Opcional):"}
               </label>
               <textarea
@@ -668,13 +759,13 @@ export default function DynamicRsvpForm({
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
                 placeholder={isEn ? "Wishing you the absolute best on this special day!" : "¡Les deseamos lo mejor en este gran día! No podremos ir por..."}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-400 resize-none"
+                className={`w-full border ${c.input} rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 resize-none`}
               />
             </div>
           )}
 
           {submitError && (
-            <p className="text-[11px] text-rose-600 font-semibold bg-rose-50 p-2.5 rounded-xl border border-rose-200">
+            <p className={`text-[11px] font-semibold p-2.5 rounded-xl border ${c.errorBox}`}>
               {submitError}
             </p>
           )}
@@ -682,7 +773,7 @@ export default function DynamicRsvpForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full mt-3 py-3 rounded-full text-white font-bold text-xs tracking-wider uppercase shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
+            className={`w-full mt-3 py-3 rounded-full ${c.submitText} font-bold text-xs tracking-wider uppercase shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50`}
             style={{ backgroundColor: primaryColor }}
           >
             {isSubmitting ? (
@@ -693,7 +784,7 @@ export default function DynamicRsvpForm({
             ) : (
               <>
                 <Send className="w-3.5 h-3.5" />
-                <span>{asistencia === "SI" ? (isEn ? "Confirm Attendance" : "Confirmar Asistencia") : (isEn ? "Send Response" : "Enviar Respuesta")}</span>
+                <span>{asistencia === "SI" ? textoBoton : (isEn ? "Send Response" : "Enviar Respuesta")}</span>
               </>
             )}
           </button>
@@ -705,21 +796,21 @@ export default function DynamicRsvpForm({
       ───────────────────────────────────────────────────────────── */}
       {step === 3 && confirmedDetails && (
         <div className="space-y-4 py-2 animate-fade-in">
-          <div className="w-12 h-12 mx-auto rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shadow-xs">
+          <div className={`w-12 h-12 mx-auto rounded-full border ${c.check} flex items-center justify-center shadow-xs`}>
             <CheckCircle2 className="w-6 h-6" />
           </div>
 
           <div>
-            <h3 className="text-base font-bold text-stone-900 font-serif">
+            <h3 className={`text-base font-bold ${c.title} font-serif`}>
               {isEn ? "RSVP Confirmed Successfully!" : "¡Confirmación registrada con éxito!"}
             </h3>
-            <p className="text-xs text-stone-600 mt-1">
+            <p className={`text-xs ${c.label} mt-1`}>
               {confirmedDetails.name}
             </p>
           </div>
 
           {confirmedDetails.status === "attending" ? (
-            <div className="rounded-2xl bg-emerald-50/90 border border-emerald-200 p-3.5 text-center text-emerald-900">
+            <div className={`rounded-2xl border ${c.attendBox} p-3.5 text-center`}>
               <p className="font-semibold text-sm">
                 {isEn
                   ? confirmedDetails.confirmed_pax === confirmedDetails.max_pax
@@ -729,16 +820,16 @@ export default function DynamicRsvpForm({
                     ? `Pases confirmados: ${confirmedDetails.confirmed_pax}`
                     : `Confirmaste ${confirmedDetails.confirmed_pax} de tus ${confirmedDetails.max_pax} pases`}
               </p>
-              <p className="text-xs text-emerald-600 mt-0.5">
+              <p className={`text-xs ${c.attendSub} mt-0.5`}>
                 {isEn ? "We can't wait to celebrate with you!" : "¡Te esperamos con muchísima emoción!"}
               </p>
             </div>
           ) : (
-            <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-stone-600 text-xs">
+            <div className={`p-3.5 rounded-2xl border ${c.declineBox} text-xs`}>
               <p className="font-semibold">
                 {isEn ? "Thank you for letting us know." : "Gracias por avisarnos."}
               </p>
-              <p className="text-[11px] text-stone-500 mt-0.5">
+              <p className={`text-[11px] ${c.body} mt-0.5`}>
                 {isEn ? "You will be dearly missed in our hearts." : "Te extrañaremos en esta gran celebración."}
               </p>
             </div>
@@ -752,18 +843,18 @@ export default function DynamicRsvpForm({
                   href={ceremoniaMapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2.5 px-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-800 text-xs font-semibold flex items-center justify-center gap-2 transition"
+                  className={`w-full py-2.5 px-3 rounded-xl border ${c.linkBtn} text-xs font-semibold flex items-center justify-center gap-2 transition`}
                 >
-                  <MapPin className="w-3.5 h-3.5 text-stone-600" />
+                  <MapPin className={`w-3.5 h-3.5 ${c.linkIcon}`} />
                   <span>{isEn ? "⛪ Church / Ceremony Directions" : "⛪ Cómo llegar a la Misa"}</span>
                 </a>
                 <a
                   href={recepcionMapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2.5 px-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-800 text-xs font-semibold flex items-center justify-center gap-2 transition"
+                  className={`w-full py-2.5 px-3 rounded-xl border ${c.linkBtn} text-xs font-semibold flex items-center justify-center gap-2 transition`}
                 >
-                  <MapPin className="w-3.5 h-3.5 text-stone-600" />
+                  <MapPin className={`w-3.5 h-3.5 ${c.linkIcon}`} />
                   <span>{isEn ? "🏰 Reception / Hall Directions" : "🏰 Cómo llegar al Salón"}</span>
                 </a>
               </>
@@ -772,9 +863,9 @@ export default function DynamicRsvpForm({
                 href={recepcionMapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 px-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-800 text-xs font-semibold flex items-center justify-center gap-2 transition"
+                className={`w-full py-2.5 px-3 rounded-xl border ${c.linkBtn} text-xs font-semibold flex items-center justify-center gap-2 transition`}
               >
-                <MapPin className="w-3.5 h-3.5 text-stone-600" />
+                <MapPin className={`w-3.5 h-3.5 ${c.linkIcon}`} />
                 <span>{isEn ? "Directions (Google Maps)" : "Cómo llegar (Google Maps)"}</span>
               </a>
             ) : ceremoniaMapUrl ? (
@@ -782,9 +873,9 @@ export default function DynamicRsvpForm({
                 href={ceremoniaMapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 px-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-800 text-xs font-semibold flex items-center justify-center gap-2 transition"
+                className={`w-full py-2.5 px-3 rounded-xl border ${c.linkBtn} text-xs font-semibold flex items-center justify-center gap-2 transition`}
               >
-                <MapPin className="w-3.5 h-3.5 text-stone-600" />
+                <MapPin className={`w-3.5 h-3.5 ${c.linkIcon}`} />
                 <span>{isEn ? "Ceremony Directions (Google Maps)" : "Cómo llegar a la Ceremonia"}</span>
               </a>
             ) : null}
@@ -793,16 +884,16 @@ export default function DynamicRsvpForm({
               href={getGoogleCalendarUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 px-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-800 text-xs font-semibold flex items-center justify-center gap-2 transition"
+              className={`w-full py-2.5 px-3 rounded-xl border ${c.linkBtn} text-xs font-semibold flex items-center justify-center gap-2 transition`}
             >
-              <Calendar className="w-3.5 h-3.5 text-stone-600" />
+              <Calendar className={`w-3.5 h-3.5 ${c.linkIcon}`} />
               <span>{isEn ? "Add to Calendar" : "Agregar al Calendario"}</span>
             </a>
 
             {/* Avisar a la anfitriona por SMS */}
             <button
               onClick={handleShareToWhatsApp}
-              className="w-full py-2.5 px-3 rounded-xl bg-stone-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-xs cursor-pointer"
+              className={`w-full py-2.5 px-3 rounded-xl ${c.goldBtn} text-xs font-bold flex items-center justify-center gap-2 transition shadow-xs cursor-pointer`}
             >
               <Send className="w-3.5 h-3.5" />
               <span>{isEn ? "Share Confirmation via SMS" : "Compartir Confirmación por SMS"}</span>
@@ -822,7 +913,7 @@ export default function DynamicRsvpForm({
                 setSearchQuery("");
               }
             }}
-            className="text-[10px] text-stone-400 hover:text-stone-700 uppercase tracking-wider font-semibold transition cursor-pointer pt-2"
+            className={`text-[10px] ${c.backBtn} uppercase tracking-wider font-semibold transition cursor-pointer pt-2`}
           >
             {isEn ? "Modify or confirm another guest" : "Modificar o confirmar otro invitado"}
           </button>
@@ -838,7 +929,7 @@ export default function DynamicRsvpForm({
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-stone-500 hover:text-stone-800 transition cursor-pointer mb-1"
+              className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${c.backBtn} transition cursor-pointer mb-1`}
             >
               <ArrowLeft className="w-3 h-3" />
               <span>{isEn ? "Back to search" : "Volver a buscar"}</span>
@@ -847,7 +938,11 @@ export default function DynamicRsvpForm({
 
           {isAbierto && (
             <div className="text-center pb-1">
-              <span className="text-2xl">💌</span>
+              <div className="flex items-center justify-center gap-2 pt-1" aria-hidden="true">
+                <span className="h-px w-8" style={{ backgroundColor: primaryColor, opacity: 0.6 }} />
+                <span className="block h-1.5 w-1.5 rotate-45" style={{ backgroundColor: primaryColor }} />
+                <span className="h-px w-8" style={{ backgroundColor: primaryColor, opacity: 0.6 }} />
+              </div>
               {!tituloOculto && (
                 <h3
                   className="text-xs font-bold uppercase tracking-[0.2em] mt-1"
@@ -864,17 +959,17 @@ export default function DynamicRsvpForm({
                   {isEn ? (rsvpSubtituloEn || "Our Celebration") : (rsvpSubtitulo || "Nuestra Celebración")}
                 </h2>
               )}
-              <p className="text-[10px] font-semibold tracking-wider uppercase text-stone-500 mt-2">
+              <p className={`text-[10px] font-semibold tracking-wider uppercase ${c.body} mt-2`}>
                 {isEn ? deadlineTextEn : deadlineText}
               </p>
             </div>
           )}
 
           <div>
-            <h3 className="text-sm font-bold text-stone-900 leading-tight">
+            <h3 className={`text-sm font-bold ${c.title} leading-tight`}>
               {isEn ? "Guest Confirmation" : "Confirmación de Asistencia"}
             </h3>
-            <p className="text-[11px] text-stone-500 leading-relaxed mt-0.5">
+            <p className={`text-[11px] ${c.body} leading-relaxed mt-0.5`}>
               {isEn
                 ? "Enter your details to secure your passes and confirm your attendance."
                 : "Completa tus datos para confirmar tu asistencia y asegurar tus pases."}
@@ -883,7 +978,7 @@ export default function DynamicRsvpForm({
 
           <form onSubmit={handleRegisterSubmit} className="space-y-3 pt-1">
             <div>
-              <label className="block text-[10px] font-bold tracking-wider uppercase text-stone-600 mb-1">
+              <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-1`}>
                 {isEn ? "Full Name / Family *" : "Nombre Completo o Familia *"}
               </label>
               <input
@@ -892,12 +987,12 @@ export default function DynamicRsvpForm({
                 value={manualName}
                 onChange={(e) => setManualName(e.target.value)}
                 placeholder={isEn ? "e.g. Rodriguez Family or John Doe" : "Ej. Familia Rodríguez o María López"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-400"
+                className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2`}
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold tracking-wider uppercase text-stone-600 mb-1">
+              <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-1`}>
                 {isSmsEnabled
                   ? isEn
                     ? "MOBILE NUMBER TO RECEIVE YOUR PASSES VIA SMS *"
@@ -912,9 +1007,9 @@ export default function DynamicRsvpForm({
                 value={manualPhone}
                 onChange={(e) => setManualPhone(e.target.value)}
                 placeholder={isSmsEnabled ? "(818) 555-0123" : "nombre@ejemplo.com"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-400"
+                className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2`}
               />
-              <p className="text-xs text-neutral-500 mt-1">
+              <p className={`text-xs ${c.helperTel} mt-1`}>
                 {isSmsEnabled
                   ? isEn
                     ? "We'll send your access details and location via text message."
@@ -926,7 +1021,7 @@ export default function DynamicRsvpForm({
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold tracking-wider uppercase text-stone-600 mb-1">
+              <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-1`}>
                 {isEn ? "Number of Passes" : "Número de Pases"}
               </label>
               {/* CONVENCIÓN: maxPasesPorInvitado === 0 = SIN LÍMITE → campo numérico
@@ -937,7 +1032,7 @@ export default function DynamicRsvpForm({
                     type="button"
                     aria-label={isEn ? "One less pass" : "Un pase menos"}
                     onClick={() => setManualPax(String(Math.max(1, (Number(manualPax) || 1) - 1)))}
-                    className="w-9 h-9 shrink-0 bg-stone-50 border border-stone-200 rounded-xl text-base font-bold text-stone-700 flex items-center justify-center active:scale-95 transition"
+                    className={`w-9 h-9 shrink-0 border ${c.counterBtn} rounded-xl text-base font-bold flex items-center justify-center active:scale-95 transition`}
                   >
                     −
                   </button>
@@ -947,13 +1042,13 @@ export default function DynamicRsvpForm({
                     max={200}
                     value={manualPax}
                     onChange={(e) => setManualPax(e.target.value.replace(/[^0-9]/g, ""))}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-center text-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-400 font-medium"
+                    className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs text-center focus:outline-none focus:ring-2 font-medium`}
                   />
                   <button
                     type="button"
                     aria-label={isEn ? "One more pass" : "Un pase más"}
                     onClick={() => setManualPax(String(Math.min(200, (Number(manualPax) || 1) + 1)))}
-                    className="w-9 h-9 shrink-0 bg-stone-50 border border-stone-200 rounded-xl text-base font-bold text-stone-700 flex items-center justify-center active:scale-95 transition"
+                    className={`w-9 h-9 shrink-0 border ${c.counterBtn} rounded-xl text-base font-bold flex items-center justify-center active:scale-95 transition`}
                   >
                     +
                   </button>
@@ -962,10 +1057,10 @@ export default function DynamicRsvpForm({
                 <select
                   value={manualPax}
                   onChange={(e) => setManualPax(e.target.value)}
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-400 font-medium"
+                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 font-medium`}
                 >
                   {Array.from({ length: Math.max(1, maxPasesPorInvitado) }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={String(n)}>
+                    <option key={n} value={String(n)} className={c.option}>
                       {n} {n === 1 ? (isEn ? "Pass" : "Pase") : (isEn ? "Passes" : "Pases")}
                     </option>
                   ))}
@@ -974,7 +1069,7 @@ export default function DynamicRsvpForm({
             </div>
 
             {manualError && (
-              <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs text-left space-y-1">
+              <div className={`p-3 rounded-2xl border ${c.errorBox} text-xs text-left space-y-1`}>
                 <p className="font-bold flex items-center gap-1.5">
                   <span>⚠️</span>
                   <span>{isEn ? "Notice" : "Atención"}</span>
@@ -986,7 +1081,7 @@ export default function DynamicRsvpForm({
             <button
               type="submit"
               disabled={isSubmittingManual}
-              className="w-full mt-2 py-3 rounded-full text-white font-bold text-xs tracking-wider uppercase shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
+              className={`w-full mt-2 py-3 rounded-full ${c.submitText} font-bold text-xs tracking-wider uppercase shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50`}
               style={{ backgroundColor: primaryColor }}
             >
               {isSubmittingManual ? (
@@ -997,7 +1092,7 @@ export default function DynamicRsvpForm({
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  <span>{isEn ? "CONFIRM ATTENDANCE" : "CONFIRMAR ASISTENCIA"}</span>
+                  <span>{textoBoton}</span>
                 </>
               )}
             </button>
@@ -1005,16 +1100,16 @@ export default function DynamicRsvpForm({
 
           {/* Mini sección de confirmación telefónica directa */}
           {permitirConfirmacionTelefono && Boolean(telefonoWhatsapp) && (
-            <div className="pt-3 mt-1 border-t border-pink-100/90 text-center animate-fade-in">
+            <div className={`pt-3 mt-1 border-t ${c.dividerRose} text-center animate-fade-in`}>
               {!telefonoOculto && (
-                <p className="text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-1.5 flex items-center justify-center gap-1.5">
-                  <Phone className="w-3 h-3 text-[#B74F5F]" />
+                <p className={`text-[10px] uppercase font-bold tracking-wider ${c.muted} mb-1.5 flex items-center justify-center gap-1.5`}>
+                  <Phone className={`w-3 h-3 ${c.phoneIcon}`} />
                   <span>{isEn ? (rsvpTelefonoTituloEn || "Prefer to RSVP by phone?") : (rsvpTelefonoTitulo || "¿Prefieres confirmar por teléfono?")}</span>
                 </p>
               )}
               <a
                 href={`tel:${dialPhone}`}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100/90 text-[#7A002A] text-xs font-semibold border border-pink-200/80 transition shadow-xs active:scale-95"
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full border ${c.phonePill} text-xs font-semibold transition shadow-xs active:scale-95`}
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>{isEn ? "Call" : "Llamar"}</span>

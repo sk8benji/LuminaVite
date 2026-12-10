@@ -2295,6 +2295,44 @@ export default function TemplateSectionBuilder({
                           />
                         </div>
                       </div>
+                      {/* Texto del botón de confirmar ES y EN */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            Texto del botón (🇲🇽 ES)
+                          </label>
+                          <input
+                            type="text"
+                            value={(formData.configPlantilla as any)?.rsvpBotonTexto ?? ""}
+                            onChange={(e) => {
+                              const cp = { ...((formData as any).configPlantilla || {}) };
+                              cp.rsvpBotonTexto = e.target.value;
+                              updateField("configPlantilla", cp);
+                            }}
+                            placeholder="Ej. CONFIRMAR ANTICIPADAMENTE"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            Texto del botón (🇺🇸 EN)
+                          </label>
+                          <input
+                            type="text"
+                            value={(formData.configPlantilla as any)?.rsvpBotonTextoEn ?? ""}
+                            onChange={(e) => {
+                              const cp = { ...((formData as any).configPlantilla || {}) };
+                              cp.rsvpBotonTextoEn = e.target.value;
+                              updateField("configPlantilla", cp);
+                            }}
+                            placeholder="Eg. CONFIRM EARLY RSVP"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:border-[#7A002A]"
+                          />
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-stone-500 mt-1">
+                        Sin tocar = CONFIRMAR ANTICIPADAMENTE / CONFIRM EARLY RSVP. Vacío = se usa ese texto por defecto.
+                      </p>
                     </div>
                   )}
 
