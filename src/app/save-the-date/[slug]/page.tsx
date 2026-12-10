@@ -11,6 +11,7 @@ import { ARREGLO_FOTO_DEFAULT } from "@/lib/save-the-date-textos";
 import { TEXTOS_STD_DEFAULTS } from "@/lib/save-the-date-textos";
 import QuinceRosadoSaveTheDate from "@/components/save-the-date/QuinceRosadoSaveTheDate";
 import CoquettePinkSaveTheDate from "@/components/save-the-date/CoquettePinkSaveTheDate";
+import SaveOurDateSaveTheDate from "@/components/save-the-date/SaveOurDateSaveTheDate";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -113,9 +114,67 @@ export const DEMO_COQUETTE_PINK = {
   ...TEXTOS_STD_DEFAULTS,
 };
 
+export const DEMO_SAVE_OUR_DATE = {
+  slug: "save-our-date",
+  titulo: "Emma Johnson",
+  subtitulo: "Mis Quince Años",
+  subtituloEn: "My Sweet Fifteen",
+  mensaje:
+    "Guarda esta fecha especial en tu calendario. Muy pronto compartiremos todos los detalles y la invitación formal.",
+  fechaEvento: new Date("2029-09-20T17:00:00Z"),
+  fechaTextoPersonalizada: "Sábado 20 de Septiembre, 2029 · 5:00 PM",
+  ciudad: "Cernobbio, Lake Como, Italy",
+  estiloPlantilla: "SAVE_OUR_DATE",
+  colorSobre: "#4A1420",
+  colorSello: "#C5A059",
+  tipoLetra: "Cormorant Garamond",
+  fotoPortadaUrl: "/assets/save-the-date/coquette-pink/main.jpg",
+  fotoSobreAbiertoUrl: "/assets/save-the-date/coquette-pink/main.jpg",
+  galeriaFotosUrls: [
+    "/assets/save-the-date/coquette-pink/save1.jpg",
+    "/assets/save-the-date/coquette-pink/save2.jpg",
+    "/assets/save-the-date/coquette-pink/save3.jpg",
+  ],
+  musicaUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+  musicaTitulo: "A Thousand Years (Instrumental)",
+  mostrarSobre: true,
+  mostrarGaleria: true,
+  mostrarContador: true,
+  mostrarCalendario: true,
+  mostrarPreRsvp: true,
+  textoPreRsvp: "¿Podrás Acompañarnos?",
+  telefonoWhatsapp: "18181234567",
+  tituloCalendarioEs: "RESERVA LA FECHA",
+  tituloCalendarioEn: "SAVE OUR DATE",
+  tituloContadorEs: "Esperamos verte ahí",
+  tituloContadorEn: "We hope to see you there",
+  tituloRsvpEs: "Confirmación Anticipada",
+  tituloRsvpEn: "Early RSVP",
+  preguntaRsvpEs: "¿Podrás Acompañarnos?",
+  preguntaRsvpEn: "Will You Join Us?",
+  arregloFotoUrl: ARREGLO_FOTO_DEFAULT,
+  mostrarArreglo: true,
+  ...TEXTOS_STD_DEFAULTS,
+  fechaTextoPersonalizadaEn: "Saturday, Sep 20, 2029 · at Five in the Afternoon",
+  tituloSobreEs: "Save Our Date",
+  tituloSobreEn: "Save Our Date",
+  heroTituloEs: "ACOMPÁÑANOS A CELEBRAR",
+  heroTituloEn: "JOIN US TO CELEBRATE",
+  despedidaEs: "Emma Johnson",
+  despedidaEn: "Emma Johnson",
+};
+
 async function getSaveTheDateData(rawSlug: string) {
   const cleanSlug = decodeURIComponent(rawSlug || "").trim().toLowerCase();
   if (!cleanSlug) return null;
+
+  if (
+    cleanSlug === "save-our-date" ||
+    cleanSlug === "demo-save-our-date" ||
+    cleanSlug === "save-the-date-save-our-date"
+  ) {
+    return DEMO_SAVE_OUR_DATE;
+  }
 
   if (
     cleanSlug === "coquette-pink" ||
@@ -390,6 +449,13 @@ export default async function SaveTheDatePage({
   const skipIntro = resolvedSearchParams?.preview === "true";
 
   // Dispatcher según estilo o slug
+  if (
+    data.estiloPlantilla === "SAVE_OUR_DATE" ||
+    resolvedParams.slug.toLowerCase().includes("save-our-date")
+  ) {
+    return <SaveOurDateSaveTheDate data={data} skipIntro={skipIntro} />;
+  }
+
   if (
     data.estiloPlantilla === "COQUETTE_PINK" ||
     resolvedParams.slug.toLowerCase().includes("coquette")

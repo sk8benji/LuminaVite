@@ -577,7 +577,12 @@ export default function SaveTheDateManager() {
 
                     {/* Badge Plantilla */}
                     <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/95 text-[#7A002A] backdrop-blur-md shadow-xs">
-                      💌 {item.estiloPlantilla === "COQUETTE_PINK" ? "Coquette Pink" : "Quince Rosado"}
+                      💌{" "}
+                      {item.estiloPlantilla === "COQUETTE_PINK"
+                        ? "Coquette Pink"
+                        : item.estiloPlantilla === "SAVE_OUR_DATE"
+                          ? "Save Our Date"
+                          : "Quince Rosado"}
                     </span>
 
                     {/* Vistas */}
@@ -872,6 +877,7 @@ export default function SaveTheDateManager() {
                 >
                   <option value="QUINCE_ROSADO">Quince Rosado (Lujo y Rosa)</option>
                   <option value="COQUETTE_PINK">Coquette Pink (Negro & Blush)</option>
+                  <option value="SAVE_OUR_DATE">Save Our Date (Borgoña & Lacre)</option>
                 </select>
               </div>
 

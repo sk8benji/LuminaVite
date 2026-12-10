@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import QuinceRosadoSaveTheDate from "@/components/save-the-date/QuinceRosadoSaveTheDate";
 import CoquettePinkSaveTheDate from "@/components/save-the-date/CoquettePinkSaveTheDate";
+import SaveOurDateSaveTheDate from "@/components/save-the-date/SaveOurDateSaveTheDate";
 import {
   ARREGLO_FOTO_DEFAULT,
   TEXTOS_STD_DEFAULTS,
@@ -538,6 +539,12 @@ export default function SaveTheDateEditor({
   }, [formData, eventos]);
 
   const esCoquette = formData.estiloPlantilla === "COQUETTE_PINK";
+  const esSaveOurDate = formData.estiloPlantilla === "SAVE_OUR_DATE";
+  const nombrePlantillaLabel = esSaveOurDate
+    ? "Save Our Date"
+    : esCoquette
+      ? "Coquette Pink"
+      : "Quince Rosado";
   return (
     <div className="min-h-screen bg-stone-100">
       {/* Barra superior */}
@@ -555,7 +562,7 @@ export default function SaveTheDateEditor({
                 Editar Save the Date: {formData.titulo || "Sin título"}
               </h1>
               <p className="text-[11px] text-stone-500 truncate">
-                /save-the-date/{formData.slug} · {esCoquette ? "Coquette Pink" : "Quince Rosado"}
+                /save-the-date/{formData.slug} · {nombrePlantillaLabel}
               </p>
             </div>
           </div>
@@ -608,6 +615,7 @@ export default function SaveTheDateEditor({
               >
                 <option value="QUINCE_ROSADO">Quince Rosado (Rosa Clásico)</option>
                 <option value="COQUETTE_PINK">Coquette Pink</option>
+                <option value="SAVE_OUR_DATE">Save Our Date (Borgoña & Lacre)</option>
               </select>
             </div>
             <div className="flex items-center gap-2 flex-wrap mt-3">
@@ -896,6 +904,13 @@ export default function SaveTheDateEditor({
               set={set}
               ayuda="Es la descripción que se guarda en Google/Apple Calendar. Usa {nombre} para el nombre de la festejada."
             />
+            <h3 className="text-xs font-bold text-stone-800 pt-2">Textos adicionales (Save Our Date)</h3>
+            <ParBilingue label="Subtítulo del sobre" esKey="subtituloSobreEs" enKey="subtituloSobreEn" formData={formData} set={set} titulo />
+            <ParBilingue label="Texto para abrir el sobre" esKey="abrirInvitacionEs" enKey="abrirInvitacionEn" formData={formData} set={set} />
+            <ParBilingue label="Invitación formal (sobre countdown)" esKey="invitacionFormalEs" enKey="invitacionFormalEn" formData={formData} set={set} />
+            <ParBilingue label="Botón compartir dirección" esKey="compartirDireccionEs" enKey="compartirDireccionEn" formData={formData} set={set} />
+            <ParBilingue label="Etiqueta superior de despedida" esKey="despedidaLabelEs" enKey="despedidaLabelEn" formData={formData} set={set} titulo />
+            <ParBilingue label="Botón volver arriba" esKey="volverArribaEs" enKey="volverArribaEn" formData={formData} set={set} />
           </Seccion>
 
           <Seccion titulo="§9 · Colores">
@@ -918,6 +933,20 @@ export default function SaveTheDateEditor({
                     type="checkbox"
                     checked={formData[key]}
                     onChange={(e) => set({ [key]: e.target.checked } as Partial<StdFormData>)}
+                    className="w-4 h-4 rounded accent-[#7A002A]"
+                  />
+                  <span className="text-xs font-bold text-stone-800">{label}</span>
+                </label>
+              ))}
+              {([
+                ["mostrarHero", "Mostrar Sección 1 (Principal / Hero)"],
+                ["mostrarDespedida", "Mostrar Sección 7 (Despedida)"],
+              ] as const).map(([key, label]) => (
+                <label key={key} className="flex items-center gap-2.5 bg-white px-3 py-2.5 rounded-xl border border-stone-200 cursor-pointer hover:border-[#7A002A]/40">
+                  <input
+                    type="checkbox"
+                    checked={formData[key] !== "false"}
+                    onChange={(e) => set({ [key]: e.target.checked ? "true" : "false" } as Partial<StdFormData>)}
                     className="w-4 h-4 rounded accent-[#7A002A]"
                   />
                   <span className="text-xs font-bold text-stone-800">{label}</span>
@@ -967,6 +996,53 @@ export default function SaveTheDateEditor({
             </label>
           </Seccion>
 
+          <Seccion titulo="§12 · Fondos por Sección" descripcion="Color hex (#43131E) o URL de imagen para el background de cada sección (Save Our Date).">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {([
+                ["bgSobre", "Fondo Sobre Inicial"],
+                ["bgHero", "Fondo Sección 1 (Principal)"],
+                ["bgGaleria", "Fondo Sección 2 (Galería)"],
+                ["bgCalendario", "Fondo Sección 3 (Calendario)"],
+                ["bgArreglo", "Fondo Sección 5 (Arreglo)"],
+                ["bgContador", "Fondo Sección 6 (Countdown)"],
+                ["bgPreRsvp", "Fondo Pre-RSVP"],
+                ["bgDespedida", "Fondo / Foto Sección 7 (Despedida)"],
+              ] as const).map(([key, label]) => (
+                <div key={key} className="bg-white p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold text-stone-700">{label}</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={
+                        /^#[0-9a-fA-F]{6}$/.test(formData[key] || "")
+                          ? formData[key]
+                          : "#43131E"
+                      }
+                      onChange={(e) => set({ [key]: e.target.value } as Partial<StdFormData>)}
+                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={formData[key] ?? ""}
+                      onChange={(e) => set({ [key]: e.target.value } as Partial<StdFormData>)}
+                      placeholder="#43131E o https://..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono"
+                    />
+                    <label className="px-2 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-[10px] font-bold text-stone-700 cursor-pointer shrink-0">
+                      Subir
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleSubirArchivo(e, key)}
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Seccion>
+
           <button
             onClick={handleGuardar}
             disabled={guardando}
@@ -984,14 +1060,16 @@ export default function SaveTheDateEditor({
               <Eye size={16} /> Vista previa en vivo
             </h2>
             <span className="text-[11px] text-stone-500">
-              {esCoquette ? "Coquette Pink" : "Quince Rosado"} · se actualiza al escribir
+              {nombrePlantillaLabel} · se actualiza al escribir
             </span>
           </div>
           <div className="flex flex-col items-center">
             <div className="relative w-full max-w-[400px] h-[780px] bg-stone-900 rounded-[48px] p-3.5 shadow-2xl border-4 border-stone-800">
               <div className="absolute top-[10px] left-1/2 -translate-x-1/2 w-[100px] h-[24px] bg-stone-900 rounded-full z-10" />
               <div className="w-full h-full bg-white rounded-[38px] overflow-y-auto overflow-x-hidden relative [transform:translateZ(0)]">
-                {esCoquette ? (
+                {esSaveOurDate ? (
+                  <SaveOurDateSaveTheDate data={previewData as any} preview />
+                ) : esCoquette ? (
                   <CoquettePinkSaveTheDate data={previewData as any} preview />
                 ) : (
                   <QuinceRosadoSaveTheDate data={previewData as any} preview />

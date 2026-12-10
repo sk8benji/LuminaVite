@@ -136,8 +136,11 @@ export default function TemplatesManager() {
   };
 
   const getPublicDemoUrl = (slug: string) => {
-    const isCoquetteStd = slug.includes("coquette-pink");
-    const stdPath = isCoquetteStd ? "/save-the-date/coquette-pink" : "/save-the-date/demo";
+    const stdPath = slug.includes("save-our-date")
+      ? "/save-the-date/save-our-date"
+      : slug.includes("coquette-pink")
+        ? "/save-the-date/coquette-pink"
+        : "/save-the-date/demo";
     if (typeof window === "undefined") {
       return slug.includes("save-the-date") ? stdPath : `/demo/${slug}`;
     }

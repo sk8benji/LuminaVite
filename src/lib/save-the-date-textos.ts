@@ -105,6 +105,31 @@ export const TEXTOS_STD_DEFAULTS = {
   // Texto visible de fecha (EN). El ES es el campo `fechaTextoPersonalizada`
   // del modelo, que hoy no se renderizaba.
   fechaTextoPersonalizadaEn: "Friday, September 18, 2026",
+  // Textos y fondos adicionales para Save Our Date (y editables por sección)
+  subtituloSobreEs: "UN NUEVO CAPÍTULO COMIENZA",
+  subtituloSobreEn: "A NEW CHAPTER BEGINS",
+  abrirInvitacionEs: "ABRIR INVITACIÓN",
+  abrirInvitacionEn: "OPEN INVITATION",
+  invitacionFormalEs: "TU INVITACIÓN FORMAL TE ESPERA",
+  invitacionFormalEn: "YOUR FORMAL INVITATION AWAITS",
+  compartirDireccionEs: "COMPARTIR TU DIRECCIÓN",
+  compartirDireccionEn: "SHARE YOUR ADDRESS",
+  despedidaLabelEs: "CON AMOR",
+  despedidaLabelEn: "WITH LOVE",
+  volverArribaEs: "VOLVER ARRIBA",
+  volverArribaEn: "GO BACK",
+  // Switches adicionales por sección ("true" | "false")
+  mostrarHero: "true",
+  mostrarDespedida: "true",
+  // Fondos editables por sección (color hex o URL de imagen)
+  bgSobre: "#4A1420",
+  bgHero: "#43131E",
+  bgGaleria: "#43131E",
+  bgCalendario: "#43131E",
+  bgArreglo: "#43131E",
+  bgContador: "#43131E",
+  bgPreRsvp: "#43131E",
+  bgDespedida: "",
 } as const;
 
 export type TextoStdKey = keyof typeof TEXTOS_STD_DEFAULTS;
