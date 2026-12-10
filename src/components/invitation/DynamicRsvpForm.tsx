@@ -32,7 +32,7 @@ interface DynamicRsvpFormProps {
   ceremoniaMapUrl?: string | null;
   recepcionMapUrl?: string | null;
   telefonoWhatsapp?: string | null;
-  primaryColor?: string; // Dorado champán del tema de gala (#C8A97E)
+  primaryColor?: string; // Ej: "#7A002A" para rosa o "#C5A059" para dorado
   accentBgColor?: string;
   deadlineText?: string;
   deadlineTextEn?: string;
@@ -44,11 +44,11 @@ interface DynamicRsvpFormProps {
   rsvpTelefonoTitulo?: string | null;
   rsvpTelefonoTituloEn?: string | null;
   // Texto del botón de confirmar (Sec. 4 RSVP del editor, configPlantilla).
-  // Sin definir: "CONFIRM EARLY RSVP" / "CONFIRMAR ANTICIPADAMENTE".
+  // Sin definir: "CONFIRM ATTENDANCE" / "CONFIRMAR ASISTENCIA".
   botonTexto?: string | null;
   botonTextoEn?: string | null;
-  // Tema oscuro de gala (Elegant Rose, STDs, Gatsby, Gypsy). false = tema
-  // claro original (Quince Rosado).
+  // Tema oscuro de gala: lo pasa el template que es oscuro (STD Coquette
+  // Pink). Sin pasar = tema claro original.
   temaOscuro?: boolean;
   lang?: "es" | "en";
   permiteSms?: boolean;
@@ -68,8 +68,8 @@ export default function DynamicRsvpForm({
   ceremoniaMapUrl,
   recepcionMapUrl,
   telefonoWhatsapp,
-  primaryColor = "#C8A97E",
-  accentBgColor = "bg-[#1E1C1D]",
+  primaryColor = "#7A002A",
+  accentBgColor = "bg-white",
   deadlineText = "Favor de confirmar antes de la fecha límite",
   deadlineTextEn = "Please confirm before the deadline",
   rsvpTitulo,
@@ -80,7 +80,7 @@ export default function DynamicRsvpForm({
   rsvpTelefonoTituloEn,
   botonTexto,
   botonTextoEn,
-  temaOscuro = true,
+  temaOscuro = false,
   lang = "es",
   permiteSms,
   tipoPlan,
@@ -96,8 +96,8 @@ export default function DynamicRsvpForm({
   const telefonoOculto = (isEn ? rsvpTelefonoTituloEn : rsvpTelefonoTitulo) === "";
   // Texto del botón de confirmar. "" o sin definir = texto por defecto.
   const textoBoton = isEn
-    ? (botonTextoEn || "CONFIRM EARLY RSVP")
-    : (botonTexto || "CONFIRMAR ANTICIPADAMENTE");
+    ? (botonTextoEn || "CONFIRM ATTENDANCE")
+    : (botonTexto || "CONFIRMAR ASISTENCIA");
   // Tema de gala oscuro (por defecto) o claro original: la tarjeta oscura
   // lleva textos claros e inputs oscuros; la clara conserva sus colores.
   const c = temaOscuro

@@ -1573,8 +1573,8 @@ export default function ElegantRoseTemplate({
                 ceremoniaMapUrl={data.ceremoniaMapUrl}
                 recepcionMapUrl={data.recepcionMapUrl}
                 telefonoWhatsapp={data.telefonoWhatsappRsvp}
-                primaryColor="#C8A97E"
-                accentBgColor="bg-[#1E1C1D]"
+                primaryColor="#8B4513"
+                accentBgColor="bg-white/95"
                 botonTexto={(data.configPlantilla as any)?.rsvpBotonTexto}
                 botonTextoEn={(data.configPlantilla as any)?.rsvpBotonTextoEn}
                 deadlineText={fraseFechaLimiteRsvp(data, "es") ?? undefined}

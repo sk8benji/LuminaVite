@@ -1070,6 +1070,11 @@ export default function CoquettePinkSaveTheDate({
                 ceremoniaMapUrl={data.eventoCeremoniaMapUrl}
                 recepcionMapUrl={data.eventoRecepcionMapUrl}
                 telefonoWhatsapp={data.telefonoWhatsapp}
+                primaryColor="#C8A97E"
+                accentBgColor="bg-[#1E1C1D]"
+                temaOscuro
+                botonTexto="CONFIRMAR ANTICIPADAMENTE"
+                botonTextoEn="CONFIRM EARLY RSVP"
                 deadlineText={rsvpFechaLimiteEs ?? undefined}
                 deadlineTextEn={rsvpFechaLimiteEn ?? undefined}
                 rsvpTitulo={data.eventoRsvpTitulo}
