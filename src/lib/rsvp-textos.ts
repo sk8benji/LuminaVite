@@ -7,6 +7,8 @@
 //
 // Los overrides se guardan como JSON en el campo rsvpTextosJson del STD
 // (o configExtra en la plantilla madre): { "titulo": {"es": "...", "en": "..."} }
+// En las invitaciones van en configPlantilla.rsvpTextosJson (editor de
+// invitaciones, Sección 4 RSVP, bajo el texto del botón).
 
 export const RSVP_TEXTO_GRUPOS = [
   {
@@ -293,6 +295,76 @@ export function rsvpTexto(
   return isEn ? RSVP_TEXTOS_DEFAULTS[key].en : RSVP_TEXTOS_DEFAULTS[key].es;
 }
 
+interface RsvpEncabezadoHeredado {
+  rsvpTitulo?: string | null;
+  rsvpTituloEn?: string | null;
+  rsvpSubtitulo?: string | null;
+  rsvpSubtituloEn?: string | null;
+  rsvpTelefonoTitulo?: string | null;
+  rsvpTelefonoTituloEn?: string | null;
+}
+
+/**
+ * Núcleo compartido STD/invitación: encabezado + textos para
+ * DynamicRsvpForm. Prioridad: texto del editor de textos > campo actual
+ * (heredado) > default del formulario. Sin overrides devuelve exactamente
+ * los valores heredados (incluido "" = línea oculta), así que sin tocar
+ * nada la tarjeta se ve igual que hoy.
+ */
+function rsvpPropsBase(
+  textos: RsvpTextosOverrides,
+  heredado: RsvpEncabezadoHeredado,
+  deadlineCalculadoEs: string | null | undefined,
+  deadlineCalculadoEn: string | null | undefined,
+  encabezadoOculto: boolean,
+) {
+  const pick = (
+    key: RsvpTextoKey,
+    lang: "es" | "en",
+    valorHeredado: string | null | undefined,
+  ): string | null | undefined => {
+    const custom = textos[key]?.[lang];
+    if (custom && custom.trim()) return custom;
+    return valorHeredado;
+  };
+  return {
+    textos,
+    // Diseño del template (Gatsby/Gypsy: su tarjeta ya dice "RSVP"):
+    // título/subtítulo quedan ocultos aunque haya override; los textos
+    // del cuerpo del formulario sí aplican vía `textos`.
+    rsvpTitulo: encabezadoOculto
+      ? ""
+      : pick("titulo", "es", heredado.rsvpTitulo),
+    rsvpTituloEn: encabezadoOculto
+      ? ""
+      : pick("titulo", "en", heredado.rsvpTituloEn),
+    rsvpSubtitulo: encabezadoOculto
+      ? ""
+      : pick("subtitulo", "es", heredado.rsvpSubtitulo),
+    rsvpSubtituloEn: encabezadoOculto
+      ? ""
+      : pick("subtitulo", "en", heredado.rsvpSubtituloEn),
+    rsvpTelefonoTitulo: pick(
+      "telefonoTitulo",
+      "es",
+      heredado.rsvpTelefonoTitulo,
+    ),
+    rsvpTelefonoTituloEn: pick(
+      "telefonoTitulo",
+      "en",
+      heredado.rsvpTelefonoTituloEn,
+    ),
+    deadlineText:
+      (textos.deadline?.es?.trim() ? textos.deadline.es : null) ??
+      deadlineCalculadoEs ??
+      undefined,
+    deadlineTextEn:
+      (textos.deadline?.en?.trim() ? textos.deadline.en : null) ??
+      deadlineCalculadoEn ??
+      undefined,
+  };
+}
+
 /**
  * Props de encabezado + textos para DynamicRsvpForm desde los datos del STD.
  * Prioridad: texto del STD > heredado de la invitación vinculada > default
@@ -311,39 +383,47 @@ export function rsvpPropsDesdeStd(
   deadlineCalculadoEs: string | null | undefined,
   deadlineCalculadoEn: string | null | undefined,
 ) {
-  const textos = parseRsvpTextos(data.rsvpTextosJson);
-  const pick = (
-    key: RsvpTextoKey,
-    lang: "es" | "en",
-    heredado: string | null | undefined,
-  ): string | null | undefined => {
-    const custom = textos[key]?.[lang];
-    if (custom && custom.trim()) return custom;
-    return heredado;
-  };
-  return {
-    textos,
-    rsvpTitulo: pick("titulo", "es", data.eventoRsvpTitulo),
-    rsvpTituloEn: pick("titulo", "en", data.eventoRsvpTituloEn),
-    rsvpSubtitulo: pick("subtitulo", "es", data.eventoRsvpSubtitulo),
-    rsvpSubtituloEn: pick("subtitulo", "en", data.eventoRsvpSubtituloEn),
-    rsvpTelefonoTitulo: pick(
-      "telefonoTitulo",
-      "es",
-      data.eventoRsvpTelefonoTitulo,
-    ),
-    rsvpTelefonoTituloEn: pick(
-      "telefonoTitulo",
-      "en",
-      data.eventoRsvpTelefonoTituloEn,
-    ),
-    deadlineText:
-      (textos.deadline?.es?.trim() ? textos.deadline.es : null) ??
-      deadlineCalculadoEs ??
-      undefined,
-    deadlineTextEn:
-      (textos.deadline?.en?.trim() ? textos.deadline.en : null) ??
-      deadlineCalculadoEn ??
-      undefined,
-  };
+  return rsvpPropsBase(
+    parseRsvpTextos(data.rsvpTextosJson),
+    {
+      rsvpTitulo: data.eventoRsvpTitulo,
+      rsvpTituloEn: data.eventoRsvpTituloEn,
+      rsvpSubtitulo: data.eventoRsvpSubtitulo,
+      rsvpSubtituloEn: data.eventoRsvpSubtituloEn,
+      rsvpTelefonoTitulo: data.eventoRsvpTelefonoTitulo,
+      rsvpTelefonoTituloEn: data.eventoRsvpTelefonoTituloEn,
+    },
+    deadlineCalculadoEs,
+    deadlineCalculadoEn,
+    false,
+  );
+}
+
+/**
+ * Props de encabezado + textos para DynamicRsvpForm desde la invitación
+ * (regla RSVP extendida a invitaciones). Los overrides viven en
+ * configPlantilla.rsvpTextosJson (editor Sección 4, bajo el botón).
+ * Prioridad: texto del editor de textos > campos actuales del evento
+ * (rsvpTitulo, rsvpSubtitulo, rsvpTelefonoTitulo, frase de fecha límite)
+ * > default del formulario.
+ *
+ * `encabezadoOculto` es para los templates cuya tarjeta ya dice "RSVP"
+ * (Gatsby, Gypsy Burgundy): título/subtítulo se quedan ocultos como hoy
+ * y solo aplican los textos del cuerpo del formulario.
+ */
+export function rsvpPropsDesdeInvitacion(
+  data: RsvpEncabezadoHeredado & {
+    configPlantilla?: Record<string, any> | null;
+  },
+  deadlineCalculadoEs: string | null | undefined,
+  deadlineCalculadoEn: string | null | undefined,
+  opts?: { encabezadoOculto?: boolean },
+) {
+  return rsvpPropsBase(
+    parseRsvpTextos(data.configPlantilla?.rsvpTextosJson),
+    data,
+    deadlineCalculadoEs,
+    deadlineCalculadoEn,
+    Boolean(opts?.encabezadoOculto),
+  );
 }

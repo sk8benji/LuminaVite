@@ -10,6 +10,7 @@ import {
 import confetti from "canvas-confetti";
 import { GATSBY_20S_ASSETS } from "@/lib/templates/gatsby20sAssets";
 import { fraseFechaLimiteRsvp } from "@/lib/fecha-limite";
+import { rsvpPropsDesdeInvitacion } from "@/lib/rsvp-textos";
 import { InvitationData } from "../invitation/InvitationMobileView";
 import { parseTemplateConfig, Gatsby20sConfig } from "@/types/templateConfigs";
 import { getMapDirectionsUrl } from "@/lib/maps";
@@ -1819,14 +1820,12 @@ export default function Gatsby20sTemplate({
                           telefonoWhatsapp={data.telefonoWhatsappRsvp}
                           primaryColor="#C5A059"
                           accentBgColor="bg-[#0e0e0e]"
-                          deadlineText={fraseFechaLimiteRsvp(data, "es") ?? undefined}
-                          deadlineTextEn={fraseFechaLimiteRsvp(data, "en") ?? undefined}
-                          rsvpTitulo=""
-                          rsvpTituloEn=""
-                          rsvpSubtitulo=""
-                          rsvpSubtituloEn=""
-                          rsvpTelefonoTitulo={data.rsvpTelefonoTitulo}
-                          rsvpTelefonoTituloEn={data.rsvpTelefonoTituloEn}
+                          {...rsvpPropsDesdeInvitacion(
+                            data,
+                            fraseFechaLimiteRsvp(data, "es"),
+                            fraseFechaLimiteRsvp(data, "en"),
+                            { encabezadoOculto: true },
+                          )}
                           lang={idioma === "EN" ? "en" : "es"}
                           permiteSms={data.permiteSms}
                           tipoPlan={data.tipoPlan}

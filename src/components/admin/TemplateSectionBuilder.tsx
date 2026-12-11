@@ -36,6 +36,7 @@ import { SECCIONES_QUINCE_ROSADO, SeccionId, isSectionEnabledInEvent, seccionesS
 import { TEMPLATES, TemplateId } from "@/lib/templates";
 import { ELEGANT_ROSE_HITOS_DEFAULTS } from "@/lib/templates/elegantRoseAssets";
 import MiniaturaConMeta from "@/components/admin/MiniaturaConMeta";
+import RsvpTextosEditor from "@/components/dashboard/RsvpTextosEditor";
 
 // Hora 12h ("6:19 PM") <-> 24h ("18:19") para el input type="time" de la
 // hora de recepcion (se guarda en 12h, como la hora de la placa).
@@ -2333,6 +2334,31 @@ export default function TemplateSectionBuilder({
                       <p className="text-[11px] text-stone-500 mt-1">
                         Sin tocar = CONFIRMAR ANTICIPADAMENTE / CONFIRM EARLY RSVP. Vacío = se usa ese texto por defecto.
                       </p>
+                      {/* Todos los textos del formulario RSVP, ES y EN
+                          (regla 11 dic 2026): el formulario y la lista de
+                          invitados son los mismos; solo cambian los
+                          textos. Se guardan en configPlantilla. Solo en
+                          las plantillas con DynamicRsvpForm; en las demás
+                          (RsvpSection o formulario propio) estos textos
+                          aún no aplican y el editor no se muestra. */}
+                      {["ELEGANT_ROSE", "QUINCE_ROSADO", "GATSBY_20S", "GYPSY_BURGUNDY"].includes(
+                        (formData as any).estiloPlantilla,
+                      ) && (
+                      <div className="pt-2">
+                        <p className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                          Todos los textos del formulario RSVP
+                        </p>
+                        <RsvpTextosEditor
+                          value={(formData.configPlantilla as any)?.rsvpTextosJson ?? ""}
+                          descripcion="El formulario y la lista de invitados son los mismos de siempre; aquí solo cambias los textos visibles, en español e inglés. Vacío = texto de hoy. Si escribes el título, subtítulo, fecha límite o teléfono aquí, ese texto manda sobre los campos de arriba."
+                          onChange={(json) => {
+                            const cp = { ...((formData as any).configPlantilla || {}) };
+                            cp.rsvpTextosJson = json;
+                            updateField("configPlantilla", cp);
+                          }}
+                        />
+                      </div>
+                      )}
                     </div>
                   )}
 

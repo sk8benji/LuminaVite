@@ -20,6 +20,7 @@ import { sanitizeUrl } from "@/lib/url-safety";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 import { isSectionEnabledInEvent, type SeccionId } from "@/config/templateSections";
 import { formatFechaLimiteRsvp, fraseFechaLimiteRsvp } from "@/lib/fecha-limite";
+import { rsvpPropsDesdeInvitacion } from "@/lib/rsvp-textos";
 
 function WavyColumn({
   children,
@@ -368,6 +369,18 @@ export default function ElegantRoseTemplate({
   const rsvpEncabezadoGrandeTexto = isEn
     ? ((data.configPlantilla as any)?.rsvpEncabezadoGrandeEn ?? "RSVP")
     : ((data.configPlantilla as any)?.rsvpEncabezadoGrande ?? "RSVP");
+  // Textos del RSVP editables ES/EN (regla 11 dic 2026, editor Sec. 4):
+  // override > campos del evento > default. Sin tocar = lo de hoy. La
+  // frase de fecha límite de encima de la tarjeta usa el mismo texto
+  // resuelto que la tarjeta, para que no digan cosas distintas.
+  const rsvpProps = rsvpPropsDesdeInvitacion(
+    data,
+    fraseFechaLimiteRsvp(data, "es"),
+    fraseFechaLimiteRsvp(data, "en"),
+  );
+  const rsvpFechaLimiteTexto = isEn
+    ? rsvpProps.deadlineTextEn
+    : rsvpProps.deadlineText;
   // Dedicatoria final (Sec. 19): mensaje de agradecimiento al cierre.
   // Sin texto no se muestra nada (aunque el interruptor esté prendido);
   // EN vacío = usa el texto en español, como la dedicatoria (Sec. 3).
@@ -1559,9 +1572,9 @@ export default function ElegantRoseTemplate({
             </h2>
             )}
 
-            {fraseFechaLimiteRsvp(data, isEn ? "en" : "es") && (
+            {rsvpFechaLimiteTexto && (
               <p className="font-['Cinzel'] text-xs sm:text-[13px] tracking-widest uppercase text-white mb-6 font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
-                {fraseFechaLimiteRsvp(data, isEn ? "en" : "es")}
+                {rsvpFechaLimiteTexto}
               </p>
             )}
 
@@ -1577,14 +1590,7 @@ export default function ElegantRoseTemplate({
                 accentBgColor="bg-white/95"
                 botonTexto={(data.configPlantilla as any)?.rsvpBotonTexto}
                 botonTextoEn={(data.configPlantilla as any)?.rsvpBotonTextoEn}
-                deadlineText={fraseFechaLimiteRsvp(data, "es") ?? undefined}
-                deadlineTextEn={fraseFechaLimiteRsvp(data, "en") ?? undefined}
-                rsvpTitulo={data.rsvpTitulo}
-                rsvpTituloEn={data.rsvpTituloEn}
-                rsvpSubtitulo={data.rsvpSubtitulo}
-                rsvpSubtituloEn={data.rsvpSubtituloEn}
-                rsvpTelefonoTitulo={data.rsvpTelefonoTitulo}
-                rsvpTelefonoTituloEn={data.rsvpTelefonoTituloEn}
+                {...rsvpProps}
                 lang={lang}
                 permiteSms={data.permiteSms}
                 tipoPlan={data.tipoPlan}
