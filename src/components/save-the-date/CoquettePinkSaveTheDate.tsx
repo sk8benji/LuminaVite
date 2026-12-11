@@ -20,6 +20,12 @@ import { generateGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar-gener
 import DynamicRsvpForm from "@/components/invitation/DynamicRsvpForm";
 import { fraseFechaLimiteRsvp } from "@/lib/fecha-limite";
 import { TEXTOS_STD_DEFAULTS, conNombre, type TextoStdKey, type TextosStdData } from "@/lib/save-the-date-textos";
+import {
+  getSectionBgStyle,
+  getTypographyVars,
+  hasCustomBg,
+  resolveDespedidaBg,
+} from "@/lib/save-the-date-bg";
 
 export interface SaveTheDateProps {
   data: {
@@ -328,6 +334,19 @@ export default function CoquettePinkSaveTheDate({
   // El divisor es un solo campo, igual en ambos idiomas.
   const divisorGaleria = textoTitulo("divisorGaleria", "divisorGaleria");
   const despedida = textoTitulo("despedidaEs", "despedidaEn");
+  const despedidaLabel = textoTitulo("despedidaLabelEs", "despedidaLabelEn");
+  const volverArribaTxt = textoUi("volverArribaEs", "volverArribaEn");
+  const botonEnviarEs = data.botonEnviarEs || "CONFIRMAR ANTICIPADAMENTE";
+  const botonEnviarEn = data.botonEnviarEn || "CONFIRM EARLY RSVP";
+  const mostrarHero = data.mostrarHero !== "false";
+  const mostrarRsvp = data.mostrarRsvp !== "false";
+  const mostrarDespedida = data.mostrarDespedida !== "false";
+  const {
+    fotoUrl: despedidaFoto,
+    overlayColor: despedidaOverlayColor,
+    overlayOpacity: despedidaOpacity,
+    isGrayscale: despedidaBn,
+  } = resolveDespedidaBg(data, "#121013");
   const labelDias = textoUi("etiquetaDiasEs", "etiquetaDiasEn");
   const labelHoras = textoUi("etiquetaHorasEs", "etiquetaHorasEn");
   const labelMin = textoUi("etiquetaMinEs", "etiquetaMinEn");
@@ -355,11 +374,17 @@ export default function CoquettePinkSaveTheDate({
         sobreAbierto ? "pb-24" : "pb-0"
       }`}
       style={{
+        ...getTypographyVars(data),
         backgroundColor: sobreAbierto ? "#121013" : "#F9EEF0",
         overflowX: "clip",
         fontFamily: "'Cormorant Garamond', Georgia, serif",
       }}
     >
+      <style jsx>{`
+        h1 { font-size: calc(clamp(2.2rem, 6vw, 3.6rem) * var(--std-scale-title, 1)); }
+        h2 { font-size: calc(clamp(1.6rem, 4.5vw, 2.5rem) * var(--std-scale-title, 1)); }
+        h3 { font-size: calc(clamp(1.8rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
+      `}</style>
       {/* Selector Flotante de Idioma Superior Derecho (EN | ES, por defecto EN) */}
       <aside
         aria-label="Selector de idioma"
@@ -399,10 +424,18 @@ export default function CoquettePinkSaveTheDate({
       {/* ============================================================== */}
       {/* 1. PRIMERA SECCIÓN: HERO FULL-BLEED + SOBRE CERRADO / HERO REVELADO */}
       {/* ============================================================== */}
+      {(mostrarHero || !sobreAbierto) && (
       <section
         className={`relative h-[100dvh] max-h-[100dvh] flex flex-col items-center px-0 pt-0 pb-4 overflow-hidden ${
           tituloPosicion === "arriba" ? "justify-start" : tituloPosicion === "centro" ? "justify-center" : "justify-end"
         }`}
+        style={
+          !sobreAbierto && hasCustomBg(data.bgSobre, ["#4A1420"])
+            ? getSectionBgStyle(data.bgSobre, "#F9EEF0")
+            : sobreAbierto && hasCustomBg(data.bgHero, ["#43131E"])
+              ? getSectionBgStyle(data.bgHero, "#121013")
+              : undefined
+        }
       >
         {/* FOTO FULL-BLEED A PANTALLA COMPLETA */}
         <div className={`absolute inset-0 w-full ${sobreAbierto ? "h-full" : "h-[68svh] sm:h-[72svh]"} transition-all duration-1000 overflow-hidden z-0`}>
@@ -627,6 +660,7 @@ export default function CoquettePinkSaveTheDate({
           </div>
         )}
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 2. CONTENIDO COMPLETO REVELADO AL ABRIR EL SOBRE */}
@@ -646,9 +680,11 @@ export default function CoquettePinkSaveTheDate({
             return (
               <section
                 className="galeria-section relative w-full flex flex-col items-center py-12 sm:py-16 overflow-hidden"
-                style={{
-                  backgroundColor: "#121013",
-                }}
+                style={
+                  hasCustomBg(data.bgGaleria, ["#43131E"])
+                    ? getSectionBgStyle(data.bgGaleria, "#121013")
+                    : { backgroundColor: "#121013" }
+                }
               >
                 {/* HEADER: Corona blanca + Título ivory + subtítulo blush pink con flecha */}
                 <div className="w-full max-w-5xl mx-auto px-5 text-center mb-8 sm:mb-10 flex flex-col items-center">
@@ -771,7 +807,14 @@ export default function CoquettePinkSaveTheDate({
             {/* SECCIÓN 3: CALENDARIO (TARJETA IVORY FLOTANDO EN #121013) */}
             {/* ============================================================ */}
             {data.mostrarCalendario && (
-              <section className="flex flex-col items-center">
+              <section
+                className="flex flex-col items-center py-6 rounded-2xl"
+                style={
+                  hasCustomBg(data.bgCalendario, ["#43131E"])
+                    ? getSectionBgStyle(data.bgCalendario, "#121013")
+                    : undefined
+                }
+              >
                 {/* Título del calendario (como en Quince Rosado) + texto visible de fecha. */}
                 <div className="w-full text-center mb-4">
                   {tituloCalendario !== "" && (
@@ -945,7 +988,14 @@ export default function CoquettePinkSaveTheDate({
             {/* SECCIÓN ARREGLO: solo la foto, sin título (interlínea / separación de sección) */}
             {/* ============================================================ */}
             {data.mostrarArreglo !== false && data.arregloFotoUrl && (
-              <section className="w-full">
+              <section
+                className="w-full"
+                style={
+                  hasCustomBg(data.bgArreglo, ["#43131E"])
+                    ? getSectionBgStyle(data.bgArreglo, "#121013")
+                    : undefined
+                }
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={data.arregloFotoUrl} alt="" className="w-full h-auto block" />
               </section>
@@ -955,7 +1005,14 @@ export default function CoquettePinkSaveTheDate({
             {/* SECCIÓN CUENTA REGRESIVA (TEXTO IVORY SOBRE FONDO NEGRO #121013) */}
             {/* ============================================================ */}
             {data.mostrarContador && (
-              <section className="text-center pt-2 pb-2 space-y-4">
+              <section
+                className="text-center pt-2 pb-2 space-y-4 rounded-2xl"
+                style={
+                  hasCustomBg(data.bgContador, ["#43131E"])
+                    ? getSectionBgStyle(data.bgContador, "#121013")
+                    : undefined
+                }
+              >
                 <h3
                   className="text-4xl sm:text-5xl leading-tight"
                   style={{
@@ -1061,8 +1118,15 @@ export default function CoquettePinkSaveTheDate({
               Sin evento vinculado (demos) no se muestra nada. En la vista
               previa del editor se muestra con preview (sin enviar nada). */}
           {/* ============================================================ */}
-          {data.eventoSlug && (
-            <section className="w-full px-5 pt-2 pb-4">
+          {mostrarRsvp && data.eventoSlug && (
+            <section
+              className="w-full px-5 pt-2 pb-4 rounded-2xl"
+              style={
+                hasCustomBg(data.bgPreRsvp, ["#43131E"])
+                  ? getSectionBgStyle(data.bgPreRsvp, "#121013")
+                  : undefined
+              }
+            >
               <DynamicRsvpForm
                 slug={data.eventoSlug}
                 eventTitle={data.titulo}
@@ -1073,8 +1137,8 @@ export default function CoquettePinkSaveTheDate({
                 primaryColor="#C8A97E"
                 accentBgColor="bg-[#1E1C1D]"
                 temaOscuro
-                botonTexto="CONFIRMAR ANTICIPADAMENTE"
-                botonTextoEn="CONFIRM EARLY RSVP"
+                botonTexto={botonEnviarEs}
+                botonTextoEn={botonEnviarEn}
                 deadlineText={rsvpFechaLimiteEs ?? undefined}
                 deadlineTextEn={rsvpFechaLimiteEn ?? undefined}
                 rsvpTitulo={data.eventoRsvpTitulo}
@@ -1092,24 +1156,65 @@ export default function CoquettePinkSaveTheDate({
             </section>
           )}
 
+          {/* SECCIÓN 7 · DESPEDIDA + FOOTER */}
+          {mostrarDespedida && (
+            <section
+              className="relative w-full py-12 px-5 flex flex-col items-center text-center overflow-hidden rounded-2xl"
+              style={{ backgroundColor: despedidaOverlayColor }}
+            >
+              {despedidaFoto && (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={despedidaFoto}
+                    alt={nombreFestejada}
+                    className={`absolute inset-0 w-full h-full object-cover object-center ${
+                      despedidaBn ? "grayscale" : ""
+                    }`}
+                  />
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      backgroundColor: despedidaOverlayColor,
+                      opacity: despedidaOpacity,
+                    }}
+                  />
+                </>
+              )}
+              <div className="relative z-10 flex flex-col items-center">
+                <div
+                  className="w-12 h-px my-3"
+                  style={{ backgroundColor: "rgba(197, 160, 89, 0.7)" }}
+                />
+                {despedidaLabel && (
+                  <p className="text-xs uppercase tracking-[0.28em] text-[#FAF6F0]/85 mb-2">
+                    {despedidaLabel}
+                  </p>
+                )}
+                {despedida !== "" && (
+                  <p
+                    className="text-3xl sm:text-[2.1rem] leading-tight mb-6"
+                    style={{
+                      fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
+                      color: "#FAF6F0",
+                    }}
+                  >
+                    {despedida}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="mb-8 inline-flex items-center gap-2 px-6 py-2 rounded-full border border-[#FAF6F0]/70 bg-black/25 text-[10px] uppercase tracking-[0.24em] text-[#FAF6F0] hover:bg-white/15 transition cursor-pointer"
+                >
+                  ↑ {volverArribaTxt}
+                </button>
+              </div>
+            </section>
+          )}
+
           {/* Pie de página con Branding Elegante Click & Love */}
           <footer className="w-full pt-8 pb-12 px-5 flex flex-col items-center text-center">
-            <div
-              className="w-12 h-px my-3"
-              style={{ backgroundColor: "rgba(197, 160, 89, 0.7)" }}
-            />
-
-            {despedida !== "" && (
-              <p
-                className="text-3xl sm:text-[2.1rem] leading-tight mb-20"
-                style={{
-                  fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
-                  color: "#FAF6F0",
-                }}
-              >
-                {despedida}
-              </p>
-            )}
 
             <a
               href="https://clickandlove.app?utm_source=invitacion&utm_medium=footer"

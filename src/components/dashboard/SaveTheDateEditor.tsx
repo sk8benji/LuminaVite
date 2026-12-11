@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -635,20 +635,60 @@ export default function SaveTheDateEditor({
                 <option value="SAVE_OUR_DATE">Save Our Date (Borgoña & Lacre)</option>
               </select>
             </div>
-            <div className="flex items-center gap-2 flex-wrap mt-3">
-              <span className="text-xs font-bold text-stone-700 uppercase tracking-wider">Posición del título:</span>
-              <select
-                value={formData.tituloPosicion}
-                onChange={(e) => set({ tituloPosicion: e.target.value })}
-                className="px-4 py-2 rounded-xl border-2 border-amber-400 bg-white text-xs font-bold text-stone-900 focus:outline-none focus:border-[#7A002A]"
-              >
-                <option value="arriba">Arriba</option>
-                <option value="centro">Centro</option>
-                <option value="abajo">Abajo</option>
-              </select>
-              <span className="text-[11px] text-stone-500">
-                Dónde va el bloque &ldquo;Save the Date&rdquo; + nombre sobre la foto al abrir el sobre. Solo en Coquette Pink: en Quince Rosado el nombre va dentro de la tarjeta del sobre.
-              </span>
+            {esCoquette && (
+              <div className="flex items-center gap-2 flex-wrap mt-3">
+                <span className="text-xs font-bold text-stone-700 uppercase tracking-wider">Posición del título:</span>
+                <select
+                  value={formData.tituloPosicion}
+                  onChange={(e) => set({ tituloPosicion: e.target.value })}
+                  className="px-4 py-2 rounded-xl border-2 border-amber-400 bg-white text-xs font-bold text-stone-900 focus:outline-none focus:border-[#7A002A]"
+                >
+                  <option value="arriba">Arriba</option>
+                  <option value="centro">Centro</option>
+                  <option value="abajo">Abajo</option>
+                </select>
+                <span className="text-[11px] text-stone-500">
+                  Dónde va el bloque &ldquo;Save the Date&rdquo; + nombre sobre la foto al abrir el sobre.
+                </span>
+              </div>
+            )}
+          </Seccion>
+
+          <Seccion titulo="§0.5 · Tipografía Global" descripcion="Escala proporcional de títulos, subtítulos y textos para toda la plantilla." abiertoPorDefecto={false}>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {([
+                ["fontScaleTitulo", "Títulos / Nombres"],
+                ["fontScaleSubtitulo", "Subtítulos / Etiquetas"],
+                ["fontScaleTexto", "Textos / Botones"],
+              ] as const).map(([key, label]) => (
+                <div key={key} className="bg-stone-50 p-2.5 rounded-xl border border-stone-200">
+                  <label className="block text-[11px] font-bold text-stone-700 mb-1.5">{label}</label>
+                  <div className="grid grid-cols-4 gap-1">
+                    {([
+                      ["sm", "Chico"],
+                      ["md", "Normal"],
+                      ["lg", "Grande"],
+                      ["xl", "XL"],
+                    ] as const).map(([val, txt]) => {
+                      const active = (formData[key] || "md") === val;
+                      return (
+                        <button
+                          key={val}
+                          type="button"
+                          onClick={() => set({ [key]: val } as Partial<StdFormData>)}
+                          className={`py-1.5 rounded-lg text-[10px] font-bold transition cursor-pointer ${
+                            active
+                              ? "bg-[#7A002A] text-white shadow-xs"
+                              : "bg-white text-stone-700 border border-stone-200 hover:bg-stone-100"
+                          }`}
+                        >
+                          {txt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </Seccion>
 
@@ -672,19 +712,19 @@ export default function SaveTheDateEditor({
             </div>
           </Seccion>
 
-          {esSaveOurDate ? (
-            <>
-              <Seccion titulo="General · Enlace y Música" descripcion="URL pública, ciudad y canción de fondo.">
+              <Seccion titulo="General · Enlace y Música" descripcion="URL pública, ciudad, subtítulo y canción de fondo.">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <Campo
                     label="Enlace Personalizado (Slug) *"
                     value={formData.slug}
                     onChange={(v) => set({ slug: v })}
-                    placeholder="mi-save-our-date"
+                    placeholder="mi-save-the-date"
                     disabled={formData.slug === "demo"}
                     ayuda={"URL: /save-the-date/" + (formData.slug || "…")}
                   />
                   <Campo label="Ciudad / Ubicación" value={formData.ciudad} onChange={(v) => set({ ciudad: v })} placeholder="Ej. Los Angeles, California" />
+                  <Campo label="Subtítulo (ES)" value={formData.subtitulo} onChange={(v) => set({ subtitulo: v })} placeholder="Mis Quince Años" />
+                  <Campo label="Subtítulo (EN)" value={formData.subtituloEn} onChange={(v) => set({ subtituloEn: v })} placeholder="My Sweet Fifteen" />
                   <Campo label="Título de la Canción" value={formData.musicaTitulo} onChange={(v) => set({ musicaTitulo: v })} placeholder="Ej. A Thousand Years (Instrumental)" />
                   <Campo label="URL del Audio (MP3)" value={formData.musicaUrl} onChange={(v) => set({ musicaUrl: v })} placeholder="https://…" />
                 </div>
@@ -743,6 +783,32 @@ export default function SaveTheDateEditor({
                 <ParBilingue label="Subtítulo superior" esKey="subtituloSobreEs" enKey="subtituloSobreEn" formData={formData} set={set} titulo />
                 <ParBilingue label="Título principal del sobre" esKey="tituloSobreEs" enKey="tituloSobreEn" formData={formData} set={set} titulo />
                 <ParBilingue label="Texto inferior para abrir" esKey="abrirInvitacionEs" enKey="abrirInvitacionEn" formData={formData} set={set} />
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                    Foto Portada del Sobre (opcional)
+                  </label>
+                  {formData.fotoPortadaUrl ? (
+                    <div
+                      className="relative w-24 rounded-xl overflow-hidden border border-stone-200 cursor-pointer"
+                      onClick={() => setFotoAmpliada(formData.fotoPortadaUrl)}
+                    >
+                      <img src={formData.fotoPortadaUrl} alt="Portada Sobre" className="w-full aspect-[9/16] object-cover" />
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); set({ fotoPortadaUrl: "" }); }}
+                        className="absolute top-1.5 right-1.5 bg-black/50 text-white p-1 rounded-full hover:bg-red-600"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center h-24 border-2 border-dashed border-stone-300 rounded-xl cursor-pointer hover:border-[#7A002A] hover:bg-stone-50">
+                      <ImageIcon size={20} className="text-stone-400" />
+                      <span className="text-[11px] text-stone-500 mt-1">Subir foto portada</span>
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "fotoPortadaUrl")} />
+                    </label>
+                  )}
+                </div>
               </Seccion>
 
               {/* SECCIÓN 1: PRINCIPAL */}
@@ -780,6 +846,7 @@ export default function SaveTheDateEditor({
                 </div>
                 <Campo label="Nombre(s) *" value={formData.titulo} onChange={(v) => set({ titulo: v })} placeholder="Ej. Emma Johnson" />
                 <ParBilingue label="Título sobre el nombre" esKey="heroTituloEs" enKey="heroTituloEn" formData={formData} set={set} titulo />
+                <ParBilingue label="Botón / Texto ver detalles" esKey="verDetallesEs" enKey="verDetallesEn" formData={formData} set={set} />
                 <div>
                   <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
                     Foto Principal (Hero)
@@ -843,6 +910,14 @@ export default function SaveTheDateEditor({
                 </div>
                 <ParBilingue label="Título de la galería" esKey="galeriaTituloEs" enKey="galeriaTituloEn" formData={formData} set={set} titulo />
                 <ParBilingue label="Pista deslizar (cuando hay más de 2)" esKey="galeriaPistaEs" enKey="galeriaPistaEn" formData={formData} set={set} />
+                {!esSaveOurDate && (
+                  <Campo
+                    label="Divisor de galería (símbolo o texto)"
+                    value={formData.divisorGaleria}
+                    onChange={(v) => set({ divisorGaleria: v })}
+                    placeholder="♡"
+                  />
+                )}
                 <div>
                   <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
                     Fotos ({formData.galeriaFotosUrls.length})
@@ -927,6 +1002,10 @@ export default function SaveTheDateEditor({
                   onChange={(v) => set({ fechaEvento: v })}
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Campo label="Texto Visible de Fecha (ES)" value={formData.fechaTextoPersonalizada} onChange={(v) => set({ fechaTextoPersonalizada: v })} placeholder="Ej. Viernes 18 de Septiembre, 2026" />
+                  <Campo label="Texto Visible de Fecha (EN)" value={formData.fechaTextoPersonalizadaEn} onChange={(v) => set({ fechaTextoPersonalizadaEn: v })} placeholder="Ej. Friday, September 18, 2026" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <Campo label="Título Calendario (ES)" value={formData.tituloCalendarioEs} onChange={(v) => set({ tituloCalendarioEs: v })} placeholder="RESERVA LA FECHA" />
                   <Campo label="Título Calendario (EN)" value={formData.tituloCalendarioEn} onChange={(v) => set({ tituloCalendarioEn: v })} placeholder="SAVE OUR DATE" />
                 </div>
@@ -972,6 +1051,7 @@ export default function SaveTheDateEditor({
                   onChange={(v) => set({ telefonoWhatsapp: v })}
                   disabled={Boolean(eventoVinculado?.telefonoWhatsappRsvp)}
                 />
+                <ParBilingue label="Botón confirmar RSVP" esKey="botonEnviarEs" enKey="botonEnviarEn" formData={formData} set={set} />
               </Seccion>
 
               {/* SECCIÓN 5: ARREGLO */}
@@ -1196,351 +1276,6 @@ export default function SaveTheDateEditor({
                 <ParBilingue label="Texto o nombre en script" esKey="despedidaEs" enKey="despedidaEn" formData={formData} set={set} titulo />
                 <ParBilingue label="Botón volver arriba" esKey="volverArribaEs" enKey="volverArribaEn" formData={formData} set={set} />
               </Seccion>
-            </>
-          ) : (
-            <>
-          <Seccion titulo="§2 · Datos de la Festejada" descripcion="La fecha y la hora se editan en la sección Fecha.">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Campo label="Título / Festejada(s) *" value={formData.titulo} onChange={(v) => set({ titulo: v })} placeholder="Ej. Melissa Cardenas" />
-              <Campo
-                label="Enlace Personalizado (Slug) *"
-                value={formData.slug}
-                onChange={(v) => set({ slug: v })}
-                placeholder="melissa-cardenas"
-                disabled={formData.slug === "demo"}
-                ayuda={formData.slug === "demo" ? "El enlace del demo público no se puede cambiar." : "URL: /save-the-date/" + (formData.slug || "…")}
-              />
-              <Campo label="Subtítulo (ES)" value={formData.subtitulo} onChange={(v) => set({ subtitulo: v })} placeholder="Mis Quince Años" ayuda="Se muestra bajo el nombre (título y pie del hero)." />
-              <Campo label="Subtítulo (EN)" value={formData.subtituloEn} onChange={(v) => set({ subtituloEn: v })} placeholder="My Sweet Fifteen" ayuda="Vacío = se usa el subtítulo en español." />
-              <Campo
-                label="Texto Visible de Fecha (ES)"
-                value={formData.fechaTextoPersonalizada}
-                onChange={(v) => set({ fechaTextoPersonalizada: v })}
-                placeholder="Ej. Viernes 18 de Septiembre, 2026"
-                ayuda="Si tiene valor, se muestra bajo el título del calendario. Vacío = el calendario sigue igual que hoy."
-              />
-              <Campo
-                label="Texto Visible de Fecha (EN)"
-                value={formData.fechaTextoPersonalizadaEn}
-                onChange={(v) => set({ fechaTextoPersonalizadaEn: v })}
-                placeholder="Friday, September 18, 2026"
-                ayuda="Lo mismo que el anterior, en inglés."
-              />
-              <Campo label="Ciudad / Ubicación" value={formData.ciudad} onChange={(v) => set({ ciudad: v })} placeholder="Ej. Los Angeles, California" />
-            </div>
-          </Seccion>
-
-          <Seccion titulo="§3 · Fecha del Evento">
-            <Campo
-              label="Fecha y Hora del Evento *"
-              type="datetime-local"
-              value={formData.fechaEvento}
-              onChange={(v) => set({ fechaEvento: v })}
-              ayuda="La fecha mueve el calendario y el contador de la vista previa."
-            />
-          </Seccion>
-
-          <Seccion titulo="§4 · Música" descripcion="Audio que suena al abrir la invitación.">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Campo
-                label="Título de la Canción"
-                value={formData.musicaTitulo}
-                onChange={(v) => set({ musicaTitulo: v })}
-                placeholder="Ej. A Thousand Years (Instrumental)"
-                ayuda="Si tiene valor, se muestra bajo el reproductor. Vacío = nada cambia."
-              />
-              <Campo label="URL del Audio (MP3)" value={formData.musicaUrl} onChange={(v) => set({ musicaUrl: v })} placeholder="https://…" />
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <label className="flex items-center gap-2 px-4 py-2.5 bg-[#7A002A] text-white rounded-xl cursor-pointer text-xs font-bold hover:bg-[#5C001F] transition-colors">
-                <Upload size={14} />
-                {subiendoArchivo === "musicaUrl" ? "Subiendo..." : "Subir MP3"}
-                <input type="file" accept="audio/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "musicaUrl", true)} />
-              </label>
-              {formData.musicaUrl && (
-                <button
-                  onClick={() => toggleProbarAudio(formData.musicaUrl)}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-700 hover:bg-stone-50"
-                >
-                  {reproduciendoAudio ? <Square size={14} /> : <Play size={14} />}
-                  {reproduciendoAudio ? "Detener prueba" : "Probar Audio"}
-                </button>
-              )}
-            </div>
-          </Seccion>
-
-          <Seccion titulo="§5 · Fotos" descripcion="Portada del sobre, foto al abrirlo y galería (se ve en la vista previa). Clic en una foto para verla grande." abiertoPorDefecto={false}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-                  Foto de Portada (Sobre, 9:16)
-                </label>
-                {formData.fotoPortadaUrl ? (
-                  <div
-                    className="relative w-28 rounded-xl overflow-hidden border border-stone-200 cursor-pointer"
-                    onClick={() => setFotoAmpliada(formData.fotoPortadaUrl)}
-                    title="Clic para ver grande"
-                  >
-                    <img src={formData.fotoPortadaUrl} alt="Portada" className="w-full aspect-[9/16] object-cover" />
-                    <button
-                      onClick={(e) => { e.stopPropagation(); set({ fotoPortadaUrl: "" }); }}
-                      className="absolute top-2 right-2 bg-black/50 text-white p-1.5 rounded-full hover:bg-red-600"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ) : (
-                  <label className="flex flex-col items-center justify-center h-32 border-2 border-dashed border-stone-300 rounded-xl cursor-pointer hover:border-[#7A002A] hover:bg-stone-50">
-                    <ImageIcon size={24} className="text-stone-400" />
-                    <span className="text-[11px] text-stone-500 mt-1">Subir foto (9:16)</span>
-                    <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "fotoPortadaUrl")} />
-                  </label>
-                )}
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-                  Foto al Abrir el Sobre
-                </label>
-                {formData.fotoSobreAbiertoUrl ? (
-                  <div
-                    className="relative w-28 rounded-xl overflow-hidden border border-stone-200 cursor-pointer"
-                    onClick={() => setFotoAmpliada(formData.fotoSobreAbiertoUrl)}
-                    title="Clic para ver grande"
-                  >
-                    <img src={formData.fotoSobreAbiertoUrl} alt="Al abrir" className="w-full aspect-[9/16] object-cover" />
-                    <button
-                      onClick={(e) => { e.stopPropagation(); set({ fotoSobreAbiertoUrl: "" }); }}
-                      className="absolute top-2 right-2 bg-black/50 text-white p-1.5 rounded-full hover:bg-red-600"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ) : (
-                  <label className="flex flex-col items-center justify-center h-32 border-2 border-dashed border-stone-300 rounded-xl cursor-pointer hover:border-[#7A002A] hover:bg-stone-50">
-                    <ImageIcon size={24} className="text-stone-400" />
-                    <span className="text-[11px] text-stone-500 mt-1">Subir foto del sobre abierto</span>
-                    <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "fotoSobreAbiertoUrl")} />
-                  </label>
-                )}
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-                Galería de Fotos ({formData.galeriaFotosUrls.length})
-              </label>
-              <div className="flex flex-wrap gap-2.5">
-                {formData.galeriaFotosUrls.map((url, idx) => (
-                  <div key={idx} className="relative w-28 h-28 shrink-0">
-                    <img src={url} alt={`Galería ${idx + 1}`} className="w-full h-full object-cover rounded-xl border border-stone-200" />
-                    <div className="absolute bottom-1 right-1 flex gap-1">
-                      <button
-                        onClick={() => {
-                          setFormData((prev) => {
-                            const nuevas = [...prev.galeriaFotosUrls];
-                            nuevas.splice(idx, 1);
-                            return { ...prev, galeriaFotosUrls: nuevas };
-                          });
-                          setCambiosSinGuardar(true);
-                        }}
-                        className="bg-black/60 text-white p-1 rounded-full hover:bg-red-600"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                      <label className="bg-black/60 text-white p-1 rounded-full hover:bg-[#7A002A] cursor-pointer">
-                        <RefreshCw size={13} />
-                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, `galeria-${idx}`)} />
-                      </label>
-                    </div>
-                  </div>
-                ))}
-                <label className="w-28 h-28 flex flex-col items-center justify-center border-2 border-dashed border-stone-300 rounded-xl cursor-pointer hover:border-[#7A002A] hover:bg-stone-50 text-stone-500">
-                  <Plus size={20} />
-                  <span className="text-[11px] font-bold mt-1">Agregar foto</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => handleSubirArchivo(e, `galeria-${formData.galeriaFotosUrls.length}`)}
-                  />
-                </label>
-              </div>
-              <p className="text-[11px] text-stone-500 mt-2">
-                Si una foto no tiene URL, se guarda como espacio vacío y no aparece. Edítala con el ícono de actualizar.
-              </p>
-            </div>
-          </Seccion>
-
-          <Seccion titulo="§6 · RSVP" descripcion="El STD ya no tiene formulario propio: muestra el mismo RSVP de la invitación principal, con su lista de invitados. El teléfono también se toma de la invitación.">
-            {eventoVinculado?.telefonoWhatsappRsvp ? (
-              <div>
-                <label className="text-[11px] font-bold text-stone-700">Teléfono / WhatsApp para confirmar por teléfono</label>
-                <input
-                  type="text"
-                  value={eventoVinculado.telefonoWhatsappRsvp}
-                  disabled
-                  className="mt-2 w-full px-3 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-xs text-stone-500"
-                />
-                <p className="text-[11px] text-stone-500">Número de la invitación vinculada. Para cambiarlo, edítalo en la invitación.</p>
-              </div>
-            ) : (
-              <Campo
-                label="Teléfono / WhatsApp para confirmar por teléfono"
-                value={formData.telefonoWhatsapp}
-                onChange={(v) => set({ telefonoWhatsapp: v })}
-                placeholder="1818..."
-                ayuda="Sin invitación vinculada (o sin número en ella): este número se muestra en el formulario RSVP para confirmar por teléfono (ej. 18185551234)."
-              />
-            )}
-          </Seccion>
-
-          <Seccion titulo="§7 · Títulos Bilingües" descripcion="Los títulos editables. Vacío = se oculta ese título." tono="rosa">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="bg-white p-3 rounded-xl border border-stone-200">
-                <label className="text-[11px] font-bold text-stone-700">📅 Título del Calendario <span className="font-medium text-stone-400 normal-case">(vacío lo oculta)</span></label>
-                <input type="text" value={formData.tituloCalendarioEs} onChange={(e) => set({ tituloCalendarioEs: e.target.value })} placeholder="RESERVA LA FECHA" className="mt-2 w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs" />
-                <input type="text" value={formData.tituloCalendarioEn} onChange={(e) => set({ tituloCalendarioEn: e.target.value })} placeholder="SAVE THE DATE" className="mt-1.5 w-full px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-medium text-amber-900" />
-              </div>
-              <div className="bg-white p-3 rounded-xl border border-stone-200">
-                <label className="text-[11px] font-bold text-stone-700">⏰ Título del Contador <span className="font-medium text-stone-400 normal-case">(vacío lo oculta)</span></label>
-                <input type="text" value={formData.tituloContadorEs} onChange={(e) => set({ tituloContadorEs: e.target.value })} placeholder="Solo Faltan..." className="mt-2 w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs" />
-                <input type="text" value={formData.tituloContadorEn} onChange={(e) => set({ tituloContadorEn: e.target.value })} placeholder="Countdown..." className="mt-1.5 w-full px-3 py-1.5 rounded-lg border border-amber-200 text-xs font-medium text-amber-900" />
-              </div>
-            </div>
-          </Seccion>
-
-          <Seccion titulo="§8 · Textos de la Invitación (ES / EN)" descripcion="Todo lo que antes estaba fijo en el código. Vacío en un título = no aparece; vacío en una etiqueta o botón = vuelve el texto de hoy. Los campos de Coquette solo se ven en esa plantilla." tono="rosa" abiertoPorDefecto={false}>
-            <h3 className="text-xs font-bold text-stone-800 flex items-center gap-1.5"><Sparkles size={13} /> Sobre y hero</h3>
-            {TEXTOS_SOBRE_HERO.map((t) => (
-              <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} />
-            ))}
-            <GrupoPlegable titulo="Textos automáticos (música, contador, galería) — casi nunca se tocan">
-              <h3 className="text-xs font-bold text-stone-800 flex items-center gap-1.5"><Music size={13} /> Música y contador</h3>
-              {TEXTOS_MUSICA_CONTADOR.map((t) => (
-                <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} />
-              ))}
-              <h3 className="text-xs font-bold text-stone-800 pt-2">Galería (solo Coquette)</h3>
-              {TEXTOS_GALERIA_DESPEDIDA.filter((t) => t.es !== "despedidaEs").map((t) => (
-                <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} />
-              ))}
-            </GrupoPlegable>
-            <h3 className="text-xs font-bold text-stone-800 pt-2">Despedida (solo Coquette)</h3>
-            {TEXTOS_GALERIA_DESPEDIDA.filter((t) => t.es === "despedidaEs").map((t) => (
-              <ParBilingue key={t.es} label={t.label} esKey={t.es} enKey={t.en} formData={formData} set={set} titulo={t.titulo} />
-            ))}
-            <div className="bg-white p-3 rounded-xl border border-stone-200 space-y-2">
-              <label className="text-[11px] font-bold text-stone-700 block">
-                Divisor de la galería (solo Coquette) <span className="font-medium text-stone-400 normal-case">(vacío lo oculta — igual en los dos idiomas)</span>
-              </label>
-              <input
-                type="text"
-                value={formData.divisorGaleria}
-                onChange={(e) => set({ divisorGaleria: e.target.value })}
-                placeholder="SAVE THE DATE"
-                className="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs"
-              />
-            </div>
-            <h3 className="text-xs font-bold text-stone-800 pt-2">Calendario (descripción)</h3>
-            <ParBilingue
-              label="Descripción del evento de calendario"
-              esKey="descripcionCalendarioEs"
-              enKey="descripcionCalendarioEn"
-              formData={formData}
-              set={set}
-              ayuda="Es la descripción que se guarda en Google/Apple Calendar. Usa {nombre} para el nombre de la festejada."
-            />
-            <h3 className="text-xs font-bold text-stone-800 pt-2">Textos adicionales (Save Our Date)</h3>
-            <ParBilingue label="Subtítulo del sobre" esKey="subtituloSobreEs" enKey="subtituloSobreEn" formData={formData} set={set} titulo />
-            <ParBilingue label="Texto para abrir el sobre" esKey="abrirInvitacionEs" enKey="abrirInvitacionEn" formData={formData} set={set} />
-            <ParBilingue label="Invitación formal (sobre countdown)" esKey="invitacionFormalEs" enKey="invitacionFormalEn" formData={formData} set={set} />
-            <ParBilingue label="Botón compartir dirección" esKey="compartirDireccionEs" enKey="compartirDireccionEn" formData={formData} set={set} />
-            <ParBilingue label="Etiqueta superior de despedida" esKey="despedidaLabelEs" enKey="despedidaLabelEn" formData={formData} set={set} titulo />
-            <ParBilingue label="Botón volver arriba" esKey="volverArribaEs" enKey="volverArribaEn" formData={formData} set={set} />
-          </Seccion>
-
-          <Seccion titulo="§9 · Colores">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Campo label="Color del Sobre" type="color" value={formData.colorSobre} onChange={(v) => set({ colorSobre: v })} ayuda="Color de fondo del sobre de portada." />
-              <Campo label="Color del Sello" type="color" value={formData.colorSello} onChange={(v) => set({ colorSello: v })} ayuda="Color del sello de la invitación." />
-            </div>
-          </Seccion>
-
-          <Seccion titulo="§10 · Módulos" descripcion="Apaga o prende cada sección del Save the Date.">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {([
-                ["mostrarSobre", "Mostrar Sobre"],
-                ["mostrarGaleria", "Mostrar Galería de Fotos"],
-                ["mostrarContador", "Mostrar Cuenta Regresiva"],
-                ["mostrarCalendario", "Mostrar Calendario"],
-              ] as const).map(([key, label]) => (
-                <label key={key} className="flex items-center gap-2.5 bg-white px-3 py-2.5 rounded-xl border border-stone-200 cursor-pointer hover:border-[#7A002A]/40">
-                  <input
-                    type="checkbox"
-                    checked={formData[key]}
-                    onChange={(e) => set({ [key]: e.target.checked } as Partial<StdFormData>)}
-                    className="w-4 h-4 rounded accent-[#7A002A]"
-                  />
-                  <span className="text-xs font-bold text-stone-800">{label}</span>
-                </label>
-              ))}
-              {([
-                ["mostrarHero", "Mostrar Sección 1 (Principal / Hero)"],
-                ["mostrarDespedida", "Mostrar Sección 7 (Despedida)"],
-              ] as const).map(([key, label]) => (
-                <label key={key} className="flex items-center gap-2.5 bg-white px-3 py-2.5 rounded-xl border border-stone-200 cursor-pointer hover:border-[#7A002A]/40">
-                  <input
-                    type="checkbox"
-                    checked={formData[key] !== "false"}
-                    onChange={(e) => set({ [key]: e.target.checked ? "true" : "false" } as Partial<StdFormData>)}
-                    className="w-4 h-4 rounded accent-[#7A002A]"
-                  />
-                  <span className="text-xs font-bold text-stone-800">{label}</span>
-                </label>
-              ))}
-            </div>
-          </Seccion>
-
-          <Seccion titulo="§11 · Arreglo" descripcion="Foto divisora entre Reserva tu fecha y la Cuenta regresiva. Solo la imagen, sin título. Clic en la foto para verla grande." abiertoPorDefecto={false}>
-            <div>
-              <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-                Foto del Arreglo
-              </label>
-              {formData.arregloFotoUrl ? (
-                <div
-                  className="relative w-28 rounded-xl overflow-hidden border border-stone-200 cursor-pointer"
-                  onClick={() => setFotoAmpliada(formData.arregloFotoUrl)}
-                  title="Clic para ver grande"
-                >
-                  <img src={formData.arregloFotoUrl} alt="Arreglo" className="w-full aspect-[4/5] object-cover" />
-                  <button
-                    onClick={(e) => { e.stopPropagation(); set({ arregloFotoUrl: "" }); }}
-                    className="absolute top-2 right-2 bg-black/50 text-white p-1.5 rounded-full hover:bg-red-600"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              ) : (
-                <label className="flex flex-col items-center justify-center h-32 border-2 border-dashed border-stone-300 rounded-xl cursor-pointer hover:border-[#7A002A] hover:bg-stone-50">
-                  <ImageIcon size={24} className="text-stone-400" />
-                  <span className="text-[11px] text-stone-500 mt-1">Subir foto del arreglo</span>
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "arregloFotoUrl")} />
-                </label>
-              )}
-              <p className="text-[11px] text-stone-500 mt-2">
-                Por defecto sale la foto de flores. Si la quitas, la sección no se muestra hasta que subas otra.
-              </p>
-            </div>
-            <label className="flex items-center gap-2.5 bg-white px-3 py-2.5 rounded-xl border border-stone-200 cursor-pointer hover:border-[#7A002A]/40 mt-3">
-              <input
-                type="checkbox"
-                checked={formData.mostrarArreglo}
-                onChange={(e) => set({ mostrarArreglo: e.target.checked })}
-                className="w-4 h-4 rounded accent-[#7A002A]"
-              />
-              <span className="text-xs font-bold text-stone-800">Mostrar Arreglo</span>
-            </label>
-          </Seccion>
-            </>
-          )}
 
           <button
             onClick={handleGuardar}

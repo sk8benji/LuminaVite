@@ -134,6 +134,10 @@ export const TEXTOS_STD_DEFAULTS = {
   bgDespedidaColor: "#24161A",
   bgDespedidaOpacidad: "45",
   bgDespedidaBn: "false",
+  // Escala tipográfica global por plantilla ("sm" | "md" | "lg" | "xl")
+  fontScaleTitulo: "md",
+  fontScaleSubtitulo: "md",
+  fontScaleTexto: "md",
 } as const;
 
 export type TextoStdKey = keyof typeof TEXTOS_STD_DEFAULTS;

@@ -19,6 +19,11 @@ import {
   type TextoStdKey,
   type TextosStdData,
 } from "@/lib/save-the-date-textos";
+import {
+  getSectionBgStyle,
+  getTypographyVars,
+  resolveDespedidaBg,
+} from "@/lib/save-the-date-bg";
 
 export interface SaveOurDateProps {
   data: {
@@ -75,25 +80,7 @@ export interface SaveOurDateProps {
   preview?: boolean;
 }
 
-/** Convierte un valor de fondo (color hex o URL de imagen) a estilo CSS. */
-function getSectionBackgroundStyle(
-  bgValue: string | null | undefined,
-  fallbackColor: string
-): React.CSSProperties {
-  const val = (bgValue || "").trim();
-  if (!val) {
-    return { backgroundColor: fallbackColor };
-  }
-  if (val.startsWith("http") || val.startsWith("/") || val.startsWith("data:")) {
-    return {
-      backgroundColor: fallbackColor,
-      backgroundImage: `linear-gradient(rgba(45, 10, 18, 0.55), rgba(45, 10, 18, 0.55)), url('${val}')`,
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-    };
-  }
-  return { backgroundColor: val };
-}
+const getSectionBackgroundStyle = getSectionBgStyle;
 
 export default function SaveOurDateSaveTheDate({
   data,
@@ -319,35 +306,27 @@ export default function SaveOurDateSaveTheDate({
     : "#43131E";
   const joinUsTxt =
     idioma === "EN" ? tituloOpc("heroTituloEn") : tituloOpc("heroTituloEs");
-  const bgDespedidaVal = (data.bgDespedida || "").trim();
-  const isBgDespedidaImg =
-    bgDespedidaVal.startsWith("http") ||
-    bgDespedidaVal.startsWith("/") ||
-    bgDespedidaVal.startsWith("data:");
-  const isLegacyHexInImg =
-    !isBgDespedidaImg && /^#[0-9a-fA-F]{3,8}$/.test(bgDespedidaVal);
-  const despedidaFoto = isBgDespedidaImg ? bgDespedidaVal : "";
-  const despedidaOverlayColor =
-    (data.bgDespedidaColor || "").trim() ||
-    (isLegacyHexInImg ? bgDespedidaVal : "#24161A");
-  const parsedDespedidaOpacidad = Number(
-    data.bgDespedidaOpacidad ?? TEXTOS_STD_DEFAULTS.bgDespedidaOpacidad
-  );
-  const despedidaOpacity =
-    Math.min(
-      100,
-      Math.max(0, Number.isFinite(parsedDespedidaOpacidad) ? parsedDespedidaOpacidad : 45)
-    ) / 100;
-  const despedidaBn = data.bgDespedidaBn === "true";
+  const {
+    fotoUrl: despedidaFoto,
+    overlayColor: despedidaOverlayColor,
+    overlayOpacity: despedidaOpacity,
+    isGrayscale: despedidaBn,
+  } = resolveDespedidaBg(data, "#24161A");
 
   return (
     <div
       className="min-h-screen text-[#FAF6F0] antialiased relative overflow-x-clip selection:bg-[#C5A059] selection:text-[#1A090D]"
       style={{
+        ...getTypographyVars(data),
         backgroundColor: "#43131E",
         fontFamily: "'Cormorant Garamond', Georgia, serif",
       }}
     >
+      {/* Escala tipográfica global */}
+      <style jsx>{`
+        .min-h-screen h1 { font-size: calc(clamp(2.5rem, 6vw, 3.75rem) * var(--std-scale-title, 1)); }
+        .min-h-screen h2 { font-size: calc(clamp(1.85rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
+      `}</style>
       {/* Fuentes locales de Save Our Date */}
       <style jsx global>{`
         @font-face {

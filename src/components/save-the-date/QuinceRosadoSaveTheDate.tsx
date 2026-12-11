@@ -22,6 +22,12 @@ import { generateGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar-gener
 import DynamicRsvpForm from "@/components/invitation/DynamicRsvpForm";
 import { fraseFechaLimiteRsvp } from "@/lib/fecha-limite";
 import { TEXTOS_STD_DEFAULTS, conNombre, type TextoStdKey, type TextosStdData } from "@/lib/save-the-date-textos";
+import {
+  getSectionBgStyle,
+  getTypographyVars,
+  hasCustomBg,
+  resolveDespedidaBg,
+} from "@/lib/save-the-date-bg";
 
 export interface SaveTheDateProps {
   data: {
@@ -261,6 +267,18 @@ export default function QuinceRosadoSaveTheDate({
 
   const tituloSobre = textoTitulo("tituloSobreEs", "tituloSobreEn");
   const verDetalles = textoUi("verDetallesEs", "verDetallesEn");
+  const despedida = textoTitulo("despedidaEs", "despedidaEn");
+  const despedidaLabel = textoTitulo("despedidaLabelEs", "despedidaLabelEn");
+  const volverArribaTxt = textoUi("volverArribaEs", "volverArribaEn");
+  const mostrarHero = data.mostrarHero !== "false";
+  const mostrarRsvp = data.mostrarRsvp !== "false";
+  const mostrarDespedida = data.mostrarDespedida !== "false";
+  const {
+    fotoUrl: despedidaFoto,
+    overlayColor: despedidaOverlayColor,
+    overlayOpacity: despedidaOpacity,
+    isGrayscale: despedidaBn,
+  } = resolveDespedidaBg(data, "#3E2723");
   const musicaPresiona = textoUi("musicaPresionaEs", "musicaPresionaEn");
   const musicaSonando = textoUi("musicaSonandoEs", "musicaSonandoEn");
   const labelDias = textoUi("etiquetaDiasEs", "etiquetaDiasEn");
@@ -288,6 +306,7 @@ export default function QuinceRosadoSaveTheDate({
     <div
       className="min-h-screen text-[#2C1F1B] font-sans antialiased relative overflow-x-clip overflow-y-visible selection:bg-[#7A002A] selection:text-white pb-20"
       style={{
+        ...getTypographyVars(data),
         backgroundImage: "url('/assets/save-the-date/background.webp')",
         backgroundSize: "cover",
         backgroundPosition: "center",
@@ -295,6 +314,11 @@ export default function QuinceRosadoSaveTheDate({
         overflowX: "clip",
       }}
     >
+      <style jsx>{`
+        h1 { font-size: calc(clamp(2.2rem, 6vw, 3.5rem) * var(--std-scale-title, 1)); }
+        h2 { font-size: calc(clamp(1.3rem, 4vw, 2.2rem) * var(--std-scale-title, 1)); }
+        h3 { font-size: calc(clamp(1.8rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
+      `}</style>
       {/* Selector Flotante de Idioma Superior Derecho (EN | ES, por defecto EN) */}
       <aside
         aria-label="Selector de idioma"
@@ -337,7 +361,17 @@ export default function QuinceRosadoSaveTheDate({
       {/* ============================================================== */}
       {/* 1. PRIMERA SECCIÓN: FOTO DE LA QUINCEAÑERA (60svh) + SOBRE COMPACTO (78%) */}
       {/* ============================================================== */}
-      <section className="relative h-[100dvh] max-h-[100dvh] flex flex-col justify-between items-center px-0 pt-0 pb-4 overflow-hidden">
+      {(mostrarHero || !sobreAbierto) && (
+      <section
+        className="relative h-[100dvh] max-h-[100dvh] flex flex-col justify-between items-center px-0 pt-0 pb-4 overflow-hidden"
+        style={
+          !sobreAbierto && hasCustomBg(data.bgSobre, ["#4A1420"])
+            ? getSectionBgStyle(data.bgSobre, "#F9EEF0")
+            : sobreAbierto && hasCustomBg(data.bgHero, ["#43131E"])
+              ? getSectionBgStyle(data.bgHero, "#2C1F1B")
+              : undefined
+        }
+      >
         {/* PARTE SUPERIOR: FOTO CON MÁS ALTURA (60svh) Y MÁSCARA AL 68% */}
         <div className="w-full max-w-md flex flex-col items-center relative pt-0">
           <div
@@ -487,6 +521,7 @@ export default function QuinceRosadoSaveTheDate({
           </div>
         </div>
       </section>
+      )}
 
       {/* ============================================================== */}
       {/* 2. CONTENIDO COMPLETO REVELADO AL ABRIR EL SOBRE */}
@@ -501,13 +536,22 @@ export default function QuinceRosadoSaveTheDate({
           {/* ============================================================ */}
           <section
             className="galeria-section relative w-full flex flex-col items-center overflow-visible"
-            style={{
-              paddingTop: "32px",
-              paddingBottom: "16px",
-              background:
-                "linear-gradient(180deg, rgba(235, 206, 209, 0.45) 0%, rgba(232, 198, 202, 0.75) 45%, rgba(235, 206, 209, 0.4) 85%, transparent 100%)",
-              borderTop: "1px solid rgba(197, 160, 89, 0.4)",
-            }}
+            style={
+              hasCustomBg(data.bgGaleria, ["#43131E"])
+                ? {
+                    ...getSectionBgStyle(data.bgGaleria, "#2C1F1B"),
+                    paddingTop: "32px",
+                    paddingBottom: "16px",
+                    borderTop: "1px solid rgba(197, 160, 89, 0.4)",
+                  }
+                : {
+                    paddingTop: "32px",
+                    paddingBottom: "16px",
+                    background:
+                      "linear-gradient(180deg, rgba(235, 206, 209, 0.45) 0%, rgba(232, 198, 202, 0.75) 45%, rgba(235, 206, 209, 0.4) 85%, transparent 100%)",
+                    borderTop: "1px solid rgba(197, 160, 89, 0.4)",
+                  }
+            }
           >
             {/* 1. REPRODUCTOR DE MÚSICA SUPERIOR (JUSTO ENCIMA DE LA CORONA) */}
             {/* Sin musicaUrl no se muestra: antes el reproductor salía siempre aunque no hubiera audio. */}
@@ -698,7 +742,14 @@ export default function QuinceRosadoSaveTheDate({
             {/* SECCIÓN 3: CALENDARIO */}
             {/* ============================================================ */}
             {data.mostrarCalendario && (
-              <section className="flex flex-col items-center">
+              <section
+                className="flex flex-col items-center py-4 rounded-2xl"
+                style={
+                  hasCustomBg(data.bgCalendario, ["#43131E"])
+                    ? getSectionBgStyle(data.bgCalendario, "#2C1F1B")
+                    : undefined
+                }
+              >
                 {/* 1. TÍTULO 'RESERVA LA FECHA' / 'SAVE THE DATE' FUERA Y ARRIBA DE CALENDARIO.PNG */}
                 <div className="w-full text-center mb-3 sm:mb-4">
                   <h2
@@ -837,7 +888,14 @@ export default function QuinceRosadoSaveTheDate({
             {/* SECCIÓN ARREGLO: solo la foto, sin título (interlínea / separación de sección) */}
             {/* ============================================================ */}
             {data.mostrarArreglo !== false && data.arregloFotoUrl && (
-              <section className="w-full">
+              <section
+                className="w-full"
+                style={
+                  hasCustomBg(data.bgArreglo, ["#43131E"])
+                    ? getSectionBgStyle(data.bgArreglo, "#2C1F1B")
+                    : undefined
+                }
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={data.arregloFotoUrl} alt="" className="w-full h-auto block" />
               </section>
@@ -848,7 +906,14 @@ export default function QuinceRosadoSaveTheDate({
             {/* 'Solo Faltan...' / 'Countdown...' en Great Vibes + números sobre satén champagne en #5c4538 */}
             {/* ============================================================ */}
             {data.mostrarContador && (
-              <section className="text-center pt-2 pb-2 space-y-3">
+              <section
+                className="text-center pt-2 pb-2 space-y-3 rounded-2xl"
+                style={
+                  hasCustomBg(data.bgContador, ["#43131E"])
+                    ? getSectionBgStyle(data.bgContador, "#2C1F1B")
+                    : undefined
+                }
+              >
                 <h3
                   className="text-4xl sm:text-5xl text-[#7A5C32] leading-tight"
                   style={{ fontFamily: "'Great Vibes', cursive" }}
@@ -903,8 +968,15 @@ export default function QuinceRosadoSaveTheDate({
               Sin evento vinculado (demos) no se muestra nada. En la vista
               previa del editor se muestra con preview (sin enviar nada). */}
           {/* ============================================================ */}
-          {data.eventoSlug && (
-            <section className="w-full px-5 pt-2 pb-4">
+          {mostrarRsvp && data.eventoSlug && (
+            <section
+              className="w-full px-5 pt-2 pb-4 rounded-2xl"
+              style={
+                hasCustomBg(data.bgPreRsvp, ["#43131E"])
+                  ? getSectionBgStyle(data.bgPreRsvp, "#2C1F1B")
+                  : undefined
+              }
+            >
               <DynamicRsvpForm
                 slug={data.eventoSlug}
                 eventTitle={data.titulo}
@@ -926,6 +998,56 @@ export default function QuinceRosadoSaveTheDate({
                 permitirConfirmacionTelefono={data.eventoPermitirTelefono !== false}
                 preview={preview}
               />
+            </section>
+          )}
+
+          {/* SECCIÓN 7 · DESPEDIDA */}
+          {mostrarDespedida && (
+            <section
+              className="relative w-full py-12 px-5 flex flex-col items-center text-center overflow-hidden mt-6 rounded-2xl"
+              style={{ backgroundColor: despedidaOverlayColor }}
+            >
+              {despedidaFoto && (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={despedidaFoto}
+                    alt={nombreFestejada}
+                    className={`absolute inset-0 w-full h-full object-cover object-center ${
+                      despedidaBn ? "grayscale" : ""
+                    }`}
+                  />
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      backgroundColor: despedidaOverlayColor,
+                      opacity: despedidaOpacity,
+                    }}
+                  />
+                </>
+              )}
+              <div className="relative z-10 flex flex-col items-center space-y-3">
+                {despedidaLabel && (
+                  <p className="text-xs uppercase tracking-[0.26em] text-[#FAF6F0]/90 font-medium">
+                    {despedidaLabel}
+                  </p>
+                )}
+                {despedida && (
+                  <p
+                    className="text-4xl sm:text-5xl text-[#FAF6F0] leading-tight"
+                    style={{ fontFamily: "'Great Vibes', cursive" }}
+                  >
+                    {despedida}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="mt-2 inline-flex items-center gap-2 px-6 py-2 rounded-full border border-[#FAF6F0]/75 bg-black/25 text-[10px] uppercase tracking-[0.24em] text-[#FAF6F0] hover:bg-white/15 transition cursor-pointer"
+                >
+                  ↑ {volverArribaTxt}
+                </button>
+              </div>
             </section>
           )}
 
