@@ -312,6 +312,12 @@ export default function SaveOurDateSaveTheDate({
     : "#43131E";
   const joinUsTxt =
     idioma === "EN" ? tituloOpc("heroTituloEn") : tituloOpc("heroTituloEs");
+  // Subtítulo bajo el nombre en el hero (como en Coquette y Quince Rosado):
+  // sale de subtitulo/subtituloEn del editor (sección General).
+  const subtituloTarjeta =
+    idioma === "EN"
+      ? data.subtituloEn || "MY SWEET FIFTEEN"
+      : data.subtitulo || "MIS XV AÑOS";
   const {
     fotoUrl: despedidaFoto,
     overlayColor: despedidaOverlayColor,
@@ -513,6 +519,12 @@ export default function SaveOurDateSaveTheDate({
                 >
                   {nombreFestejada}
                 </h1>
+                {/* Subtítulo bajo el nombre (como en las otras templates) */}
+                {subtituloTarjeta && (
+                  <p className="std-cat-subtitulo text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#FAF6F0]/90 font-medium pt-1">
+                    {subtituloTarjeta}
+                  </p>
+                )}
               </div>
             </section>
           )}
