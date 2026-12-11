@@ -2,6 +2,7 @@
 import { optimizarImagen } from "@/lib/optimize-image";
 import StdFontPicker from "./StdFontPicker";
 import StdColorPicker, { colorDefaultStd } from "./StdColorPicker";
+import RsvpTextosEditor from "./RsvpTextosEditor";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -414,6 +415,7 @@ export default function TemplatesManager() {
       colorTitulo: (editForm as any).colorTitulo || extra.colorTitulo || "",
       colorSubtitulo: (editForm as any).colorSubtitulo || extra.colorSubtitulo || "",
       colorTexto: (editForm as any).colorTexto || extra.colorTexto || "",
+      rsvpTextosJson: (editForm as any).rsvpTextosJson ?? extra.rsvpTextosJson ?? "",
       // Títulos bilingües configurables
       tituloCalendarioEs: (editForm as any).tituloCalendarioEs || extra.tituloCalendarioEs || "RESERVA LA FECHA",
       tituloCalendarioEn: (editForm as any).tituloCalendarioEn || extra.tituloCalendarioEn || "SAVE THE DATE",
@@ -1495,6 +1497,18 @@ export default function TemplatesManager() {
                             El STD muestra el mismo formulario RSVP de esa invitación (misma lista de invitados y mismo dashboard). Vacío = sin formulario.
                           </p>
                         </div>
+
+                        {/* Textos del RSVP editables (datos intactos) */}
+                        <RsvpTextosEditor
+                          value={(editForm as any).rsvpTextosJson ?? (editForm as any).configExtra?.rsvpTextosJson ?? ""}
+                          onChange={(json) => {
+                            setEditForm((prev: any) => ({
+                              ...prev,
+                              rsvpTextosJson: json,
+                              configExtra: { ...(prev.configExtra || {}), rsvpTextosJson: json },
+                            }));
+                          }}
+                        />
 
                         {/* Módulos On / Off */}
                         <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">

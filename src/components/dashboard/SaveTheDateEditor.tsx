@@ -26,6 +26,7 @@ import CoquettePinkSaveTheDate from "@/components/save-the-date/CoquettePinkSave
 import SaveOurDateSaveTheDate from "@/components/save-the-date/SaveOurDateSaveTheDate";
 import StdFontPicker from "./StdFontPicker";
 import StdColorPicker, { colorDefaultStd } from "./StdColorPicker";
+import RsvpTextosEditor from "./RsvpTextosEditor";
 import {
   ARREGLO_FOTO_DEFAULT,
   TEXTOS_STD_DEFAULTS,
@@ -1090,6 +1091,10 @@ export default function SaveTheDateEditor({
                   disabled={Boolean(eventoVinculado?.telefonoWhatsappRsvp)}
                 />
                 <ParBilingue label="Botón confirmar RSVP" esKey="botonEnviarEs" enKey="botonEnviarEn" formData={formData} set={set} />
+                <RsvpTextosEditor
+                  value={formData.rsvpTextosJson}
+                  onChange={(json) => set({ rsvpTextosJson: json })}
+                />
               </Seccion>
 
               {/* SECCIÓN 5: ARREGLO */}

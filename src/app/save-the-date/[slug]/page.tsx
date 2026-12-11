@@ -442,6 +442,8 @@ async function getSaveTheDateData(rawSlug: string) {
         colorTitulo: extra.colorTitulo || "",
         colorSubtitulo: extra.colorSubtitulo || "",
         colorTexto: extra.colorTexto || "",
+        // Textos editables del RSVP (JSON, "" = textos de hoy)
+        rsvpTextosJson: extra.rsvpTextosJson || "",
       };
     }
   } catch (mTplErr) {
