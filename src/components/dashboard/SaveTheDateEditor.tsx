@@ -119,7 +119,11 @@ export function stdItemAForm(item: StdEditorItem): StdFormData {
       item.tituloPosicion === "arriba" || item.tituloPosicion === "centro"
         ? item.tituloPosicion
         : "abajo",
-    arregloFotoUrl: item.arregloFotoUrl ?? ARREGLO_FOTO_DEFAULT,
+    arregloFotoUrl:
+      item.estiloPlantilla === "SAVE_OUR_DATE" &&
+      (!item.arregloFotoUrl || item.arregloFotoUrl === ARREGLO_FOTO_DEFAULT)
+        ? "/assets/save-the-date/save-our-date/arreglo-couple.jpg"
+        : (item.arregloFotoUrl ?? ARREGLO_FOTO_DEFAULT),
     mostrarArreglo: item.mostrarArreglo !== false,
     colorSobre: item.colorSobre || "#FFE8EE",
     colorSello: item.colorSello || "#D4AF37",
@@ -610,7 +614,20 @@ export default function SaveTheDateEditor({
               <span className="text-xs font-bold text-stone-700 uppercase tracking-wider">Plantilla:</span>
               <select
                 value={formData.estiloPlantilla}
-                onChange={(e) => set({ estiloPlantilla: e.target.value })}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (
+                    next === "SAVE_OUR_DATE" &&
+                    (!formData.arregloFotoUrl || formData.arregloFotoUrl === ARREGLO_FOTO_DEFAULT)
+                  ) {
+                    set({
+                      estiloPlantilla: next,
+                      arregloFotoUrl: "/assets/save-the-date/save-our-date/arreglo-couple.jpg",
+                    });
+                  } else {
+                    set({ estiloPlantilla: next });
+                  }
+                }}
                 className="px-4 py-2 rounded-xl border-2 border-amber-400 bg-white text-xs font-bold text-stone-900 focus:outline-none focus:border-[#7A002A]"
               >
                 <option value="QUINCE_ROSADO">Quince Rosado (Rosa Clásico)</option>
@@ -1013,6 +1030,29 @@ export default function SaveTheDateEditor({
                       <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "arregloFotoUrl")} />
                     </label>
                   )}
+                  <div className="mt-2.5">
+                    <p className="text-[11px] font-bold text-stone-600 mb-1.5">Elegir del folder de assets (Save Our Date):</p>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { url: "/assets/save-the-date/save-our-date/arreglo-couple.jpg", label: "Pareja B&N" },
+                        { url: "/assets/save-the-date/save-our-date/hero-couple.jpg", label: "Traje Borgoña" },
+                      ].map((preset) => (
+                        <button
+                          key={preset.url}
+                          type="button"
+                          onClick={() => set({ arregloFotoUrl: preset.url })}
+                          className={`relative w-16 rounded-lg overflow-hidden border-2 transition cursor-pointer ${
+                            formData.arregloFotoUrl === preset.url
+                              ? "border-[#7A002A] ring-2 ring-[#7A002A]/30"
+                              : "border-stone-200 hover:border-stone-400"
+                          }`}
+                          title={preset.label}
+                        >
+                          <img src={preset.url} alt={preset.label} className="w-full aspect-[4/5] object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </Seccion>
 

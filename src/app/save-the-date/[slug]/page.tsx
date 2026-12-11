@@ -128,12 +128,12 @@ export const DEMO_SAVE_OUR_DATE = {
   colorSobre: "#4A1420",
   colorSello: "#C5A059",
   tipoLetra: "Cormorant Garamond",
-  fotoPortadaUrl: "/assets/save-the-date/coquette-pink/main.jpg",
-  fotoSobreAbiertoUrl: "/assets/save-the-date/coquette-pink/main.jpg",
+  fotoPortadaUrl: "/assets/save-the-date/save-our-date/hero-couple.jpg",
+  fotoSobreAbiertoUrl: "/assets/save-the-date/save-our-date/hero-couple.jpg",
   galeriaFotosUrls: [
+    "/assets/save-the-date/save-our-date/hero-couple.jpg",
+    "/assets/save-the-date/save-our-date/arreglo-couple.jpg",
     "/assets/save-the-date/coquette-pink/save1.jpg",
-    "/assets/save-the-date/coquette-pink/save2.jpg",
-    "/assets/save-the-date/coquette-pink/save3.jpg",
   ],
   musicaUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
   musicaTitulo: "A Thousand Years (Instrumental)",
@@ -152,9 +152,10 @@ export const DEMO_SAVE_OUR_DATE = {
   tituloRsvpEn: "Early RSVP",
   preguntaRsvpEs: "¿Podrás Acompañarnos?",
   preguntaRsvpEn: "Will You Join Us?",
-  arregloFotoUrl: ARREGLO_FOTO_DEFAULT,
+  arregloFotoUrl: "/assets/save-the-date/save-our-date/arreglo-couple.jpg",
   mostrarArreglo: true,
   ...TEXTOS_STD_DEFAULTS,
+  bgDespedida: "/assets/save-the-date/save-our-date/arreglo-couple.jpg",
   fechaTextoPersonalizadaEn: "Saturday, Sep 20, 2029 · at Five in the Afternoon",
   tituloSobreEs: "Save Our Date",
   tituloSobreEn: "Save Our Date",
@@ -235,10 +236,17 @@ async function getSaveTheDateData(rawSlug: string) {
         })
         .catch(() => {});
 
+      const demoFallback =
+        item.estiloPlantilla === "SAVE_OUR_DATE"
+          ? DEMO_SAVE_OUR_DATE
+          : item.estiloPlantilla === "COQUETTE_PINK"
+            ? DEMO_COQUETTE_PINK
+            : DEMO_SAVE_THE_DATE;
+
       return {
         // Todos los textos configurables tal cual vienen de la DB ("" se
         // preserva: los templates lo usan para ocultar títulos). Las 9
-        // líneas explícitas de abajo mantienen su fallback || DEMO.
+        // líneas explícitas de abajo mantienen su fallback || demoFallback.
         ...titulos,
         slug: item.slug,
         titulo: item.titulo,
@@ -252,12 +260,16 @@ async function getSaveTheDateData(rawSlug: string) {
         colorSello: item.colorSello,
         tipoLetra: item.tipoLetra,
         fotoPortadaUrl: item.fotoPortadaUrl,
-        fotoSobreAbiertoUrl: fotoSobreAbierto || DEMO_SAVE_THE_DATE.fotoSobreAbiertoUrl,
-        arregloFotoUrl: arreglo.fotoUrl ?? ARREGLO_FOTO_DEFAULT,
+        fotoSobreAbiertoUrl: fotoSobreAbierto || demoFallback.fotoSobreAbiertoUrl,
+        arregloFotoUrl:
+          item.estiloPlantilla === "SAVE_OUR_DATE" &&
+          (!arreglo.fotoUrl || arreglo.fotoUrl === ARREGLO_FOTO_DEFAULT)
+            ? "/assets/save-the-date/save-our-date/arreglo-couple.jpg"
+            : (arreglo.fotoUrl ?? ARREGLO_FOTO_DEFAULT),
         mostrarArreglo: arreglo.mostrar,
         galeriaFotosUrls: Array.isArray(item.galeriaFotosUrls) && item.galeriaFotosUrls.length > 0
           ? item.galeriaFotosUrls
-          : DEMO_SAVE_THE_DATE.galeriaFotosUrls,
+          : demoFallback.galeriaFotosUrls,
         musicaUrl: item.musicaUrl,
         musicaTitulo: item.musicaTitulo,
         mostrarSobre: item.mostrarSobre,

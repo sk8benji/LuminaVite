@@ -142,7 +142,11 @@ export default function SaveOurDateSaveTheDate({
   const fotoHero =
     data.fotoSobreAbiertoUrl ||
     data.fotoPortadaUrl ||
-    "/assets/save-the-date/coquette-pink/main.jpg";
+    "/assets/save-the-date/save-our-date/hero-couple.jpg";
+  const arregloFoto =
+    data.arregloFotoUrl === "/assets/save-the-date/arreglo-flores.jpg"
+      ? "/assets/save-the-date/save-our-date/arreglo-couple.jpg"
+      : data.arregloFotoUrl;
 
   const txt = (key: TextoStdKey, vars = false) => {
     const raw = data[key];
@@ -267,20 +271,6 @@ export default function SaveOurDateSaveTheDate({
       ? txt("abrirInvitacionEn")
       : txt("abrirInvitacionEs");
 
-  const joinUsTxt =
-    idioma === "EN" ? tituloOpc("heroTituloEn") : tituloOpc("heroTituloEs");
-  const venueSubtitulo =
-    idioma === "EN"
-      ? data.subtituloEn || data.subtitulo || "Villa Serafina"
-      : data.subtitulo || "Villa Serafina";
-  const fechaTexto =
-    idioma === "EN"
-      ? data.fechaTextoPersonalizadaEn ||
-        data.fechaTextoPersonalizada ||
-        "Saturday, Sep 20, 2029 · at Five in the Afternoon"
-      : data.fechaTextoPersonalizada ||
-        "Sábado 20 de Septiembre, 2029 · 5:00 PM";
-
   const tituloGaleria =
     idioma === "EN"
       ? tituloOpc("galeriaTituloEn")
@@ -307,21 +297,6 @@ export default function SaveOurDateSaveTheDate({
       ? txt("compartirDireccionEn")
       : txt("compartirDireccionEs");
 
-  const tituloRsvp =
-    idioma === "EN"
-      ? data.tituloRsvpEn || "Early RSVP"
-      : data.tituloRsvpEs || "Confirmación Anticipada";
-  const preguntaRsvp =
-    idioma === "EN"
-      ? data.preguntaRsvpEn || "Will You Join Us?"
-      : data.preguntaRsvpEs || data.textoPreRsvp || "¿Podrás Acompañarnos?";
-  const mensajeRsvp =
-    idioma === "EN"
-      ? txt("mensajeEn")
-      : data.mensaje ||
-        data.textoPreRsvp ||
-        "Ayúdanos confirmando tu asistencia tentativa para apartar tu lugar con anticipación.";
-
   const despedidaLabel =
     idioma === "EN"
       ? tituloOpc("despedidaLabelEn")
@@ -335,6 +310,15 @@ export default function SaveOurDateSaveTheDate({
 
   const galeriaLista = (data.galeriaFotosUrls || []).filter(Boolean);
   const bgSobreVal = data.bgSobre || data.colorSobre || "#4A1420";
+  const isBgSobreImg =
+    bgSobreVal.startsWith("http") ||
+    bgSobreVal.startsWith("/") ||
+    bgSobreVal.startsWith("data:");
+  const heroFadeColor = /^#[0-9a-fA-F]{6}$/.test((data.bgHero || "").trim())
+    ? (data.bgHero as string).trim()
+    : "#43131E";
+  const joinUsTxt =
+    idioma === "EN" ? tituloOpc("heroTituloEn") : tituloOpc("heroTituloEs");
   const isBgDespedidaImg =
     (data.bgDespedida || "").startsWith("http") ||
     (data.bgDespedida || "").startsWith("/");
@@ -430,13 +414,15 @@ export default function SaveOurDateSaveTheDate({
           }`}
           style={getSectionBackgroundStyle(bgSobreVal, "#4A1420")}
         >
-          {/* Textura del sobre borgoña con hojas en relieve */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/save-the-date/save-our-date/26413083f92b9d5d85f5b40697d62401.png"
-            alt="Sobre Save Our Date"
-            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none opacity-95"
-          />
+          {/* Textura del sobre borgoña con hojas en relieve (se oculta si hay imagen custom en bgSobre) */}
+          {!isBgSobreImg && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src="/assets/save-the-date/save-our-date/26413083f92b9d5d85f5b40697d62401.png"
+              alt="Sobre Save Our Date"
+              className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none opacity-95"
+            />
+          )}
 
           <div className="relative z-10 w-full max-w-lg flex flex-col items-center text-center mt-14 sm:mt-20 space-y-5">
             {subtituloSobre && (
@@ -496,12 +482,11 @@ export default function SaveOurDateSaveTheDate({
                   alt={nombreFestejada}
                   className="w-full h-full object-cover object-[center_15%]"
                 />
-                {/* Viñeta suave inferior hacia el tono borgoña */}
+                {/* Viñeta suave inferior hacia el color de bgHero */}
                 <div
                   className="absolute inset-0 pointer-events-none"
                   style={{
-                    background:
-                      "linear-gradient(to bottom, rgba(20,5,9,0.15) 0%, rgba(20,5,9,0.08) 50%, rgba(67,19,30,0.85) 88%, #43131E 100%)",
+                    background: `linear-gradient(to bottom, rgba(20,5,9,0.15) 0%, rgba(20,5,9,0.08) 50%, ${heroFadeColor}D9 88%, ${heroFadeColor} 100%)`,
                   }}
                 />
               </div>
@@ -683,7 +668,7 @@ export default function SaveOurDateSaveTheDate({
           {/* ========================================================== */}
           {/* SECCIÓN 5: ARREGLO (FOTO DIVISORA)                         */}
           {/* ========================================================== */}
-          {data.mostrarArreglo !== false && data.arregloFotoUrl && (
+          {data.mostrarArreglo !== false && arregloFoto && (
             <section
               className="w-full py-10 px-6 flex justify-center border-t border-[#C5A059]/20"
               style={getSectionBackgroundStyle(data.bgArreglo, "#43131E")}
@@ -691,7 +676,7 @@ export default function SaveOurDateSaveTheDate({
               <div className="w-full max-w-[340px] rounded-2xl overflow-hidden border border-[#C5A059]/60 shadow-2xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={data.arregloFotoUrl}
+                  src={arregloFoto}
                   alt="Arreglo floral"
                   className="w-full aspect-[4/5] object-cover"
                 />
@@ -792,8 +777,8 @@ export default function SaveOurDateSaveTheDate({
                   telefonoWhatsapp={data.telefonoWhatsapp}
                   primaryColor="#6E1226"
                   accentBgColor="bg-[#FAF6F0]"
-                  botonTexto="CONFIRMAR ANTICIPADAMENTE"
-                  botonTextoEn="CONFIRM EARLY RSVP"
+                  botonTexto={txt("botonEnviarEs")}
+                  botonTextoEn={txt("botonEnviarEn")}
                   deadlineText={rsvpFechaLimiteEs ?? undefined}
                   deadlineTextEn={rsvpFechaLimiteEn ?? undefined}
                   rsvpTitulo={data.eventoRsvpTitulo}
