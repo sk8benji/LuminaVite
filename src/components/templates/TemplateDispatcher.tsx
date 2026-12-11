@@ -26,19 +26,21 @@ export default function TemplateDispatcher({
   data: InvitationData;
   skipIntro?: boolean;
 }) {
-  if (data.estiloPlantilla === "SAVE_OUR_DATE" || data.slug?.includes("save-our-date")) {
+  const estilo = data.estiloPlantilla as string | undefined;
+
+  if (estilo === "SAVE_OUR_DATE" || data.slug?.includes("save-our-date")) {
     return <SaveOurDateSaveTheDate data={data as any} skipIntro={skipIntro} />;
   }
 
   if (
-    data.estiloPlantilla === "SAVE_THE_DATE_COQUETTE_PINK" ||
-    data.estiloPlantilla === "COQUETTE_PINK" ||
+    estilo === "SAVE_THE_DATE_COQUETTE_PINK" ||
+    estilo === "COQUETTE_PINK" ||
     data.slug?.includes("coquette-pink")
   ) {
     return <CoquettePinkSaveTheDate data={data as any} skipIntro={skipIntro} />;
   }
 
-  if (data.estiloPlantilla === "SAVE_THE_DATE_QUINCE_ROSADO" || data.slug?.includes("save-the-date")) {
+  if (estilo === "SAVE_THE_DATE_QUINCE_ROSADO" || data.slug?.includes("save-the-date")) {
     return <QuinceRosadoSaveTheDate data={data as any} skipIntro={skipIntro} />;
   }
 
