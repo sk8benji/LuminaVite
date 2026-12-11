@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { QUINCE_ROSADO_ASSETS } from "@/lib/templates/quinceRosadoAssets";
 import { fraseFechaLimiteRsvp } from "@/lib/fecha-limite";
+import { rsvpPropsDesdeInvitacion } from "@/lib/rsvp-textos";
 import { getMapDirectionsUrl } from "@/lib/maps";
 import { InvitationData } from "../invitation/InvitationMobileView";
 import DynamicRsvpForm from "../invitation/DynamicRsvpForm";
@@ -923,14 +924,11 @@ export default function QuinceRosadoTemplate({
                   telefonoWhatsapp={data.telefonoWhatsappRsvp}
                   primaryColor="#7A002A"
                   accentBgColor="bg-white/95"
-                  deadlineText={fraseFechaLimiteRsvp(data, "es") ?? undefined}
-                  deadlineTextEn={fraseFechaLimiteRsvp(data, "en") ?? undefined}
-                  rsvpTitulo={data.rsvpTitulo}
-                  rsvpTituloEn={data.rsvpTituloEn}
-                  rsvpSubtitulo={data.rsvpSubtitulo}
-                  rsvpSubtituloEn={data.rsvpSubtituloEn}
-                  rsvpTelefonoTitulo={data.rsvpTelefonoTitulo}
-                  rsvpTelefonoTituloEn={data.rsvpTelefonoTituloEn}
+                  {...rsvpPropsDesdeInvitacion(
+                    data,
+                    fraseFechaLimiteRsvp(data, "es"),
+                    fraseFechaLimiteRsvp(data, "en"),
+                  )}
                   lang={currentLang}
                   permiteSms={data.permiteSms}
                   tipoPlan={data.tipoPlan}

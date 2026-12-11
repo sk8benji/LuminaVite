@@ -13,15 +13,19 @@ import {
 /**
  * Editor de textos del RSVP (regla 11 dic 2026): el formulario y los datos
  * son los mismos; todos los textos visibles se cambian aquí, ES y EN.
- * Vacío = texto de hoy. Se usa en el editor STD (Sección 4) y en el editor
- * de plantillas madre (Pre-RSVP & Módulos).
+ * Vacío = texto de hoy. Se usa en el editor STD (Sección 4), en el editor
+ * de plantillas madre (Pre-RSVP & Módulos) y en el editor de invitaciones
+ * (Sección 4 RSVP, bajo el texto del botón).
  */
 export default function RsvpTextosEditor({
   value,
   onChange,
+  descripcion,
 }: {
   value: string | null | undefined;
   onChange: (json: string) => void;
+  // Texto introductorio; sin pasar = el del STD (invitación vinculada).
+  descripcion?: string;
 }) {
   const overrides = parseRsvpTextos(value);
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>({
@@ -44,8 +48,8 @@ export default function RsvpTextosEditor({
   return (
     <div className="space-y-2">
       <p className="text-[11px] text-stone-500 leading-relaxed">
-        El formulario y la lista de invitados son los de la invitación
-        vinculada; aquí solo cambias los textos. Vacío = texto de hoy.
+        {descripcion ??
+          "El formulario y la lista de invitados son los de la invitación vinculada; aquí solo cambias los textos. Vacío = texto de hoy."}
         {personalizados > 0
           ? ` ${personalizados} texto${personalizados === 1 ? "" : "s"} personalizado${personalizados === 1 ? "" : "s"}.`
           : ""}
