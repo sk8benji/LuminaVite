@@ -1339,6 +1339,27 @@ export default function TemplatesManager() {
                           />
                         </div>
 
+                        <div className="space-y-1">
+                          <label className="text-xs font-semibold text-stone-700">Invitación vinculada (slug del evento):</label>
+                          <input
+                            type="text"
+                            placeholder="emma-and-lucas"
+                            value={(editForm as any).eventoSlug || (editForm as any).configExtra?.eventoSlug || ""}
+                            onChange={(e) => {
+                              const val = e.target.value.trim().toLowerCase();
+                              setEditForm((prev: any) => ({
+                                ...prev,
+                                eventoSlug: val,
+                                configExtra: { ...(prev.configExtra || {}), eventoSlug: val },
+                              }));
+                            }}
+                            className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-mono"
+                          />
+                          <p className="text-[11px] text-stone-500">
+                            El STD muestra el mismo formulario RSVP de esa invitación (misma lista de invitados y mismo dashboard). Vacío = sin formulario.
+                          </p>
+                        </div>
+
                         {/* Módulos On / Off */}
                         <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
                           <label className="block text-xs font-bold text-stone-800 uppercase tracking-wider">
