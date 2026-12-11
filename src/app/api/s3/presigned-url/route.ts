@@ -6,6 +6,7 @@ import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 // Límites de tamaño (bytes)
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB
 const MAX_AUDIO_BYTES = 50 * 1024 * 1024; // 50 MB
+const MAX_FONT_BYTES = 5 * 1024 * 1024; // 5 MB (fuentes de templates)
 
 export async function POST(req: NextRequest) {
   const limited = checkRateLimit(req, "presigned-url", RATE_LIMITS.presignedUrl);
@@ -38,12 +39,22 @@ export async function POST(req: NextRequest) {
       else if (["jpg", "jpeg"].includes(ext)) contentType = "image/jpeg";
       else if (["png"].includes(ext)) contentType = "image/png";
       else if (["webp"].includes(ext)) contentType = "image/webp";
+      else if (["woff2"].includes(ext)) contentType = "font/woff2";
+      else if (["woff"].includes(ext)) contentType = "font/woff";
+      else if (["ttf"].includes(ext)) contentType = "font/ttf";
+      else if (["otf"].includes(ext)) contentType = "font/otf";
     }
 
     const isAudio =
       Boolean(contentType && (contentType.startsWith("audio/") || contentType.includes("mpeg") || contentType.includes("mp3"))) ||
       ["mp3", "wav", "m4a", "aac", "ogg", "flac"].includes(ext) ||
       (typeof folder === "string" && folder.includes("audio"));
+
+    const isFont =
+      !isAudio &&
+      (Boolean(contentType && contentType.startsWith("font/")) ||
+        ["woff2", "woff", "ttf", "otf"].includes(ext) ||
+        (typeof folder === "string" && folder.includes("fonts")));
 
     // C5: SVG bloqueado — un SVG con JS embebido servido desde tu dominio es XSS almacenado
     const allowedImages = [
@@ -69,7 +80,31 @@ export async function POST(req: NextRequest) {
       "audio/flac",
     ];
 
-    if (isAudio) {
+    const allowedFonts = [
+      "font/woff2",
+      "font/woff",
+      "font/ttf",
+      "font/otf",
+      "application/font-woff2",
+      "application/font-woff",
+      "application/x-font-ttf",
+      "application/x-font-otf",
+    ];
+
+    if (isFont) {
+      if (!contentType || !allowedFonts.includes(contentType)) {
+        if (ext === "woff2") contentType = "font/woff2";
+        else if (ext === "woff") contentType = "font/woff";
+        else if (ext === "ttf") contentType = "font/ttf";
+        else if (ext === "otf") contentType = "font/otf";
+        else {
+          return NextResponse.json(
+            { error: "Formato de fuente no permitido. Usa WOFF2, WOFF, TTF u OTF." },
+            { status: 400 }
+          );
+        }
+      }
+    } else if (isAudio) {
       if (!contentType || !allowedAudio.includes(contentType)) {
         if (ext === "mp3") contentType = "audio/mpeg";
         else if (ext === "wav") contentType = "audio/wav";
@@ -92,7 +127,7 @@ export async function POST(req: NextRequest) {
     }
 
     // C5: límite de tamaño declarado por el cliente
-    const maxBytes = isAudio ? MAX_AUDIO_BYTES : MAX_IMAGE_BYTES;
+    const maxBytes = isFont ? MAX_FONT_BYTES : isAudio ? MAX_AUDIO_BYTES : MAX_IMAGE_BYTES;
     const declaredSize = Number(fileSize);
     if (!Number.isFinite(declaredSize) || declaredSize <= 0) {
       return NextResponse.json(
@@ -111,9 +146,11 @@ export async function POST(req: NextRequest) {
     const rawFolder = typeof folder === "string" ? folder.trim() : "";
     const safeFolder = /^[a-zA-Z0-9_-]+(\/[a-zA-Z0-9_-]+)*$/.test(rawFolder)
       ? rawFolder
-      : isAudio
-        ? "audio"
-        : "images";
+      : isFont
+        ? "fonts"
+        : isAudio
+          ? "audio"
+          : "images";
 
     const presignedData = await getPresignedUploadUrl(
       filename,

@@ -138,6 +138,13 @@ export const TEXTOS_STD_DEFAULTS = {
   fontScaleTitulo: "md",
   fontScaleSubtitulo: "md",
   fontScaleTexto: "md",
+  // Fuentes elegidas por plantilla ("" = la default del template, que nunca
+  // se borra). fuente*Url solo se llena cuando la fuente es subida (S3);
+  // las del catálogo de Google Fonts van sin URL. Ver src/lib/std-fonts.ts.
+  fuenteTitulo: "",
+  fuenteTituloUrl: "",
+  fuenteTexto: "",
+  fuenteTextoUrl: "",
 } as const;
 
 export type TextoStdKey = keyof typeof TEXTOS_STD_DEFAULTS;

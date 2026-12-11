@@ -24,6 +24,7 @@ import {
 import QuinceRosadoSaveTheDate from "@/components/save-the-date/QuinceRosadoSaveTheDate";
 import CoquettePinkSaveTheDate from "@/components/save-the-date/CoquettePinkSaveTheDate";
 import SaveOurDateSaveTheDate from "@/components/save-the-date/SaveOurDateSaveTheDate";
+import StdFontPicker from "./StdFontPicker";
 import {
   ARREGLO_FOTO_DEFAULT,
   TEXTOS_STD_DEFAULTS,
@@ -654,7 +655,23 @@ export default function SaveTheDateEditor({
             )}
           </Seccion>
 
-          <Seccion titulo="§0.5 · Tipografía Global" descripcion="Escala proporcional de títulos, subtítulos y textos para toda la plantilla." abiertoPorDefecto={false}>
+          <Seccion titulo="§0.5 · Tipografía Global" descripcion="Fuentes y escala proporcional de títulos, subtítulos y textos para toda la plantilla." abiertoPorDefecto={false}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-3">
+              <StdFontPicker
+                label="Fuente de títulos y nombres"
+                family={formData.fuenteTitulo || ""}
+                url={formData.fuenteTituloUrl || ""}
+                folder="save-the-date/fonts"
+                onChange={(family, url) => set({ fuenteTitulo: family, fuenteTituloUrl: url } as Partial<StdFormData>)}
+              />
+              <StdFontPicker
+                label="Fuente de textos y etiquetas"
+                family={formData.fuenteTexto || ""}
+                url={formData.fuenteTextoUrl || ""}
+                folder="save-the-date/fonts"
+                onChange={(family, url) => set({ fuenteTexto: family, fuenteTextoUrl: url } as Partial<StdFormData>)}
+              />
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {([
                 ["fontScaleTitulo", "Títulos / Nombres"],

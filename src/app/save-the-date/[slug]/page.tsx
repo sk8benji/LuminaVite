@@ -331,6 +331,41 @@ async function getSaveTheDateData(rawSlug: string) {
 
     if (masterTpl) {
       const extra = (masterTpl.configExtra as any) || {};
+      // Evento vinculado (opcional): el STD muestra el mismo formulario RSVP
+      // de la invitación principal (misma lista, mismo dashboard). El slug se
+      // guarda en configExtra.eventoSlug desde el editor de plantillas
+      // (TemplatesManager, sección RSVP). Sin evento vinculado no hay
+      // formulario, igual que un STD sin vincular en el editor STD.
+      let eventoVinculado: any = null;
+      const eventoSlugExtra =
+        typeof extra.eventoSlug === "string" ? extra.eventoSlug.trim().toLowerCase() : "";
+      if (eventoSlugExtra) {
+        try {
+          eventoVinculado = await prisma.evento.findUnique({
+            where: { slug: eventoSlugExtra },
+            select: {
+              slug: true,
+              telefonoWhatsappRsvp: true,
+              modalidadRsvp: true,
+              maxPasesPorInvitado: true,
+              permitirConfirmacionTelefono: true,
+              fechaLimiteRsvp: true,
+              rsvpFechaLimite: true,
+              rsvpFechaLimiteEn: true,
+              rsvpTitulo: true,
+              rsvpTituloEn: true,
+              rsvpSubtitulo: true,
+              rsvpSubtituloEn: true,
+              rsvpTelefonoTitulo: true,
+              rsvpTelefonoTituloEn: true,
+              ceremoniaMapUrl: true,
+              recepcionMapUrl: true,
+            },
+          });
+        } catch {
+          eventoVinculado = null;
+        }
+      }
       const galeria = extra.galeriaFotosUrls || [
         masterTpl.fotoInfanciaUrl,
         masterTpl.fotoActualUrl,
@@ -360,7 +395,30 @@ async function getSaveTheDateData(rawSlug: string) {
         mostrarCalendario: extra.mostrarCalendario !== undefined ? extra.mostrarCalendario : true,
         mostrarPreRsvp: extra.mostrarPreRsvp !== undefined ? extra.mostrarPreRsvp : true,
         textoPreRsvp: extra.textoPreRsvp || DEMO_SAVE_THE_DATE.textoPreRsvp,
-        telefonoWhatsapp: extra.telefonoWhatsapp || DEMO_SAVE_THE_DATE.telefonoWhatsapp,
+        // Teléfono para confirmar por teléfono: manda el de la invitación
+        // vinculada; el propio del STD solo es respaldo.
+        telefonoWhatsapp:
+          eventoVinculado?.telefonoWhatsappRsvp ||
+          extra.telefonoWhatsapp ||
+          DEMO_SAVE_THE_DATE.telefonoWhatsapp,
+        // Slug del evento vinculado: el STD muestra el mismo formulario
+        // RSVP de la invitación principal (sin evento no hay formulario).
+        eventoSlug: eventoVinculado?.slug ?? null,
+        // Ajustes RSVP del evento vinculado (lo que está en la invitación).
+        eventoModalidadRsvp: eventoVinculado?.modalidadRsvp ?? null,
+        eventoMaxPases: eventoVinculado?.maxPasesPorInvitado ?? null,
+        eventoPermitirTelefono: eventoVinculado?.permitirConfirmacionTelefono ?? null,
+        eventoFechaLimiteRsvp: eventoVinculado?.fechaLimiteRsvp ?? null,
+        eventoRsvpFechaLimite: eventoVinculado?.rsvpFechaLimite ?? null,
+        eventoRsvpFechaLimiteEn: eventoVinculado?.rsvpFechaLimiteEn ?? null,
+        eventoRsvpTitulo: eventoVinculado?.rsvpTitulo ?? null,
+        eventoRsvpTituloEn: eventoVinculado?.rsvpTituloEn ?? null,
+        eventoRsvpSubtitulo: eventoVinculado?.rsvpSubtitulo ?? null,
+        eventoRsvpSubtituloEn: eventoVinculado?.rsvpSubtituloEn ?? null,
+        eventoRsvpTelefonoTitulo: eventoVinculado?.rsvpTelefonoTitulo ?? null,
+        eventoRsvpTelefonoTituloEn: eventoVinculado?.rsvpTelefonoTituloEn ?? null,
+        eventoCeremoniaMapUrl: eventoVinculado?.ceremoniaMapUrl ?? null,
+        eventoRecepcionMapUrl: eventoVinculado?.recepcionMapUrl ?? null,
         tituloCalendarioEs: extra.tituloCalendarioEs || DEMO_SAVE_THE_DATE.tituloCalendarioEs,
         tituloCalendarioEn: extra.tituloCalendarioEn || DEMO_SAVE_THE_DATE.tituloCalendarioEn,
         tituloContadorEs: extra.tituloContadorEs || DEMO_SAVE_THE_DATE.tituloContadorEs,
@@ -370,6 +428,16 @@ async function getSaveTheDateData(rawSlug: string) {
         preguntaRsvpEs: extra.preguntaRsvpEs || extra.textoPreRsvp || DEMO_SAVE_THE_DATE.preguntaRsvpEs,
         preguntaRsvpEn: extra.preguntaRsvpEn || DEMO_SAVE_THE_DATE.preguntaRsvpEn,
         subtituloEn: extra.subtituloEn || DEMO_SAVE_THE_DATE.subtituloEn,
+        // Fuentes elegidas en el editor de plantillas ("" = default del
+        // template). Viajan en configExtra como el resto de textos.
+        fuenteTitulo: extra.fuenteTitulo || "",
+        fuenteTituloUrl: extra.fuenteTituloUrl || "",
+        fuenteTexto: extra.fuenteTexto || "",
+        fuenteTextoUrl: extra.fuenteTextoUrl || "",
+        // Escala tipográfica global (igual que los textos del STD normal)
+        fontScaleTitulo: extra.fontScaleTitulo || "md",
+        fontScaleSubtitulo: extra.fontScaleSubtitulo || "md",
+        fontScaleTexto: extra.fontScaleTexto || "md",
       };
     }
   } catch (mTplErr) {

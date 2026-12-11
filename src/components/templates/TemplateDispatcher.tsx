@@ -22,14 +22,19 @@ import GypsyBurgundyTemplate from "./GypsyBurgundyTemplate";
 export default function TemplateDispatcher({
   data,
   skipIntro = false,
+  // preview=true: el form RSVP del STD se muestra sin enviar nada (vista
+  // previa del editor). Solo lo pasan las previews del admin; las páginas
+  // públicas no.
+  preview = false,
 }: {
   data: InvitationData;
   skipIntro?: boolean;
+  preview?: boolean;
 }) {
   const estilo = data.estiloPlantilla as string | undefined;
 
   if (estilo === "SAVE_OUR_DATE" || data.slug?.includes("save-our-date")) {
-    return <SaveOurDateSaveTheDate data={data as any} skipIntro={skipIntro} />;
+    return <SaveOurDateSaveTheDate data={data as any} skipIntro={skipIntro} preview={preview} />;
   }
 
   if (
@@ -37,11 +42,11 @@ export default function TemplateDispatcher({
     estilo === "COQUETTE_PINK" ||
     data.slug?.includes("coquette-pink")
   ) {
-    return <CoquettePinkSaveTheDate data={data as any} skipIntro={skipIntro} />;
+    return <CoquettePinkSaveTheDate data={data as any} skipIntro={skipIntro} preview={preview} />;
   }
 
   if (estilo === "SAVE_THE_DATE_QUINCE_ROSADO" || data.slug?.includes("save-the-date")) {
-    return <QuinceRosadoSaveTheDate data={data as any} skipIntro={skipIntro} />;
+    return <QuinceRosadoSaveTheDate data={data as any} skipIntro={skipIntro} preview={preview} />;
   }
 
   switch (data.estiloPlantilla) {

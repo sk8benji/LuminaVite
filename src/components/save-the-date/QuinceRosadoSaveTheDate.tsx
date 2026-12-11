@@ -28,6 +28,7 @@ import {
   hasCustomBg,
   resolveDespedidaBg,
 } from "@/lib/save-the-date-bg";
+import { getFontCss, getFontVars } from "@/lib/std-fonts";
 
 export interface SaveTheDateProps {
   data: {
@@ -92,6 +93,8 @@ export default function QuinceRosadoSaveTheDate({
 }: SaveTheDateProps) {
   // Idioma activo (por defecto entra en inglés: 'EN')
   const [idioma, setIdioma] = useState<"EN" | "ES">("EN");
+  // Fuentes elegidas en el editor ("" = default del template)
+  const fontCss = getFontCss(data);
 
   // Estado del sobre (abierto o cerrado)
   const [sobreAbierto, setSobreAbierto] = useState(
@@ -307,6 +310,8 @@ export default function QuinceRosadoSaveTheDate({
       className="min-h-screen text-[#2C1F1B] font-sans antialiased relative overflow-x-clip overflow-y-visible selection:bg-[#7A002A] selection:text-white pb-20"
       style={{
         ...getTypographyVars(data),
+        ...getFontVars(data),
+        fontFamily: "var(--std-font-body, ui-sans-serif, system-ui, sans-serif)",
         backgroundImage: "url('/assets/save-the-date/background.webp')",
         backgroundSize: "cover",
         backgroundPosition: "center",
@@ -314,6 +319,10 @@ export default function QuinceRosadoSaveTheDate({
         overflowX: "clip",
       }}
     >
+      {/* Fuentes elegidas (Google Fonts / subidas); vacío = default del template */}
+      {fontCss ? (
+        <style dangerouslySetInnerHTML={{ __html: fontCss }} />
+      ) : null}
       <style jsx>{`
         h1 { font-size: calc(clamp(2.2rem, 6vw, 3.5rem) * var(--std-scale-title, 1)); }
         h2 { font-size: calc(clamp(1.3rem, 4vw, 2.2rem) * var(--std-scale-title, 1)); }
@@ -433,7 +442,7 @@ export default function QuinceRosadoSaveTheDate({
                 <h2
                   className="text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
                   style={{
-                    fontFamily: "'Great Vibes', cursive",
+                    fontFamily: "var(--std-font-title, 'Great Vibes', cursive)",
                     color: "#4a3b32",
                   }}
                 >
@@ -499,7 +508,7 @@ export default function QuinceRosadoSaveTheDate({
                   </span>
                   <span
                     className="text-2xl sm:text-3xl text-[#3E2723] font-normal leading-tight mt-1"
-                    style={{ fontFamily: "'Great Vibes', cursive" }}
+                    style={{ fontFamily: "var(--std-font-title, 'Great Vibes', cursive)" }}
                   >
                     {nombreFestejada}
                   </span>
@@ -656,7 +665,7 @@ export default function QuinceRosadoSaveTheDate({
               {/* Texto de llamada a la acción */}
               <p
                 className="mt-2.5 text-[11px] sm:text-xs uppercase tracking-[0.25em] font-semibold text-[#8C6B38] text-center"
-                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)" }}
               >
                 {reproduciendo ? musicaSonando : musicaPresiona}
               </p>
@@ -664,7 +673,7 @@ export default function QuinceRosadoSaveTheDate({
               {data.musicaTitulo && (
                 <p
                   className="mt-1 text-[11px] sm:text-xs italic text-[#8C6B38] text-center"
-                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                  style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)" }}
                 >
                   {data.musicaTitulo}
                 </p>
@@ -754,7 +763,7 @@ export default function QuinceRosadoSaveTheDate({
                 <div className="w-full text-center mb-3 sm:mb-4">
                   <h2
                     className="text-sm sm:text-base uppercase tracking-[0.22em] text-[#7A5C32] font-semibold"
-                    style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                    style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)" }}
                   >
                     {tituloCalendario}
                   </h2>
@@ -778,7 +787,7 @@ export default function QuinceRosadoSaveTheDate({
                   {/* Mes en Great Vibes (3.5rem, color #7a5c32) */}
                   <span
                     className="text-[3rem] sm:text-[3.5rem] leading-none text-[#7A5C32] block -mt-1"
-                    style={{ fontFamily: "'Great Vibes', cursive" }}
+                    style={{ fontFamily: "var(--std-font-title, 'Great Vibes', cursive)" }}
                   >
                     {nombreMes}
                   </span>
@@ -916,7 +925,7 @@ export default function QuinceRosadoSaveTheDate({
               >
                 <h3
                   className="text-4xl sm:text-5xl text-[#7A5C32] leading-tight"
-                  style={{ fontFamily: "'Great Vibes', cursive" }}
+                  style={{ fontFamily: "var(--std-font-title, 'Great Vibes', cursive)" }}
                 >
                   {tituloContador}
                 </h3>
@@ -968,7 +977,7 @@ export default function QuinceRosadoSaveTheDate({
               Sin evento vinculado (demos) no se muestra nada. En la vista
               previa del editor se muestra con preview (sin enviar nada). */}
           {/* ============================================================ */}
-          {mostrarRsvp && data.eventoSlug && (
+          {mostrarRsvp && (data.eventoSlug || preview) && (
             <section
               className="w-full px-5 pt-2 pb-4 rounded-2xl"
               style={
@@ -977,8 +986,18 @@ export default function QuinceRosadoSaveTheDate({
                   : undefined
               }
             >
+              {preview && !data.eventoSlug && (
+                <p
+                  className="text-center text-[11px] tracking-wide pb-3"
+                  style={{ color: "rgba(44, 31, 27, 0.55)" }}
+                >
+                  {idioma === "EN"
+                    ? "No invitation linked — the form will use the linked invitation's guest list once you link it."
+                    : "Sin invitación vinculada — el formulario usará la lista de la invitación cuando la vincules."}
+                </p>
+              )}
               <DynamicRsvpForm
-                slug={data.eventoSlug}
+                slug={data.eventoSlug || data.slug || "preview"}
                 eventTitle={data.titulo}
                 eventDate={data.fechaEvento}
                 ceremoniaMapUrl={data.eventoCeremoniaMapUrl}
@@ -1032,7 +1051,7 @@ export default function QuinceRosadoSaveTheDate({
                 {despedida && (
                   <p
                     className="text-4xl sm:text-5xl text-[#FAF6F0] leading-tight"
-                    style={{ fontFamily: "'Great Vibes', cursive" }}
+                    style={{ fontFamily: "var(--std-font-title, 'Great Vibes', cursive)" }}
                   >
                     {despedida}
                   </p>
