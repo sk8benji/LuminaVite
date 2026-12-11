@@ -131,6 +131,9 @@ export const TEXTOS_STD_DEFAULTS = {
   bgContador: "#43131E",
   bgPreRsvp: "#43131E",
   bgDespedida: "",
+  bgDespedidaColor: "#24161A",
+  bgDespedidaOpacidad: "45",
+  bgDespedidaBn: "false",
 } as const;
 
 export type TextoStdKey = keyof typeof TEXTOS_STD_DEFAULTS;

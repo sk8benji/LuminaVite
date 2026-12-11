@@ -319,12 +319,26 @@ export default function SaveOurDateSaveTheDate({
     : "#43131E";
   const joinUsTxt =
     idioma === "EN" ? tituloOpc("heroTituloEn") : tituloOpc("heroTituloEs");
+  const bgDespedidaVal = (data.bgDespedida || "").trim();
   const isBgDespedidaImg =
-    (data.bgDespedida || "").startsWith("http") ||
-    (data.bgDespedida || "").startsWith("/");
-  const despedidaFoto = isBgDespedidaImg
-    ? (data.bgDespedida as string)
-    : galeriaLista[0] || fotoHero;
+    bgDespedidaVal.startsWith("http") ||
+    bgDespedidaVal.startsWith("/") ||
+    bgDespedidaVal.startsWith("data:");
+  const isLegacyHexInImg =
+    !isBgDespedidaImg && /^#[0-9a-fA-F]{3,8}$/.test(bgDespedidaVal);
+  const despedidaFoto = isBgDespedidaImg ? bgDespedidaVal : "";
+  const despedidaOverlayColor =
+    (data.bgDespedidaColor || "").trim() ||
+    (isLegacyHexInImg ? bgDespedidaVal : "#24161A");
+  const parsedDespedidaOpacidad = Number(
+    data.bgDespedidaOpacidad ?? TEXTOS_STD_DEFAULTS.bgDespedidaOpacidad
+  );
+  const despedidaOpacity =
+    Math.min(
+      100,
+      Math.max(0, Number.isFinite(parsedDespedidaOpacidad) ? parsedDespedidaOpacidad : 45)
+    ) / 100;
+  const despedidaBn = data.bgDespedidaBn === "true";
 
   return (
     <div
@@ -798,25 +812,32 @@ export default function SaveOurDateSaveTheDate({
           )}
 
           {/* ========================================================== */}
-          {/* SECCIÓN 7: DESPEDIDA (FOTO B&N + WITH LOVE + GO BACK)      */}
+          {/* SECCIÓN 7: DESPEDIDA (FOTO + OVERLAY COLOR/OPACIDAD + B&N) */}
           {/* ========================================================== */}
           {mostrarDespedida && (
             <section
               className="relative w-full min-h-[65svh] flex flex-col items-center justify-center text-center px-6 py-16 overflow-hidden border-t border-[#C5A059]/20"
-              style={
-                !isBgDespedidaImg && data.bgDespedida
-                  ? { backgroundColor: data.bgDespedida }
-                  : { backgroundColor: "#24161A" }
-              }
+              style={{ backgroundColor: despedidaOverlayColor }}
             >
-              {/* Foto de despedida (B&W editorial como en la referencia) */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={despedidaFoto}
-                alt={nombreFestejada}
-                className="absolute inset-0 w-full h-full object-cover object-center grayscale opacity-85"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/50 pointer-events-none" />
+              {despedidaFoto && (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={despedidaFoto}
+                    alt={nombreFestejada}
+                    className={`absolute inset-0 w-full h-full object-cover object-center ${
+                      despedidaBn ? "grayscale" : ""
+                    }`}
+                  />
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      backgroundColor: despedidaOverlayColor,
+                      opacity: despedidaOpacity,
+                    }}
+                  />
+                </>
+              )}
 
               <div className="relative z-10 max-w-md mx-auto flex flex-col items-center space-y-4">
                 {despedidaLabel && (

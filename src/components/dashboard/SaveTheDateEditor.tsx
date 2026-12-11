@@ -1114,27 +1114,83 @@ export default function SaveTheDateEditor({
                     className="w-4 h-4 rounded accent-[#7A002A]"
                   />
                 </label>
-                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-stone-700">Foto de Fondo o Color Sección 7</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgDespedida || "") ? formData.bgDespedida : "#24161A"}
-                      onChange={(e) => set({ bgDespedida: e.target.value })}
-                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      value={formData.bgDespedida ?? ""}
-                      onChange={(e) => set({ bgDespedida: e.target.value })}
-                      placeholder="URL foto o #24161A"
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
-                    />
-                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
-                      Subir
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgDespedida")} />
-                    </label>
+                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-2.5">
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-700 mb-1">Imagen de Fondo Sección 7</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={formData.bgDespedida ?? ""}
+                        onChange={(e) => set({ bgDespedida: e.target.value })}
+                        placeholder="URL de imagen (vacío = solo color)"
+                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                      />
+                      {formData.bgDespedida && (
+                        <button
+                          type="button"
+                          onClick={() => set({ bgDespedida: "" })}
+                          title="Quitar imagen"
+                          className="px-2 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-700 cursor-pointer shrink-0"
+                        >
+                          ✕
+                        </button>
+                      )}
+                      <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+                        Subir
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgDespedida")} />
+                      </label>
+                    </div>
                   </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-700 mb-1">Color de Fondo / Difuminado</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={/^#[0-9a-fA-F]{6}$/.test(formData.bgDespedidaColor || "") ? formData.bgDespedidaColor : "#24161A"}
+                        onChange={(e) => set({ bgDespedidaColor: e.target.value })}
+                        className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                      />
+                      <input
+                        type="text"
+                        value={formData.bgDespedidaColor ?? "#24161A"}
+                        onChange={(e) => set({ bgDespedidaColor: e.target.value })}
+                        placeholder="#24161A"
+                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-bold text-stone-700">Opacidad del Color</label>
+                      <span className="text-[11px] font-mono font-bold text-stone-700">
+                        {formData.bgDespedidaOpacidad ?? "45"}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={Number(formData.bgDespedidaOpacidad ?? 45)}
+                      onChange={(e) => set({ bgDespedidaOpacidad: e.target.value })}
+                      className="w-full accent-[#7A002A] cursor-pointer"
+                    />
+                    <p className="text-[10px] text-stone-500 mt-0.5">
+                      0% = solo imagen · 100% = solo color sólido
+                    </p>
+                  </div>
+
+                  <label className="flex items-center justify-between pt-1 border-t border-stone-200 cursor-pointer">
+                    <span className="text-[11px] font-bold text-stone-700">Imagen en Blanco y Negro (On / Off)</span>
+                    <input
+                      type="checkbox"
+                      checked={formData.bgDespedidaBn === "true"}
+                      onChange={(e) => set({ bgDespedidaBn: e.target.checked ? "true" : "false" })}
+                      className="w-4 h-4 rounded accent-[#7A002A]"
+                    />
+                  </label>
                 </div>
                 <ParBilingue label="Etiqueta superior (ej. WITH LOVE)" esKey="despedidaLabelEs" enKey="despedidaLabelEn" formData={formData} set={set} titulo />
                 <ParBilingue label="Texto o nombre en script" esKey="despedidaEs" enKey="despedidaEn" formData={formData} set={set} titulo />
