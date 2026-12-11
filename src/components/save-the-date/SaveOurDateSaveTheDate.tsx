@@ -5,14 +5,14 @@ import {
   Calendar,
   Heart,
   MapPin,
-  Send,
-  Loader2,
   CalendarPlus,
   Play,
   Pause,
   ArrowUp,
 } from "lucide-react";
 import { generateGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar-generator";
+import DynamicRsvpForm from "@/components/invitation/DynamicRsvpForm";
+import { fraseFechaLimiteRsvp } from "@/lib/fecha-limite";
 import {
   TEXTOS_STD_DEFAULTS,
   conNombre,
@@ -41,9 +41,25 @@ export interface SaveOurDateProps {
     mostrarGaleria: boolean;
     mostrarContador: boolean;
     mostrarCalendario: boolean;
-    mostrarPreRsvp: boolean;
+    mostrarPreRsvp?: boolean;
     textoPreRsvp?: string | null;
     telefonoWhatsapp?: string | null;
+    // Slug y ajustes RSVP del evento vinculado (mismo formulario DynamicRsvpForm de la invitación)
+    eventoSlug?: string | null;
+    eventoModalidadRsvp?: string | null;
+    eventoMaxPases?: number | null;
+    eventoPermitirTelefono?: boolean | null;
+    eventoFechaLimiteRsvp?: string | Date | null;
+    eventoRsvpFechaLimite?: string | null;
+    eventoRsvpFechaLimiteEn?: string | null;
+    eventoRsvpTitulo?: string | null;
+    eventoRsvpTituloEn?: string | null;
+    eventoRsvpSubtitulo?: string | null;
+    eventoRsvpSubtituloEn?: string | null;
+    eventoRsvpTelefonoTitulo?: string | null;
+    eventoRsvpTelefonoTituloEn?: string | null;
+    eventoCeremoniaMapUrl?: string | null;
+    eventoRecepcionMapUrl?: string | null;
     tituloCalendarioEs?: string | null;
     tituloCalendarioEn?: string | null;
     tituloContadorEs?: string | null;
@@ -114,18 +130,15 @@ export default function SaveOurDateSaveTheDate({
     segundos: 0,
   });
 
-  // Formulario Pre-RSVP
-  const [nombre, setNombre] = useState("");
-  const [telefono, setTelefono] = useState("");
-  const [email, setEmail] = useState("");
-  const [respuesta, setRespuesta] = useState<"SI" | "TAL_VEZ" | "NO">("SI");
-  const [pases, setPases] = useState(1);
-  const [notas, setNotas] = useState("");
-  const [enviandoRsvp, setEnviandoRsvp] = useState(false);
-  const [rsvpCompletado, setRsvpCompletado] = useState(false);
-  const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const datosFechaLimiteRsvp = {
+    rsvpFechaLimite: data.eventoRsvpFechaLimite,
+    rsvpFechaLimiteEn: data.eventoRsvpFechaLimiteEn,
+    fechaLimiteRsvp: data.eventoFechaLimiteRsvp,
+  };
+  const rsvpFechaLimiteEs = fraseFechaLimiteRsvp(datosFechaLimiteRsvp, "es");
+  const rsvpFechaLimiteEn = fraseFechaLimiteRsvp(datosFechaLimiteRsvp, "en");
 
-  const nombreFestejada = data.titulo || "Anastasia & Laurence";
+  const nombreFestejada = data.titulo || "Emma Johnson";
   const fotoHero =
     data.fotoSobreAbiertoUrl ||
     data.fotoPortadaUrl ||
@@ -144,6 +157,7 @@ export default function SaveOurDateSaveTheDate({
 
   // Switches adicionales ("true" por defecto)
   const mostrarHero = data.mostrarHero !== "false";
+  const mostrarRsvp = data.mostrarRsvp !== "false";
   const mostrarDespedida = data.mostrarDespedida !== "false";
 
   // Countdown en vivo
@@ -204,41 +218,6 @@ export default function SaveOurDateSaveTheDate({
   const scrollToRsvp = () => {
     if (rsvpRef.current) {
       rsvpRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  const handleEnviarPreRsvp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!nombre.trim()) return;
-    if (preview) {
-      setRsvpCompletado(true);
-      return;
-    }
-
-    setEnviandoRsvp(true);
-    setRsvpError(null);
-    try {
-      const res = await fetch(`/api/save-the-date/${data.slug}/pre-rsvp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre,
-          telefono,
-          email,
-          respuesta,
-          pasesTentativos: respuesta === "NO" ? 0 : pases,
-          notas,
-        }),
-      });
-      const resData = await res.json();
-      if (!res.ok || resData.error) {
-        throw new Error(resData.error || "No se pudo enviar la confirmación");
-      }
-      setRsvpCompletado(true);
-    } catch (err: any) {
-      setRsvpError(err.message || "Error al procesar la confirmación");
-    } finally {
-      setEnviandoRsvp(false);
     }
   };
 
@@ -776,7 +755,7 @@ export default function SaveOurDateSaveTheDate({
                   ))}
                 </div>
 
-                {data.mostrarPreRsvp && (
+                {data.eventoSlug && mostrarRsvp && (
                   <div className="pt-4 space-y-3">
                     <p className="text-[11px] uppercase tracking-[0.24em] text-[#FAF6F0]/90 font-medium">
                       {invitacionFormalTxt}
@@ -795,178 +774,40 @@ export default function SaveOurDateSaveTheDate({
           )}
 
           {/* ========================================================== */}
-          {/* PRE-RSVP (OPCIONAL CON SWITCH)                             */}
+          {/* RSVP UNIFICADO CON LA INVITACIÓN (DynamicRsvpForm)         */}
           {/* ========================================================== */}
-          {data.mostrarPreRsvp && (
+          {data.eventoSlug && mostrarRsvp && (
             <section
               ref={rsvpRef}
               className="w-full py-12 px-5 flex justify-center border-t border-[#C5A059]/20"
               style={getSectionBackgroundStyle(data.bgPreRsvp, "#43131E")}
             >
-              <div className="w-full max-w-[360px] rounded-2xl bg-[#FAF6F0] text-[#2A0A12] border border-[#C5A059] shadow-2xl p-6 space-y-4">
-                <div className="text-center space-y-1">
-                  <span className="text-[10px] uppercase tracking-[0.25em] font-bold text-[#8E5D3B] block">
-                    {tituloRsvp}
-                  </span>
-                  <h3
-                    className="text-4xl text-[#2A0A12] leading-tight"
-                    style={{
-                      fontFamily:
-                        "'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive",
-                    }}
-                  >
-                    {preguntaRsvp}
-                  </h3>
-                  <p className="text-xs text-[#5A4648] leading-relaxed">
-                    {mensajeRsvp}
-                  </p>
-                </div>
-
-                {rsvpCompletado ? (
-                  <div className="py-4 text-center space-y-2">
-                    <Heart className="w-6 h-6 mx-auto text-[#8B1E36]" />
-                    <h4 className="font-serif text-lg font-bold text-[#2A0A12]">
-                      {idioma === "EN"
-                        ? txt("graciasTituloEn")
-                        : txt("graciasTituloEs")}
-                    </h4>
-                    <p className="text-xs text-[#5A4648]">
-                      {idioma === "EN"
-                        ? txt("graciasTextoEn")
-                        : txt("graciasTextoEs")}
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleEnviarPreRsvp} className="space-y-3">
-                    {rsvpError && (
-                      <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">
-                        {rsvpError}
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {(
-                        [
-                          ["SI", idioma === "EN" ? txt("opcionSiEn") : txt("opcionSiEs")],
-                          ["TAL_VEZ", idioma === "EN" ? txt("opcionTalVezEn") : txt("opcionTalVezEs")],
-                          ["NO", idioma === "EN" ? txt("opcionNoEn") : txt("opcionNoEs")],
-                        ] as const
-                      ).map(([val, label]) => (
-                        <button
-                          key={val}
-                          type="button"
-                          onClick={() => setRespuesta(val)}
-                          className={`py-2 px-1.5 rounded-full text-[11px] font-medium border transition cursor-pointer ${
-                            respuesta === val
-                              ? "bg-[#6E1226] text-white border-[#6E1226]"
-                              : "bg-white text-[#2A0A12] border-[#D9C7A7]"
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#2A0A12] mb-1">
-                        {idioma === "EN" ? txt("etiquetaNombreEn") : txt("etiquetaNombreEs")}
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={nombre}
-                        onChange={(e) => setNombre(e.target.value)}
-                        placeholder={
-                          idioma === "EN"
-                            ? txt("placeholderNombreEn")
-                            : txt("placeholderNombreEs")
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9C7A7] text-xs bg-white text-[#2A0A12] focus:border-[#C5A059] focus:outline-none"
-                      />
-                    </div>
-
-                    <div className={`grid ${respuesta === "NO" ? "grid-cols-1" : "grid-cols-2"} gap-2`}>
-                      <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#2A0A12] mb-1">
-                          {idioma === "EN" ? txt("etiquetaTelefonoEn") : txt("etiquetaTelefonoEs")}
-                        </label>
-                        <input
-                          type="tel"
-                          value={telefono}
-                          onChange={(e) => setTelefono(e.target.value)}
-                          placeholder="+1 (555) 000-0000"
-                          className="w-full px-3 py-2 rounded-xl border border-[#D9C7A7] text-xs bg-white text-[#2A0A12] focus:border-[#C5A059] focus:outline-none"
-                        />
-                      </div>
-                      {respuesta !== "NO" && (
-                        <div>
-                          <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#2A0A12] mb-1">
-                            {idioma === "EN" ? txt("etiquetaPasesEn") : txt("etiquetaPasesEs")}
-                          </label>
-                          <select
-                            value={pases}
-                            onChange={(e) => setPases(Number(e.target.value))}
-                            className="w-full px-3 py-2 rounded-xl border border-[#D9C7A7] text-xs bg-white text-[#2A0A12] focus:border-[#C5A059] focus:outline-none"
-                          >
-                            {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
-                              <option key={num} value={num}>
-                                {num}{" "}
-                                {idioma === "EN"
-                                  ? num === 1
-                                    ? txt("paseSingularEn")
-                                    : txt("pasePluralEn")
-                                  : num === 1
-                                  ? txt("paseSingularEs")
-                                  : txt("pasePluralEs")}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#2A0A12] mb-1">
-                        {idioma === "EN"
-                          ? txt("etiquetaNotaEn", true)
-                          : txt("etiquetaNotaEs", true)}
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={notas}
-                        onChange={(e) => setNotas(e.target.value)}
-                        placeholder={
-                          idioma === "EN"
-                            ? txt("placeholderNotaEn")
-                            : txt("placeholderNotaEs")
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9C7A7] text-xs bg-white text-[#2A0A12] focus:border-[#C5A059] focus:outline-none"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={enviandoRsvp}
-                      className="w-full py-3 rounded-xl bg-[#6E1226] text-[#FAF6F0] font-semibold text-xs uppercase tracking-[0.2em] hover:bg-[#530C1C] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-                    >
-                      {enviandoRsvp ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>
-                            {idioma === "EN" ? txt("botonEnviandoEn") : txt("botonEnviandoEs")}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4" />
-                          <span>
-                            {idioma === "EN" ? txt("botonEnviarEn") : txt("botonEnviarEs")}
-                          </span>
-                        </>
-                      )}
-                    </button>
-                  </form>
-                )}
+              <div className="w-full max-w-md">
+                <DynamicRsvpForm
+                  slug={data.eventoSlug}
+                  eventTitle={data.titulo}
+                  eventDate={data.fechaEvento}
+                  ceremoniaMapUrl={data.eventoCeremoniaMapUrl}
+                  recepcionMapUrl={data.eventoRecepcionMapUrl}
+                  telefonoWhatsapp={data.telefonoWhatsapp}
+                  primaryColor="#6E1226"
+                  accentBgColor="bg-[#FAF6F0]"
+                  botonTexto="CONFIRMAR ANTICIPADAMENTE"
+                  botonTextoEn="CONFIRM EARLY RSVP"
+                  deadlineText={rsvpFechaLimiteEs ?? undefined}
+                  deadlineTextEn={rsvpFechaLimiteEn ?? undefined}
+                  rsvpTitulo={data.eventoRsvpTitulo}
+                  rsvpTituloEn={data.eventoRsvpTituloEn}
+                  rsvpSubtitulo={data.eventoRsvpSubtitulo}
+                  rsvpSubtituloEn={data.eventoRsvpSubtituloEn}
+                  rsvpTelefonoTitulo={data.eventoRsvpTelefonoTitulo}
+                  rsvpTelefonoTituloEn={data.eventoRsvpTelefonoTituloEn}
+                  lang={idioma === "EN" ? "en" : "es"}
+                  modalidadRsvp={data.eventoModalidadRsvp || undefined}
+                  maxPasesPorInvitado={data.eventoMaxPases ?? undefined}
+                  permitirConfirmacionTelefono={data.eventoPermitirTelefono !== false}
+                  preview={preview}
+                />
               </div>
             </section>
           )}

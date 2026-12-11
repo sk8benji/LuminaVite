@@ -655,6 +655,454 @@ export default function SaveTheDateEditor({
             </div>
           </Seccion>
 
+          {esSaveOurDate ? (
+            <>
+              <Seccion titulo="General · Enlace y Música" descripcion="URL pública, ciudad y canción de fondo.">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Campo
+                    label="Enlace Personalizado (Slug) *"
+                    value={formData.slug}
+                    onChange={(v) => set({ slug: v })}
+                    placeholder="mi-save-our-date"
+                    disabled={formData.slug === "demo"}
+                    ayuda={"URL: /save-the-date/" + (formData.slug || "…")}
+                  />
+                  <Campo label="Ciudad / Ubicación" value={formData.ciudad} onChange={(v) => set({ ciudad: v })} placeholder="Ej. Los Angeles, California" />
+                  <Campo label="Título de la Canción" value={formData.musicaTitulo} onChange={(v) => set({ musicaTitulo: v })} placeholder="Ej. A Thousand Years (Instrumental)" />
+                  <Campo label="URL del Audio (MP3)" value={formData.musicaUrl} onChange={(v) => set({ musicaUrl: v })} placeholder="https://…" />
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <label className="flex items-center gap-2 px-4 py-2.5 bg-[#7A002A] text-white rounded-xl cursor-pointer text-xs font-bold hover:bg-[#5C001F] transition-colors">
+                    <Upload size={14} />
+                    {subiendoArchivo === "musicaUrl" ? "Subiendo..." : "Subir MP3"}
+                    <input type="file" accept="audio/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "musicaUrl", true)} />
+                  </label>
+                  {formData.musicaUrl && (
+                    <button
+                      type="button"
+                      onClick={() => toggleProbarAudio(formData.musicaUrl)}
+                      className="flex items-center gap-2 px-4 py-2.5 bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-700 hover:bg-stone-50"
+                    >
+                      {reproduciendoAudio ? <Square size={14} /> : <Play size={14} />}
+                      {reproduciendoAudio ? "Detener prueba" : "Probar Audio"}
+                    </button>
+                  )}
+                </div>
+              </Seccion>
+
+              {/* SOBRE INICIAL */}
+              <Seccion titulo="Sobre Inicial" descripcion="Portada con sello de lacre que abre la invitación.">
+                <label className="flex items-center justify-between bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer">
+                  <span className="text-xs font-bold text-stone-800">Mostrar Sobre Inicial (On / Off)</span>
+                  <input
+                    type="checkbox"
+                    checked={formData.mostrarSobre}
+                    onChange={(e) => set({ mostrarSobre: e.target.checked })}
+                    className="w-4 h-4 rounded accent-[#7A002A]"
+                  />
+                </label>
+                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold text-stone-700">Background del Sobre (Color o Imagen)</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgSobre || "") ? formData.bgSobre : "#4A1420"}
+                      onChange={(e) => set({ bgSobre: e.target.value })}
+                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={formData.bgSobre ?? ""}
+                      onChange={(e) => set({ bgSobre: e.target.value })}
+                      placeholder="#4A1420 o https://..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                    />
+                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+                      Subir
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgSobre")} />
+                    </label>
+                  </div>
+                </div>
+                <ParBilingue label="Subtítulo superior" esKey="subtituloSobreEs" enKey="subtituloSobreEn" formData={formData} set={set} titulo />
+                <ParBilingue label="Título principal del sobre" esKey="tituloSobreEs" enKey="tituloSobreEn" formData={formData} set={set} titulo />
+                <ParBilingue label="Texto inferior para abrir" esKey="abrirInvitacionEs" enKey="abrirInvitacionEn" formData={formData} set={set} />
+              </Seccion>
+
+              {/* SECCIÓN 1: PRINCIPAL */}
+              <Seccion titulo="Sección 1 · Principal (Hero)" descripcion="Foto principal y nombre de la festejada o pareja.">
+                <label className="flex items-center justify-between bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer">
+                  <span className="text-xs font-bold text-stone-800">Mostrar Sección 1 · Principal (On / Off)</span>
+                  <input
+                    type="checkbox"
+                    checked={formData.mostrarHero !== "false"}
+                    onChange={(e) => set({ mostrarHero: e.target.checked ? "true" : "false" })}
+                    className="w-4 h-4 rounded accent-[#7A002A]"
+                  />
+                </label>
+                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 1 (Color o Imagen)</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgHero || "") ? formData.bgHero : "#43131E"}
+                      onChange={(e) => set({ bgHero: e.target.value })}
+                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={formData.bgHero ?? ""}
+                      onChange={(e) => set({ bgHero: e.target.value })}
+                      placeholder="#43131E o https://..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                    />
+                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+                      Subir
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgHero")} />
+                    </label>
+                  </div>
+                </div>
+                <Campo label="Nombre(s) *" value={formData.titulo} onChange={(v) => set({ titulo: v })} placeholder="Ej. Emma Johnson" />
+                <ParBilingue label="Título sobre el nombre" esKey="heroTituloEs" enKey="heroTituloEn" formData={formData} set={set} titulo />
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                    Foto Principal (Hero)
+                  </label>
+                  {formData.fotoSobreAbiertoUrl ? (
+                    <div
+                      className="relative w-28 rounded-xl overflow-hidden border border-stone-200 cursor-pointer"
+                      onClick={() => setFotoAmpliada(formData.fotoSobreAbiertoUrl)}
+                    >
+                      <img src={formData.fotoSobreAbiertoUrl} alt="Principal" className="w-full aspect-[9/16] object-cover" />
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); set({ fotoSobreAbiertoUrl: "" }); }}
+                        className="absolute top-2 right-2 bg-black/50 text-white p-1.5 rounded-full hover:bg-red-600"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center h-32 border-2 border-dashed border-stone-300 rounded-xl cursor-pointer hover:border-[#7A002A] hover:bg-stone-50">
+                      <ImageIcon size={24} className="text-stone-400" />
+                      <span className="text-[11px] text-stone-500 mt-1">Subir foto principal</span>
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "fotoSobreAbiertoUrl")} />
+                    </label>
+                  )}
+                </div>
+              </Seccion>
+
+              {/* SECCIÓN 2: GALERÍA DE FOTOS */}
+              <Seccion titulo="Sección 2 · Galería de Fotos" descripcion="Tira horizontal de fotos con título ES/EN." abiertoPorDefecto={false}>
+                <label className="flex items-center justify-between bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer">
+                  <span className="text-xs font-bold text-stone-800">Mostrar Sección 2 · Galería (On / Off)</span>
+                  <input
+                    type="checkbox"
+                    checked={formData.mostrarGaleria}
+                    onChange={(e) => set({ mostrarGaleria: e.target.checked })}
+                    className="w-4 h-4 rounded accent-[#7A002A]"
+                  />
+                </label>
+                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 2 (Color o Imagen)</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgGaleria || "") ? formData.bgGaleria : "#43131E"}
+                      onChange={(e) => set({ bgGaleria: e.target.value })}
+                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={formData.bgGaleria ?? ""}
+                      onChange={(e) => set({ bgGaleria: e.target.value })}
+                      placeholder="#43131E o https://..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                    />
+                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+                      Subir
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgGaleria")} />
+                    </label>
+                  </div>
+                </div>
+                <ParBilingue label="Título de la galería" esKey="galeriaTituloEs" enKey="galeriaTituloEn" formData={formData} set={set} titulo />
+                <ParBilingue label="Pista deslizar (cuando hay más de 2)" esKey="galeriaPistaEs" enKey="galeriaPistaEn" formData={formData} set={set} />
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                    Fotos ({formData.galeriaFotosUrls.length})
+                  </label>
+                  <div className="flex flex-wrap gap-2.5">
+                    {formData.galeriaFotosUrls.map((url, idx) => (
+                      <div key={idx} className="relative w-24 h-24 shrink-0">
+                        <img src={url} alt={`Galería ${idx + 1}`} className="w-full h-full object-cover rounded-xl border border-stone-200" />
+                        <div className="absolute bottom-1 right-1 flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData((prev) => {
+                                const nuevas = [...prev.galeriaFotosUrls];
+                                nuevas.splice(idx, 1);
+                                return { ...prev, galeriaFotosUrls: nuevas };
+                              });
+                              setCambiosSinGuardar(true);
+                            }}
+                            className="bg-black/60 text-white p-1 rounded-full hover:bg-red-600"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                          <label className="bg-black/60 text-white p-1 rounded-full hover:bg-[#7A002A] cursor-pointer">
+                            <RefreshCw size={12} />
+                            <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, `galeria-${idx}`)} />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                    <label className="w-24 h-24 flex flex-col items-center justify-center border-2 border-dashed border-stone-300 rounded-xl cursor-pointer hover:border-[#7A002A] hover:bg-stone-50 text-stone-500">
+                      <Plus size={18} />
+                      <span className="text-[10px] font-bold mt-1">Agregar</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleSubirArchivo(e, `galeria-${formData.galeriaFotosUrls.length}`)}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </Seccion>
+
+              {/* SECCIÓN 3: CALENDARIO */}
+              <Seccion titulo="Sección 3 · Calendario" descripcion="Fecha del evento, título y botones para agendar." abiertoPorDefecto={false}>
+                <label className="flex items-center justify-between bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer">
+                  <span className="text-xs font-bold text-stone-800">Mostrar Sección 3 · Calendario (On / Off)</span>
+                  <input
+                    type="checkbox"
+                    checked={formData.mostrarCalendario}
+                    onChange={(e) => set({ mostrarCalendario: e.target.checked })}
+                    className="w-4 h-4 rounded accent-[#7A002A]"
+                  />
+                </label>
+                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 3 (Color o Imagen)</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgCalendario || "") ? formData.bgCalendario : "#43131E"}
+                      onChange={(e) => set({ bgCalendario: e.target.value })}
+                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={formData.bgCalendario ?? ""}
+                      onChange={(e) => set({ bgCalendario: e.target.value })}
+                      placeholder="#43131E o https://..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                    />
+                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+                      Subir
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgCalendario")} />
+                    </label>
+                  </div>
+                </div>
+                <Campo
+                  label="Fecha y Hora del Evento *"
+                  type="datetime-local"
+                  value={formData.fechaEvento}
+                  onChange={(v) => set({ fechaEvento: v })}
+                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Campo label="Título Calendario (ES)" value={formData.tituloCalendarioEs} onChange={(v) => set({ tituloCalendarioEs: v })} placeholder="RESERVA LA FECHA" />
+                  <Campo label="Título Calendario (EN)" value={formData.tituloCalendarioEn} onChange={(v) => set({ tituloCalendarioEn: v })} placeholder="SAVE OUR DATE" />
+                </div>
+                <ParBilingue label="Descripción al guardar en calendario" esKey="descripcionCalendarioEs" enKey="descripcionCalendarioEn" formData={formData} set={set} />
+              </Seccion>
+
+              {/* SECCIÓN 4: RSVP (CONECTADO A LA INVITACIÓN) */}
+              <Seccion titulo="Sección 4 · RSVP (Invitación Vinculada)" descripcion="Usa el mismo formulario y lista de invitados de la invitación vinculada." abiertoPorDefecto={false}>
+                <label className="flex items-center justify-between bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer">
+                  <span className="text-xs font-bold text-stone-800">Mostrar Sección RSVP (On / Off)</span>
+                  <input
+                    type="checkbox"
+                    checked={formData.mostrarRsvp !== "false"}
+                    onChange={(e) => set({ mostrarRsvp: e.target.checked ? "true" : "false" })}
+                    className="w-4 h-4 rounded accent-[#7A002A]"
+                  />
+                </label>
+                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold text-stone-700">Background Sección RSVP (Color o Imagen)</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgPreRsvp || "") ? formData.bgPreRsvp : "#43131E"}
+                      onChange={(e) => set({ bgPreRsvp: e.target.value })}
+                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={formData.bgPreRsvp ?? ""}
+                      onChange={(e) => set({ bgPreRsvp: e.target.value })}
+                      placeholder="#43131E o https://..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                    />
+                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+                      Subir
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgPreRsvp")} />
+                    </label>
+                  </div>
+                </div>
+                <Campo
+                  label="Teléfono / WhatsApp (respaldo si no hay invitación vinculada)"
+                  value={formData.telefonoWhatsapp}
+                  onChange={(v) => set({ telefonoWhatsapp: v })}
+                  disabled={Boolean(eventoVinculado?.telefonoWhatsappRsvp)}
+                />
+              </Seccion>
+
+              {/* SECCIÓN 5: ARREGLO */}
+              <Seccion titulo="Sección 5 · Arreglo (Foto)" descripcion="Foto divisora entre el calendario y la cuenta regresiva." abiertoPorDefecto={false}>
+                <label className="flex items-center justify-between bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer">
+                  <span className="text-xs font-bold text-stone-800">Mostrar Sección 5 · Arreglo (On / Off)</span>
+                  <input
+                    type="checkbox"
+                    checked={formData.mostrarArreglo}
+                    onChange={(e) => set({ mostrarArreglo: e.target.checked })}
+                    className="w-4 h-4 rounded accent-[#7A002A]"
+                  />
+                </label>
+                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 5 (Color o Imagen)</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgArreglo || "") ? formData.bgArreglo : "#43131E"}
+                      onChange={(e) => set({ bgArreglo: e.target.value })}
+                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={formData.bgArreglo ?? ""}
+                      onChange={(e) => set({ bgArreglo: e.target.value })}
+                      placeholder="#43131E o https://..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                    />
+                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+                      Subir
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgArreglo")} />
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Foto del Arreglo</label>
+                  {formData.arregloFotoUrl ? (
+                    <div
+                      className="relative w-28 rounded-xl overflow-hidden border border-stone-200 cursor-pointer"
+                      onClick={() => setFotoAmpliada(formData.arregloFotoUrl)}
+                    >
+                      <img src={formData.arregloFotoUrl} alt="Arreglo" className="w-full aspect-[4/5] object-cover" />
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); set({ arregloFotoUrl: "" }); }}
+                        className="absolute top-2 right-2 bg-black/50 text-white p-1.5 rounded-full hover:bg-red-600"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center h-32 border-2 border-dashed border-stone-300 rounded-xl cursor-pointer hover:border-[#7A002A] hover:bg-stone-50">
+                      <ImageIcon size={24} className="text-stone-400" />
+                      <span className="text-[11px] text-stone-500 mt-1">Subir foto del arreglo</span>
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "arregloFotoUrl")} />
+                    </label>
+                  )}
+                </div>
+              </Seccion>
+
+              {/* SECCIÓN 6: COUNTDOWN */}
+              <Seccion titulo="Sección 6 · Countdown" descripcion="Cuenta regresiva en vivo y textos ES/EN." abiertoPorDefecto={false}>
+                <label className="flex items-center justify-between bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer">
+                  <span className="text-xs font-bold text-stone-800">Mostrar Sección 6 · Countdown (On / Off)</span>
+                  <input
+                    type="checkbox"
+                    checked={formData.mostrarContador}
+                    onChange={(e) => set({ mostrarContador: e.target.checked })}
+                    className="w-4 h-4 rounded accent-[#7A002A]"
+                  />
+                </label>
+                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 6 (Color o Imagen)</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgContador || "") ? formData.bgContador : "#43131E"}
+                      onChange={(e) => set({ bgContador: e.target.value })}
+                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={formData.bgContador ?? ""}
+                      onChange={(e) => set({ bgContador: e.target.value })}
+                      placeholder="#43131E o https://..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                    />
+                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+                      Subir
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgContador")} />
+                    </label>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Campo label="Título Countdown (ES)" value={formData.tituloContadorEs} onChange={(v) => set({ tituloContadorEs: v })} placeholder="Esperamos verte ahí" />
+                  <Campo label="Título Countdown (EN)" value={formData.tituloContadorEn} onChange={(v) => set({ tituloContadorEn: v })} placeholder="We hope to see you there" />
+                </div>
+                <ParBilingue label="Texto invitación formal (debajo del reloj)" esKey="invitacionFormalEs" enKey="invitacionFormalEn" formData={formData} set={set} />
+                <ParBilingue label="Botón ir a confirmar" esKey="compartirDireccionEs" enKey="compartirDireccionEn" formData={formData} set={set} />
+                <GrupoPlegable titulo="Etiquetas de Días, Horas, Min y Seg (ES/EN)">
+                  <ParBilingue label="Días" esKey="etiquetaDiasEs" enKey="etiquetaDiasEn" formData={formData} set={set} />
+                  <ParBilingue label="Horas" esKey="etiquetaHorasEs" enKey="etiquetaHorasEn" formData={formData} set={set} />
+                  <ParBilingue label="Minutos" esKey="etiquetaMinEs" enKey="etiquetaMinEn" formData={formData} set={set} />
+                  <ParBilingue label="Segundos" esKey="etiquetaSegEs" enKey="etiquetaSegEn" formData={formData} set={set} />
+                </GrupoPlegable>
+              </Seccion>
+
+              {/* SECCIÓN 7: DESPEDIDA */}
+              <Seccion titulo="Sección 7 · Despedida" descripcion="Foto de cierre, frase en script y botón volver arriba." abiertoPorDefecto={false}>
+                <label className="flex items-center justify-between bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer">
+                  <span className="text-xs font-bold text-stone-800">Mostrar Sección 7 · Despedida (On / Off)</span>
+                  <input
+                    type="checkbox"
+                    checked={formData.mostrarDespedida !== "false"}
+                    onChange={(e) => set({ mostrarDespedida: e.target.checked ? "true" : "false" })}
+                    className="w-4 h-4 rounded accent-[#7A002A]"
+                  />
+                </label>
+                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold text-stone-700">Foto de Fondo o Color Sección 7</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgDespedida || "") ? formData.bgDespedida : "#24161A"}
+                      onChange={(e) => set({ bgDespedida: e.target.value })}
+                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={formData.bgDespedida ?? ""}
+                      onChange={(e) => set({ bgDespedida: e.target.value })}
+                      placeholder="URL foto o #24161A"
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+                    />
+                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+                      Subir
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgDespedida")} />
+                    </label>
+                  </div>
+                </div>
+                <ParBilingue label="Etiqueta superior (ej. WITH LOVE)" esKey="despedidaLabelEs" enKey="despedidaLabelEn" formData={formData} set={set} titulo />
+                <ParBilingue label="Texto o nombre en script" esKey="despedidaEs" enKey="despedidaEn" formData={formData} set={set} titulo />
+                <ParBilingue label="Botón volver arriba" esKey="volverArribaEs" enKey="volverArribaEn" formData={formData} set={set} />
+              </Seccion>
+            </>
+          ) : (
+            <>
           <Seccion titulo="§2 · Datos de la Festejada" descripcion="La fecha y la hora se editan en la sección Fecha.">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Campo label="Título / Festejada(s) *" value={formData.titulo} onChange={(v) => set({ titulo: v })} placeholder="Ej. Melissa Cardenas" />
@@ -995,53 +1443,8 @@ export default function SaveTheDateEditor({
               <span className="text-xs font-bold text-stone-800">Mostrar Arreglo</span>
             </label>
           </Seccion>
-
-          <Seccion titulo="§12 · Fondos por Sección" descripcion="Color hex (#43131E) o URL de imagen para el background de cada sección (Save Our Date).">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {([
-                ["bgSobre", "Fondo Sobre Inicial"],
-                ["bgHero", "Fondo Sección 1 (Principal)"],
-                ["bgGaleria", "Fondo Sección 2 (Galería)"],
-                ["bgCalendario", "Fondo Sección 3 (Calendario)"],
-                ["bgArreglo", "Fondo Sección 5 (Arreglo)"],
-                ["bgContador", "Fondo Sección 6 (Countdown)"],
-                ["bgPreRsvp", "Fondo Pre-RSVP"],
-                ["bgDespedida", "Fondo / Foto Sección 7 (Despedida)"],
-              ] as const).map(([key, label]) => (
-                <div key={key} className="bg-white p-2.5 rounded-xl border border-stone-200 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-stone-700">{label}</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={
-                        /^#[0-9a-fA-F]{6}$/.test(formData[key] || "")
-                          ? formData[key]
-                          : "#43131E"
-                      }
-                      onChange={(e) => set({ [key]: e.target.value } as Partial<StdFormData>)}
-                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      value={formData[key] ?? ""}
-                      onChange={(e) => set({ [key]: e.target.value } as Partial<StdFormData>)}
-                      placeholder="#43131E o https://..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono"
-                    />
-                    <label className="px-2 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-[10px] font-bold text-stone-700 cursor-pointer shrink-0">
-                      Subir
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => handleSubirArchivo(e, key)}
-                      />
-                    </label>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Seccion>
+            </>
+          )}
 
           <button
             onClick={handleGuardar}

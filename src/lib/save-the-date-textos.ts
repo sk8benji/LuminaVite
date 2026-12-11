@@ -120,6 +120,7 @@ export const TEXTOS_STD_DEFAULTS = {
   volverArribaEn: "GO BACK",
   // Switches adicionales por sección ("true" | "false")
   mostrarHero: "true",
+  mostrarRsvp: "true",
   mostrarDespedida: "true",
   // Fondos editables por sección (color hex o URL de imagen)
   bgSobre: "#4A1420",
