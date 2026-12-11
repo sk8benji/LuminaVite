@@ -29,6 +29,7 @@ import {
   hasCustomBg,
   resolveDespedidaBg,
 } from "@/lib/save-the-date-bg";
+import { rsvpPropsDesdeStd } from "@/lib/rsvp-textos";
 import { getFontCss, getFontVars } from "@/lib/std-fonts";
 
 export interface SaveTheDateProps {
@@ -65,6 +66,7 @@ export interface SaveTheDateProps {
     eventoFechaLimiteRsvp?: string | Date | null;
     eventoRsvpFechaLimite?: string | null;
     eventoRsvpFechaLimiteEn?: string | null;
+    rsvpTextosJson?: string | null;
     eventoRsvpTitulo?: string | null;
     eventoRsvpTituloEn?: string | null;
     eventoRsvpSubtitulo?: string | null;
@@ -254,6 +256,8 @@ export default function QuinceRosadoSaveTheDate({
   };
   const rsvpFechaLimiteEs = fraseFechaLimiteRsvp(datosFechaLimiteRsvp, "es");
   const rsvpFechaLimiteEn = fraseFechaLimiteRsvp(datosFechaLimiteRsvp, "en");
+  // Textos RSVP editables del STD (datos intactos, solo textos).
+  const rsvpProps = rsvpPropsDesdeStd(data, rsvpFechaLimiteEs, rsvpFechaLimiteEn);
 
   const subtituloTarjeta = idioma === "EN"
     ? (data.subtituloEn || "MY SWEET FIFTEEN")
@@ -1008,14 +1012,15 @@ export default function QuinceRosadoSaveTheDate({
                 ceremoniaMapUrl={data.eventoCeremoniaMapUrl}
                 recepcionMapUrl={data.eventoRecepcionMapUrl}
                 telefonoWhatsapp={data.telefonoWhatsapp}
-                deadlineText={rsvpFechaLimiteEs ?? undefined}
-                deadlineTextEn={rsvpFechaLimiteEn ?? undefined}
-                rsvpTitulo={data.eventoRsvpTitulo}
-                rsvpTituloEn={data.eventoRsvpTituloEn}
-                rsvpSubtitulo={data.eventoRsvpSubtitulo}
-                rsvpSubtituloEn={data.eventoRsvpSubtituloEn}
-                rsvpTelefonoTitulo={data.eventoRsvpTelefonoTitulo}
-                rsvpTelefonoTituloEn={data.eventoRsvpTelefonoTituloEn}
+                deadlineText={rsvpProps.deadlineText}
+                deadlineTextEn={rsvpProps.deadlineTextEn}
+                rsvpTitulo={rsvpProps.rsvpTitulo}
+                rsvpTituloEn={rsvpProps.rsvpTituloEn}
+                rsvpSubtitulo={rsvpProps.rsvpSubtitulo}
+                rsvpSubtituloEn={rsvpProps.rsvpSubtituloEn}
+                rsvpTelefonoTitulo={rsvpProps.rsvpTelefonoTitulo}
+                rsvpTelefonoTituloEn={rsvpProps.rsvpTelefonoTituloEn}
+                  textos={rsvpProps.textos}
                 lang={idioma === "EN" ? "en" : "es"}
                 modalidadRsvp={data.eventoModalidadRsvp || undefined}
                 maxPasesPorInvitado={data.eventoMaxPases ?? undefined}

@@ -150,6 +150,9 @@ export const TEXTOS_STD_DEFAULTS = {
   colorTitulo: "",
   colorSubtitulo: "",
   colorTexto: "",
+  // Textos editables del RSVP como JSON (ver src/lib/rsvp-textos.ts).
+  // "" = todos los textos de hoy / heredados de la invitación vinculada.
+  rsvpTextosJson: "",
 } as const;
 
 export type TextoStdKey = keyof typeof TEXTOS_STD_DEFAULTS;
