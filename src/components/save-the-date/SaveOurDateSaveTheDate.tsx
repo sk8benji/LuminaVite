@@ -24,6 +24,7 @@ import {
   getTypographyVars,
   resolveDespedidaBg,
 } from "@/lib/save-the-date-bg";
+import { getFontCss, getFontVars } from "@/lib/std-fonts";
 
 export interface SaveOurDateProps {
   data: {
@@ -88,6 +89,8 @@ export default function SaveOurDateSaveTheDate({
   preview = false,
 }: SaveOurDateProps) {
   const [idioma, setIdioma] = useState<"EN" | "ES">("EN");
+  // Fuentes elegidas en el editor ("" = default del template)
+  const fontCss = getFontCss(data);
   const [sobreAbierto, setSobreAbierto] = useState(
     skipIntro || !data.mostrarSobre
   );
@@ -318,11 +321,16 @@ export default function SaveOurDateSaveTheDate({
       className="min-h-screen text-[#FAF6F0] antialiased relative overflow-x-clip selection:bg-[#C5A059] selection:text-[#1A090D]"
       style={{
         ...getTypographyVars(data),
+        ...getFontVars(data),
         backgroundColor: "#43131E",
-        fontFamily: "'Cormorant Garamond', Georgia, serif",
+        fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)",
       }}
     >
       {/* Escala tipográfica global */}
+      {/* Fuentes elegidas (Google Fonts / subidas); vacío = default del template */}
+      {fontCss ? (
+        <style dangerouslySetInnerHTML={{ __html: fontCss }} />
+      ) : null}
       <style jsx>{`
         .min-h-screen h1 { font-size: calc(clamp(2.5rem, 6vw, 3.75rem) * var(--std-scale-title, 1)); }
         .min-h-screen h2 { font-size: calc(clamp(1.85rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
@@ -427,7 +435,7 @@ export default function SaveOurDateSaveTheDate({
               className="text-[3.6rem] sm:text-[4.6rem] text-[#FAF6F0] font-normal leading-none whitespace-nowrap drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
               style={{
                 fontFamily:
-                  "'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive",
+                  "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
               }}
             >
               {tituloSobre}
@@ -495,7 +503,7 @@ export default function SaveOurDateSaveTheDate({
                   className="text-5xl sm:text-6xl text-[#FAF6F0] font-normal leading-tight"
                   style={{
                     fontFamily:
-                      "'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive",
+                      "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
                   }}
                 >
                   {nombreFestejada}
@@ -518,7 +526,7 @@ export default function SaveOurDateSaveTheDate({
                     className="text-4xl sm:text-5xl text-[#FAF6F0] font-normal"
                     style={{
                       fontFamily:
-                        "'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive",
+                        "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
                     }}
                   >
                     {tituloGaleria}
@@ -569,7 +577,7 @@ export default function SaveOurDateSaveTheDate({
                   className="text-4xl block leading-none"
                   style={{
                     fontFamily:
-                      "'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive",
+                      "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
                   }}
                 >
                   {nombreMes}
@@ -690,7 +698,7 @@ export default function SaveOurDateSaveTheDate({
                   className="text-4xl sm:text-5xl text-[#FAF6F0] font-normal"
                   style={{
                     fontFamily:
-                      "'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive",
+                      "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
                   }}
                 >
                   {tituloContador}
@@ -836,7 +844,7 @@ export default function SaveOurDateSaveTheDate({
                     className="text-5xl sm:text-6xl text-[#FAF6F0] font-normal leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
                     style={{
                       fontFamily:
-                        "'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive",
+                        "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
                     }}
                   >
                     {despedidaTexto}

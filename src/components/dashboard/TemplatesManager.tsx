@@ -1,5 +1,6 @@
 "use client";
 import { optimizarImagen } from "@/lib/optimize-image";
+import StdFontPicker from "./StdFontPicker";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -400,6 +401,15 @@ export default function TemplatesManager() {
       // Invitación vinculada: el STD muestra su mismo formulario RSVP
       // (misma lista y mismo dashboard). Sin slug no hay formulario.
       eventoSlug: (editForm as any).eventoSlug || extra.eventoSlug || null,
+      // Tipografía global: fuentes elegidas ("" = default del template) y
+      // escala. El preview las muestra al instante.
+      fuenteTitulo: (editForm as any).fuenteTitulo || extra.fuenteTitulo || "",
+      fuenteTituloUrl: (editForm as any).fuenteTituloUrl || extra.fuenteTituloUrl || "",
+      fuenteTexto: (editForm as any).fuenteTexto || extra.fuenteTexto || "",
+      fuenteTextoUrl: (editForm as any).fuenteTextoUrl || extra.fuenteTextoUrl || "",
+      fontScaleTitulo: (editForm as any).fontScaleTitulo || extra.fontScaleTitulo || "md",
+      fontScaleSubtitulo: (editForm as any).fontScaleSubtitulo || extra.fontScaleSubtitulo || "md",
+      fontScaleTexto: (editForm as any).fontScaleTexto || extra.fontScaleTexto || "md",
       // Títulos bilingües configurables
       tituloCalendarioEs: (editForm as any).tituloCalendarioEs || extra.tituloCalendarioEs || "RESERVA LA FECHA",
       tituloCalendarioEn: (editForm as any).tituloCalendarioEn || extra.tituloCalendarioEn || "SAVE THE DATE",
@@ -1012,6 +1022,96 @@ export default function TemplatesManager() {
                               />
                             </div>
                           </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* TIPOGRAFÍA GLOBAL PARA SAVE THE DATE (fuentes + escala) */}
+                    {isSaveDate && (
+                      <div className="pt-4 border-t border-stone-200 space-y-4">
+                        <div className="flex items-center gap-2">
+                          <Type className="w-4 h-4 text-[#C5A059]" />
+                          <h4 className="font-serif font-bold text-sm text-stone-900">
+                            Tipografía Global
+                          </h4>
+                        </div>
+                        <p className="text-[11px] text-stone-500 -mt-2">
+                          Fuentes y escala de toda la plantilla. La fuente default del template no se borra: elegir otra solo la reemplaza aquí, y se ve al instante en la vista previa.
+                        </p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <StdFontPicker
+                            label="Fuente de títulos y nombres"
+                            family={(editForm as any).fuenteTitulo || (editForm as any).configExtra?.fuenteTitulo || ""}
+                            url={(editForm as any).fuenteTituloUrl || (editForm as any).configExtra?.fuenteTituloUrl || ""}
+                            folder={`templates/${(editingTemplate?.slug || "general").replace(/[^a-z0-9-]/gi, "-")}/fonts`}
+                            onChange={(family, url) =>
+                              setEditForm((prev: any) => ({
+                                ...prev,
+                                fuenteTitulo: family,
+                                fuenteTituloUrl: url,
+                                configExtra: { ...(prev.configExtra || {}), fuenteTitulo: family, fuenteTituloUrl: url },
+                              }))
+                            }
+                          />
+                          <StdFontPicker
+                            label="Fuente de textos y etiquetas"
+                            family={(editForm as any).fuenteTexto || (editForm as any).configExtra?.fuenteTexto || ""}
+                            url={(editForm as any).fuenteTextoUrl || (editForm as any).configExtra?.fuenteTextoUrl || ""}
+                            folder={`templates/${(editingTemplate?.slug || "general").replace(/[^a-z0-9-]/gi, "-")}/fonts`}
+                            onChange={(family, url) =>
+                              setEditForm((prev: any) => ({
+                                ...prev,
+                                fuenteTexto: family,
+                                fuenteTextoUrl: url,
+                                configExtra: { ...(prev.configExtra || {}), fuenteTexto: family, fuenteTextoUrl: url },
+                              }))
+                            }
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          {([
+                            ["fontScaleTitulo", "Títulos / Nombres"],
+                            ["fontScaleSubtitulo", "Subtítulos / Etiquetas"],
+                            ["fontScaleTexto", "Textos / Botones"],
+                          ] as const).map(([key, label]) => (
+                            <div key={key} className="bg-stone-50 p-2.5 rounded-xl border border-stone-200">
+                              <label className="block text-[11px] font-bold text-stone-700 mb-1.5">{label}</label>
+                              <div className="grid grid-cols-4 gap-1">
+                                {([
+                                  ["sm", "Chico"],
+                                  ["md", "Normal"],
+                                  ["lg", "Grande"],
+                                  ["xl", "XL"],
+                                ] as const).map(([val, txt]) => {
+                                  const actual =
+                                    (editForm as any)[key] || (editForm as any).configExtra?.[key] || "md";
+                                  const active = actual === val;
+                                  return (
+                                    <button
+                                      key={val}
+                                      type="button"
+                                      onClick={() =>
+                                        setEditForm((prev: any) => ({
+                                          ...prev,
+                                          [key]: val,
+                                          configExtra: { ...(prev.configExtra || {}), [key]: val },
+                                        }))
+                                      }
+                                      className={`py-1.5 rounded-lg text-[10px] font-bold transition cursor-pointer ${
+                                        active
+                                          ? "bg-[#7A002A] text-white shadow-xs"
+                                          : "bg-white text-stone-700 border border-stone-200 hover:bg-stone-100"
+                                      }`}
+                                    >
+                                      {txt}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     )}

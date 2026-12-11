@@ -26,6 +26,7 @@ import {
   hasCustomBg,
   resolveDespedidaBg,
 } from "@/lib/save-the-date-bg";
+import { getFontCss, getFontVars } from "@/lib/std-fonts";
 
 export interface SaveTheDateProps {
   data: {
@@ -92,6 +93,8 @@ export default function CoquettePinkSaveTheDate({
 }: SaveTheDateProps) {
   // Idioma activo (por defecto entra en inglés: 'EN')
   const [idioma, setIdioma] = useState<"EN" | "ES">("EN");
+  // Fuentes elegidas en el editor ("" = default del template)
+  const fontCss = getFontCss(data);
 
   // Estado del sobre (abierto o cerrado)
   const [sobreAbierto, setSobreAbierto] = useState(
@@ -375,11 +378,16 @@ export default function CoquettePinkSaveTheDate({
       }`}
       style={{
         ...getTypographyVars(data),
+        ...getFontVars(data),
         backgroundColor: sobreAbierto ? "#121013" : "#F9EEF0",
         overflowX: "clip",
-        fontFamily: "'Cormorant Garamond', Georgia, serif",
+        fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)",
       }}
     >
+      {/* Fuentes elegidas (Google Fonts / subidas); vacío = default del template */}
+      {fontCss ? (
+        <style dangerouslySetInnerHTML={{ __html: fontCss }} />
+      ) : null}
       <style jsx>{`
         h1 { font-size: calc(clamp(2.2rem, 6vw, 3.6rem) * var(--std-scale-title, 1)); }
         h2 { font-size: calc(clamp(1.6rem, 4.5vw, 2.5rem) * var(--std-scale-title, 1)); }
@@ -529,7 +537,7 @@ export default function CoquettePinkSaveTheDate({
                 <h2
                   className="text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
                   style={{
-                    fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
+                    fontFamily: "var(--std-font-title, 'Pinyon Script', 'Alex Brush', cursive)",
                     color: "#5A4648",
                     fontSize: "2.8rem",
                   }}
@@ -589,7 +597,7 @@ export default function CoquettePinkSaveTheDate({
             {/* Nombre: "Melissa Cardenas" */}
             <h1
               className="text-4xl sm:text-5xl md:text-6xl text-white font-normal leading-tight text-center mt-1 mb-3 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
-              style={{ fontFamily: "'Pinyon Script', 'Alex Brush', cursive" }}
+              style={{ fontFamily: "var(--std-font-title, 'Pinyon Script', 'Alex Brush', cursive)" }}
             >
               ✦ {nombreFestejada} ✦
             </h1>
@@ -701,7 +709,7 @@ export default function CoquettePinkSaveTheDate({
                     <h2
                       className="text-3xl sm:text-4xl italic font-normal leading-tight"
                       style={{
-                        fontFamily: "'Cormorant Garamond', Georgia, serif",
+                        fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)",
                         color: "#FAF6F0",
                       }}
                     >
@@ -783,7 +791,7 @@ export default function CoquettePinkSaveTheDate({
                   <span
                     className="text-[10.5px] sm:text-[11.5px] uppercase tracking-[0.3em] font-medium shrink-0"
                     style={{
-                      fontFamily: "'Cormorant Garamond', Georgia, serif",
+                      fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)",
                       color: "#FAF6F0",
                     }}
                   >
@@ -820,7 +828,7 @@ export default function CoquettePinkSaveTheDate({
                   {tituloCalendario !== "" && (
                     <h2
                       className="text-sm sm:text-base uppercase tracking-[0.22em] font-semibold"
-                      style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", color: "#FAF6F0" }}
+                      style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)", color: "#FAF6F0" }}
                     >
                       {tituloCalendario}
                     </h2>
@@ -853,7 +861,7 @@ export default function CoquettePinkSaveTheDate({
                   <span
                     className="relative z-10 text-[3.1rem] sm:text-[3.5rem] leading-none block mt-1"
                     style={{
-                      fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
+                      fontFamily: "var(--std-font-title, 'Pinyon Script', 'Alex Brush', cursive)",
                       color: "#1A1216",
                     }}
                   >
@@ -1016,7 +1024,7 @@ export default function CoquettePinkSaveTheDate({
                 <h3
                   className="text-4xl sm:text-5xl leading-tight"
                   style={{
-                    fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
+                    fontFamily: "var(--std-font-title, 'Pinyon Script', 'Alex Brush', cursive)",
                     color: "#FAF6F0",
                   }}
                 >
@@ -1033,7 +1041,7 @@ export default function CoquettePinkSaveTheDate({
                   >
                     <span
                       className="text-3xl sm:text-4xl font-normal leading-none"
-                      style={{ fontFamily: "'Cormorant Garamond', serif", color: "#FAF6F0" }}
+                      style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', serif)", color: "#FAF6F0" }}
                     >
                       {tiempo.dias}
                     </span>
@@ -1054,7 +1062,7 @@ export default function CoquettePinkSaveTheDate({
                   >
                     <span
                       className="text-3xl sm:text-4xl font-normal leading-none"
-                      style={{ fontFamily: "'Cormorant Garamond', serif", color: "#FAF6F0" }}
+                      style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', serif)", color: "#FAF6F0" }}
                     >
                       {tiempo.horas}
                     </span>
@@ -1075,7 +1083,7 @@ export default function CoquettePinkSaveTheDate({
                   >
                     <span
                       className="text-3xl sm:text-4xl font-normal leading-none"
-                      style={{ fontFamily: "'Cormorant Garamond', serif", color: "#FAF6F0" }}
+                      style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', serif)", color: "#FAF6F0" }}
                     >
                       {tiempo.minutos}
                     </span>
@@ -1096,7 +1104,7 @@ export default function CoquettePinkSaveTheDate({
                   >
                     <span
                       className="text-3xl sm:text-4xl font-normal leading-none"
-                      style={{ fontFamily: "'Cormorant Garamond', serif", color: "#FAF6F0" }}
+                      style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', serif)", color: "#FAF6F0" }}
                     >
                       {tiempo.segundos}
                     </span>
@@ -1202,7 +1210,7 @@ export default function CoquettePinkSaveTheDate({
                   <p
                     className="text-3xl sm:text-[2.1rem] leading-tight mb-6"
                     style={{
-                      fontFamily: "'Pinyon Script', 'Alex Brush', cursive",
+                      fontFamily: "var(--std-font-title, 'Pinyon Script', 'Alex Brush', cursive)",
                       color: "#FAF6F0",
                     }}
                   >

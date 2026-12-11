@@ -428,6 +428,16 @@ async function getSaveTheDateData(rawSlug: string) {
         preguntaRsvpEs: extra.preguntaRsvpEs || extra.textoPreRsvp || DEMO_SAVE_THE_DATE.preguntaRsvpEs,
         preguntaRsvpEn: extra.preguntaRsvpEn || DEMO_SAVE_THE_DATE.preguntaRsvpEn,
         subtituloEn: extra.subtituloEn || DEMO_SAVE_THE_DATE.subtituloEn,
+        // Fuentes elegidas en el editor de plantillas ("" = default del
+        // template). Viajan en configExtra como el resto de textos.
+        fuenteTitulo: extra.fuenteTitulo || "",
+        fuenteTituloUrl: extra.fuenteTituloUrl || "",
+        fuenteTexto: extra.fuenteTexto || "",
+        fuenteTextoUrl: extra.fuenteTextoUrl || "",
+        // Escala tipográfica global (igual que los textos del STD normal)
+        fontScaleTitulo: extra.fontScaleTitulo || "md",
+        fontScaleSubtitulo: extra.fontScaleSubtitulo || "md",
+        fontScaleTexto: extra.fontScaleTexto || "md",
       };
     }
   } catch (mTplErr) {
