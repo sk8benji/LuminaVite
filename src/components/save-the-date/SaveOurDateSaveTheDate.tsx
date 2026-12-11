@@ -22,6 +22,7 @@ import {
 import {
   getSectionBgStyle,
   getTypographyVars,
+  getColorCss,
   resolveDespedidaBg,
 } from "@/lib/save-the-date-bg";
 import { getFontCss, getFontVars } from "@/lib/std-fonts";
@@ -89,8 +90,10 @@ export default function SaveOurDateSaveTheDate({
   preview = false,
 }: SaveOurDateProps) {
   const [idioma, setIdioma] = useState<"EN" | "ES">("EN");
-  // Fuentes elegidas en el editor ("" = default del template)
-  const fontCss = getFontCss(data);
+  // Fuentes y colores elegidos en el editor ("" = default del template)
+  const tipografiaCss = [getFontCss(data), getColorCss(data)]
+    .filter(Boolean)
+    .join("\n");
   const [sobreAbierto, setSobreAbierto] = useState(
     skipIntro || !data.mostrarSobre
   );
@@ -309,6 +312,12 @@ export default function SaveOurDateSaveTheDate({
     : "#43131E";
   const joinUsTxt =
     idioma === "EN" ? tituloOpc("heroTituloEn") : tituloOpc("heroTituloEs");
+  // Subtítulo bajo el nombre en el hero (como en Coquette y Quince Rosado):
+  // sale de subtitulo/subtituloEn del editor (sección General).
+  const subtituloTarjeta =
+    idioma === "EN"
+      ? data.subtituloEn || "MY SWEET FIFTEEN"
+      : data.subtitulo || "MIS XV AÑOS";
   const {
     fotoUrl: despedidaFoto,
     overlayColor: despedidaOverlayColor,
@@ -327,13 +336,15 @@ export default function SaveOurDateSaveTheDate({
       }}
     >
       {/* Escala tipográfica global */}
-      {/* Fuentes elegidas (Google Fonts / subidas); vacío = default del template */}
-      {fontCss ? (
-        <style dangerouslySetInnerHTML={{ __html: fontCss }} />
+      {/* Fuentes y colores elegidos; vacío = default del template */}
+      {tipografiaCss ? (
+        <style dangerouslySetInnerHTML={{ __html: tipografiaCss }} />
       ) : null}
       <style jsx>{`
-        .min-h-screen h1 { font-size: calc(clamp(2.5rem, 6vw, 3.75rem) * var(--std-scale-title, 1)); }
-        .min-h-screen h2 { font-size: calc(clamp(1.85rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
+        .min-h-screen h1:not(.std-cat-subtitulo) { font-size: calc(clamp(2.5rem, 6vw, 3.75rem) * var(--std-scale-title, 1)); }
+        .min-h-screen h2:not(.std-cat-subtitulo) { font-size: calc(clamp(1.85rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
+        .std-cat-subtitulo { zoom: var(--std-scale-sub, 1); }
+        .std-cat-texto { zoom: var(--std-scale-body, 1); }
       `}</style>
       {/* Fuentes locales de Save Our Date */}
       <style jsx global>{`
@@ -427,12 +438,12 @@ export default function SaveOurDateSaveTheDate({
 
           <div className="relative z-10 w-full max-w-lg flex flex-col items-center text-center mt-14 sm:mt-20 space-y-5">
             {subtituloSobre && (
-              <p className="text-sm sm:text-base uppercase tracking-[0.24em] text-[#FAF6F0]/95 font-normal">
+              <p className="std-cat-subtitulo text-sm sm:text-base uppercase tracking-[0.24em] text-[#FAF6F0]/95 font-normal">
                 {subtituloSobre}
               </p>
             )}
             <h1
-              className="text-[3.6rem] sm:text-[4.6rem] text-[#FAF6F0] font-normal leading-none whitespace-nowrap drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
+              className="std-cat-titulo text-[3.6rem] sm:text-[4.6rem] text-[#FAF6F0] font-normal leading-none whitespace-nowrap drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
               style={{
                 fontFamily:
                   "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
@@ -455,7 +466,7 @@ export default function SaveOurDateSaveTheDate({
           </div>
 
           <div className="relative z-10 pb-8 sm:pb-10 text-center">
-            <span className="text-xs sm:text-sm uppercase tracking-[0.26em] text-[#FAF6F0]/95 font-normal">
+            <span className="std-cat-subtitulo text-xs sm:text-sm uppercase tracking-[0.26em] text-[#FAF6F0]/95 font-normal">
               {abrirInvitacionTxt}
             </span>
           </div>
@@ -495,12 +506,12 @@ export default function SaveOurDateSaveTheDate({
               {/* Bloque inferior: "JOIN US TO CELEBRATE" + Nombre en script */}
               <div className="w-full max-w-md mx-auto px-6 pt-4 pb-10 text-center space-y-2">
                 {joinUsTxt && (
-                  <p className="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#FAF6F0]/90 font-medium">
+                  <p className="std-cat-subtitulo text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#FAF6F0]/90 font-medium">
                     {joinUsTxt}
                   </p>
                 )}
                 <h1
-                  className="text-5xl sm:text-6xl text-[#FAF6F0] font-normal leading-tight"
+                  className="std-cat-titulo text-5xl sm:text-6xl text-[#FAF6F0] font-normal leading-tight"
                   style={{
                     fontFamily:
                       "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
@@ -508,6 +519,12 @@ export default function SaveOurDateSaveTheDate({
                 >
                   {nombreFestejada}
                 </h1>
+                {/* Subtítulo bajo el nombre (como en las otras templates) */}
+                {subtituloTarjeta && (
+                  <p className="std-cat-subtitulo text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#FAF6F0]/90 font-medium pt-1">
+                    {subtituloTarjeta}
+                  </p>
+                )}
               </div>
             </section>
           )}
@@ -523,7 +540,7 @@ export default function SaveOurDateSaveTheDate({
               <div className="max-w-3xl mx-auto text-center mb-7">
                 {tituloGaleria && (
                   <h2
-                    className="text-4xl sm:text-5xl text-[#FAF6F0] font-normal"
+                    className="std-cat-titulo text-4xl sm:text-5xl text-[#FAF6F0] font-normal"
                     style={{
                       fontFamily:
                         "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
@@ -533,7 +550,7 @@ export default function SaveOurDateSaveTheDate({
                   </h2>
                 )}
                 {galeriaLista.length > 2 && (
-                  <p className="text-[10px] uppercase tracking-[0.28em] text-[#C5A059] mt-2">
+                  <p className="std-cat-subtitulo text-[10px] uppercase tracking-[0.28em] text-[#C5A059] mt-2">
                     {pistaGaleria}
                   </p>
                 )}
@@ -568,7 +585,7 @@ export default function SaveOurDateSaveTheDate({
               className="w-full py-12 px-5 border-t border-[#C5A059]/20 flex flex-col items-center"
               style={getSectionBackgroundStyle(data.bgCalendario, "#43131E")}
             >
-              <h2 className="text-xs uppercase tracking-[0.3em] text-[#C5A059] font-semibold mb-5">
+              <h2 className="std-cat-subtitulo text-xs uppercase tracking-[0.3em] text-[#C5A059] font-semibold mb-5">
                 {tituloCalendario}
               </h2>
 
@@ -616,7 +633,7 @@ export default function SaveOurDateSaveTheDate({
 
               <div className="w-full max-w-[330px] mt-5 flex flex-col items-center gap-3">
                 {data.ciudad && (
-                  <div className="inline-flex items-center gap-1.5 text-xs text-[#FAF6F0]/90">
+                  <div className="std-cat-texto inline-flex items-center gap-1.5 text-xs text-[#FAF6F0]/90">
                     <MapPin className="w-3.5 h-3.5 text-[#C5A059]" />
                     <span>{data.ciudad}</span>
                   </div>
@@ -695,7 +712,7 @@ export default function SaveOurDateSaveTheDate({
             >
               <div className="max-w-md mx-auto space-y-5">
                 <h2
-                  className="text-4xl sm:text-5xl text-[#FAF6F0] font-normal"
+                  className="std-cat-titulo text-4xl sm:text-5xl text-[#FAF6F0] font-normal"
                   style={{
                     fontFamily:
                       "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",
@@ -730,10 +747,10 @@ export default function SaveOurDateSaveTheDate({
                         </span>
                       )}
                       <div className="flex flex-col items-center">
-                        <span className="text-3xl sm:text-4xl font-normal text-[#FAF6F0] tabular-nums leading-none">
+                        <span className="std-cat-texto text-3xl sm:text-4xl font-normal text-[#FAF6F0] tabular-nums leading-none">
                           {item.val}
                         </span>
-                        <span className="text-[9px] uppercase tracking-[0.22em] text-[#FAF6F0]/80 mt-2">
+                        <span className="std-cat-subtitulo text-[9px] uppercase tracking-[0.22em] text-[#FAF6F0]/80 mt-2">
                           {item.label}
                         </span>
                       </div>
@@ -743,7 +760,7 @@ export default function SaveOurDateSaveTheDate({
 
                 {(data.eventoSlug || preview) && mostrarRsvp && (
                   <div className="pt-4 space-y-3">
-                    <p className="text-[11px] uppercase tracking-[0.24em] text-[#FAF6F0]/90 font-medium">
+                    <p className="std-cat-subtitulo text-[11px] uppercase tracking-[0.24em] text-[#FAF6F0]/90 font-medium">
                       {invitacionFormalTxt}
                     </p>
                     <button
@@ -835,13 +852,13 @@ export default function SaveOurDateSaveTheDate({
 
               <div className="relative z-10 max-w-md mx-auto flex flex-col items-center space-y-4">
                 {despedidaLabel && (
-                  <p className="text-xs uppercase tracking-[0.3em] text-[#FAF6F0]/90 font-medium">
+                  <p className="std-cat-subtitulo text-xs uppercase tracking-[0.3em] text-[#FAF6F0]/90 font-medium">
                     {despedidaLabel}
                   </p>
                 )}
                 {despedidaTexto && (
                   <h2
-                    className="text-5xl sm:text-6xl text-[#FAF6F0] font-normal leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
+                    className="std-cat-titulo text-5xl sm:text-6xl text-[#FAF6F0] font-normal leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
                     style={{
                       fontFamily:
                         "var(--std-font-title, 'SaveOurDateScript', 'Pinyon Script', 'Great Vibes', cursive)",

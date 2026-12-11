@@ -145,6 +145,11 @@ export const TEXTOS_STD_DEFAULTS = {
   fuenteTituloUrl: "",
   fuenteTexto: "",
   fuenteTextoUrl: "",
+  // Colores por categoría ("" = default del template, que se puede volver
+  // a escoger limpiando el campo). Formato #RRGGBB.
+  colorTitulo: "",
+  colorSubtitulo: "",
+  colorTexto: "",
 } as const;
 
 export type TextoStdKey = keyof typeof TEXTOS_STD_DEFAULTS;

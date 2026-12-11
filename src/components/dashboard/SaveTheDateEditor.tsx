@@ -25,6 +25,7 @@ import QuinceRosadoSaveTheDate from "@/components/save-the-date/QuinceRosadoSave
 import CoquettePinkSaveTheDate from "@/components/save-the-date/CoquettePinkSaveTheDate";
 import SaveOurDateSaveTheDate from "@/components/save-the-date/SaveOurDateSaveTheDate";
 import StdFontPicker from "./StdFontPicker";
+import StdColorPicker, { colorDefaultStd } from "./StdColorPicker";
 import {
   ARREGLO_FOTO_DEFAULT,
   TEXTOS_STD_DEFAULTS,
@@ -670,6 +671,26 @@ export default function SaveTheDateEditor({
                 url={formData.fuenteTextoUrl || ""}
                 folder="save-the-date/fonts"
                 onChange={(family, url) => set({ fuenteTexto: family, fuenteTextoUrl: url } as Partial<StdFormData>)}
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pb-3">
+              <StdColorPicker
+                label="Color de títulos y nombres"
+                value={formData.colorTitulo || ""}
+                defaultColor={colorDefaultStd(formData.estiloPlantilla, "titulo")}
+                onChange={(v) => set({ colorTitulo: v } as Partial<StdFormData>)}
+              />
+              <StdColorPicker
+                label="Color de subtítulos y etiquetas"
+                value={formData.colorSubtitulo || ""}
+                defaultColor={colorDefaultStd(formData.estiloPlantilla, "subtitulo")}
+                onChange={(v) => set({ colorSubtitulo: v } as Partial<StdFormData>)}
+              />
+              <StdColorPicker
+                label="Color de textos"
+                value={formData.colorTexto || ""}
+                defaultColor={colorDefaultStd(formData.estiloPlantilla, "texto")}
+                onChange={(v) => set({ colorTexto: v } as Partial<StdFormData>)}
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

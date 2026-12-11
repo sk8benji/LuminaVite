@@ -23,6 +23,7 @@ import { TEXTOS_STD_DEFAULTS, conNombre, type TextoStdKey, type TextosStdData } 
 import {
   getSectionBgStyle,
   getTypographyVars,
+  getColorCss,
   hasCustomBg,
   resolveDespedidaBg,
 } from "@/lib/save-the-date-bg";
@@ -93,8 +94,10 @@ export default function CoquettePinkSaveTheDate({
 }: SaveTheDateProps) {
   // Idioma activo (por defecto entra en inglés: 'EN')
   const [idioma, setIdioma] = useState<"EN" | "ES">("EN");
-  // Fuentes elegidas en el editor ("" = default del template)
-  const fontCss = getFontCss(data);
+  // Fuentes y colores elegidos en el editor ("" = default del template)
+  const tipografiaCss = [getFontCss(data), getColorCss(data)]
+    .filter(Boolean)
+    .join("\n");
 
   // Estado del sobre (abierto o cerrado)
   const [sobreAbierto, setSobreAbierto] = useState(
@@ -384,14 +387,16 @@ export default function CoquettePinkSaveTheDate({
         fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)",
       }}
     >
-      {/* Fuentes elegidas (Google Fonts / subidas); vacío = default del template */}
-      {fontCss ? (
-        <style dangerouslySetInnerHTML={{ __html: fontCss }} />
+      {/* Fuentes y colores elegidos; vacío = default del template */}
+      {tipografiaCss ? (
+        <style dangerouslySetInnerHTML={{ __html: tipografiaCss }} />
       ) : null}
       <style jsx>{`
-        h1 { font-size: calc(clamp(2.2rem, 6vw, 3.6rem) * var(--std-scale-title, 1)); }
-        h2 { font-size: calc(clamp(1.6rem, 4.5vw, 2.5rem) * var(--std-scale-title, 1)); }
-        h3 { font-size: calc(clamp(1.8rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
+        h1:not(.std-cat-subtitulo) { font-size: calc(clamp(2.2rem, 6vw, 3.6rem) * var(--std-scale-title, 1)); }
+        h2:not(.std-cat-subtitulo) { font-size: calc(clamp(1.6rem, 4.5vw, 2.5rem) * var(--std-scale-title, 1)); }
+        h3:not(.std-cat-subtitulo) { font-size: calc(clamp(1.8rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
+        .std-cat-subtitulo { zoom: var(--std-scale-sub, 1); }
+        .std-cat-texto { zoom: var(--std-scale-body, 1); }
       `}</style>
       {/* Selector Flotante de Idioma Superior Derecho (EN | ES, por defecto EN) */}
       <aside
@@ -535,7 +540,7 @@ export default function CoquettePinkSaveTheDate({
             >
               {tituloSobre !== "" && (
                 <h2
-                  className="text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
+                  className="std-cat-titulo text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
                   style={{
                     fontFamily: "var(--std-font-title, 'Pinyon Script', 'Alex Brush', cursive)",
                     color: "#5A4648",
@@ -589,21 +594,21 @@ export default function CoquettePinkSaveTheDate({
           >
             {/* Título: "join us to celebrate" */}
             {heroTitulo !== "" && (
-              <p className="text-[11.5px] sm:text-[13px] uppercase tracking-[0.28em] text-white/90 font-medium text-center font-sans">
+              <p className="std-cat-subtitulo text-[11.5px] sm:text-[13px] uppercase tracking-[0.28em] text-white/90 font-medium text-center font-sans">
                 {heroTitulo}
               </p>
             )}
 
             {/* Nombre: "Melissa Cardenas" */}
             <h1
-              className="text-4xl sm:text-5xl md:text-6xl text-white font-normal leading-tight text-center mt-1 mb-3 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
+              className="std-cat-titulo text-4xl sm:text-5xl md:text-6xl text-white font-normal leading-tight text-center mt-1 mb-3 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
               style={{ fontFamily: "var(--std-font-title, 'Pinyon Script', 'Alex Brush', cursive)" }}
             >
               ✦ {nombreFestejada} ✦
             </h1>
 
             {/* Subtítulo (como en Quince Rosado: bajo el nombre). */}
-            <p className="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-white/85 font-medium text-center mb-3">
+            <p className="std-cat-subtitulo text-[11px] sm:text-xs uppercase tracking-[0.28em] text-white/85 font-medium text-center mb-3">
               {subtituloTarjeta}
             </p>
 
@@ -649,7 +654,7 @@ export default function CoquettePinkSaveTheDate({
 
             {/* Título de la canción (campo `musicaTitulo` del admin): solo si tiene valor. */}
             {data.musicaUrl && data.musicaTitulo && (
-              <p className="text-[11px] italic text-white/75 text-center mb-2.5">
+              <p className="std-cat-texto text-[11px] italic text-white/75 text-center mb-2.5">
                 {data.musicaTitulo}
               </p>
             )}
@@ -707,7 +712,7 @@ export default function CoquettePinkSaveTheDate({
                   />
                   {galeriaTitulo !== "" && (
                     <h2
-                      className="text-3xl sm:text-4xl italic font-normal leading-tight"
+                      className="std-cat-titulo text-3xl sm:text-4xl italic font-normal leading-tight"
                       style={{
                         fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)",
                         color: "#FAF6F0",
@@ -789,7 +794,7 @@ export default function CoquettePinkSaveTheDate({
                     style={{ backgroundColor: "rgba(197, 160, 89, 0.55)" }}
                   />
                   <span
-                    className="text-[10.5px] sm:text-[11.5px] uppercase tracking-[0.3em] font-medium shrink-0"
+                    className="std-cat-subtitulo text-[10.5px] sm:text-[11.5px] uppercase tracking-[0.3em] font-medium shrink-0"
                     style={{
                       fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)",
                       color: "#FAF6F0",
@@ -827,14 +832,14 @@ export default function CoquettePinkSaveTheDate({
                 <div className="w-full text-center mb-4">
                   {tituloCalendario !== "" && (
                     <h2
-                      className="text-sm sm:text-base uppercase tracking-[0.22em] font-semibold"
+                      className="std-cat-subtitulo text-sm sm:text-base uppercase tracking-[0.22em] font-semibold"
                       style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)", color: "#FAF6F0" }}
                     >
                       {tituloCalendario}
                     </h2>
                   )}
                   {fechaTextoVisible !== "" && (
-                    <p className="text-xs mt-1" style={{ color: "rgba(250, 246, 240, 0.75)" }}>{fechaTextoVisible}</p>
+                    <p className="std-cat-texto text-xs mt-1" style={{ color: "rgba(250, 246, 240, 0.75)" }}>{fechaTextoVisible}</p>
                   )}
                 </div>
 
@@ -1022,7 +1027,7 @@ export default function CoquettePinkSaveTheDate({
                 }
               >
                 <h3
-                  className="text-4xl sm:text-5xl leading-tight"
+                  className="std-cat-titulo text-4xl sm:text-5xl leading-tight"
                   style={{
                     fontFamily: "var(--std-font-title, 'Pinyon Script', 'Alex Brush', cursive)",
                     color: "#FAF6F0",
@@ -1040,13 +1045,13 @@ export default function CoquettePinkSaveTheDate({
                     }}
                   >
                     <span
-                      className="text-3xl sm:text-4xl font-normal leading-none"
+                      className="std-cat-texto text-3xl sm:text-4xl font-normal leading-none"
                       style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', serif)", color: "#FAF6F0" }}
                     >
                       {tiempo.dias}
                     </span>
                     <span
-                      className="text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
+                      className="std-cat-subtitulo text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
                       style={{ color: "#E8B4C4" }}
                     >
                       {labelDias}
@@ -1061,13 +1066,13 @@ export default function CoquettePinkSaveTheDate({
                     }}
                   >
                     <span
-                      className="text-3xl sm:text-4xl font-normal leading-none"
+                      className="std-cat-texto text-3xl sm:text-4xl font-normal leading-none"
                       style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', serif)", color: "#FAF6F0" }}
                     >
                       {tiempo.horas}
                     </span>
                     <span
-                      className="text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
+                      className="std-cat-subtitulo text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
                       style={{ color: "#E8B4C4" }}
                     >
                       {labelHoras}
@@ -1082,13 +1087,13 @@ export default function CoquettePinkSaveTheDate({
                     }}
                   >
                     <span
-                      className="text-3xl sm:text-4xl font-normal leading-none"
+                      className="std-cat-texto text-3xl sm:text-4xl font-normal leading-none"
                       style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', serif)", color: "#FAF6F0" }}
                     >
                       {tiempo.minutos}
                     </span>
                     <span
-                      className="text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
+                      className="std-cat-subtitulo text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
                       style={{ color: "#E8B4C4" }}
                     >
                       {labelMin}
@@ -1103,13 +1108,13 @@ export default function CoquettePinkSaveTheDate({
                     }}
                   >
                     <span
-                      className="text-3xl sm:text-4xl font-normal leading-none"
+                      className="std-cat-texto text-3xl sm:text-4xl font-normal leading-none"
                       style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', serif)", color: "#FAF6F0" }}
                     >
                       {tiempo.segundos}
                     </span>
                     <span
-                      className="text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
+                      className="std-cat-subtitulo text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
                       style={{ color: "#E8B4C4" }}
                     >
                       {labelSeg}
@@ -1202,13 +1207,13 @@ export default function CoquettePinkSaveTheDate({
                   style={{ backgroundColor: "rgba(197, 160, 89, 0.7)" }}
                 />
                 {despedidaLabel && (
-                  <p className="text-xs uppercase tracking-[0.28em] text-[#FAF6F0]/85 mb-2">
+                  <p className="std-cat-subtitulo text-xs uppercase tracking-[0.28em] text-[#FAF6F0]/85 mb-2">
                     {despedidaLabel}
                   </p>
                 )}
                 {despedida !== "" && (
                   <p
-                    className="text-3xl sm:text-[2.1rem] leading-tight mb-6"
+                    className="std-cat-titulo text-3xl sm:text-[2.1rem] leading-tight mb-6"
                     style={{
                       fontFamily: "var(--std-font-title, 'Pinyon Script', 'Alex Brush', cursive)",
                       color: "#FAF6F0",

@@ -25,6 +25,38 @@ export function getTypographyVars(data: TextosStdData): React.CSSProperties {
   } as React.CSSProperties;
 }
 
+/** Color hex seguro (#RGB o #RRGGBB); null si no es válido. */
+export function resolveColor(val: string | null | undefined): string | null {
+  const clean = (val || "").trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(clean)) return clean.toLowerCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(clean)) {
+    const [, r, g, b] = clean;
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+  }
+  return null;
+}
+
+/**
+ * CSS de colores por categoría (título / subtítulo / texto).
+ *
+ * Los elementos de cada template llevan la clase std-cat-titulo,
+ * std-cat-subtitulo o std-cat-texto. La regla solo se emite cuando hay un
+ * color elegido: sin elección no hay regla y manda el color default del
+ * template (que se puede volver a escoger limpiando el campo en el editor).
+ * !important porque los colores default viven en clases de Tailwind y en
+ * estilos inline; sin él la elección no ganaría.
+ */
+export function getColorCss(data: TextosStdData): string {
+  const reglas: string[] = [];
+  const titulo = resolveColor(data.colorTitulo);
+  if (titulo) reglas.push(`.std-cat-titulo{color:${titulo}!important}`);
+  const subtitulo = resolveColor(data.colorSubtitulo);
+  if (subtitulo) reglas.push(`.std-cat-subtitulo{color:${subtitulo}!important}`);
+  const texto = resolveColor(data.colorTexto);
+  if (texto) reglas.push(`.std-cat-texto{color:${texto}!important}`);
+  return reglas.join("\n");
+}
+
 /** Convierte un valor de fondo (color hex o URL de imagen) a estilo CSS. */
 export function getSectionBgStyle(
   bgValue: string | null | undefined,
