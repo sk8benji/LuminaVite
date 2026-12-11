@@ -351,7 +351,9 @@ export default function TemplatesManager() {
 
     const isSaveDate =
       editingTemplate.slug?.includes("save-the-date") ||
-      editingTemplate.estiloPlantilla === "SAVE_THE_DATE_QUINCE_ROSADO";
+      editingTemplate.estiloPlantilla === "SAVE_THE_DATE_QUINCE_ROSADO" ||
+      editingTemplate.estiloPlantilla === "SAVE_THE_DATE_COQUETTE_PINK" ||
+      editingTemplate.estiloPlantilla === "SAVE_OUR_DATE";
 
     const extra = (editForm as any).configExtra || {};
     const galeriaFotos = (editForm as any).galeriaFotosUrls || extra.galeriaFotosUrls || [
@@ -443,7 +445,9 @@ export default function TemplatesManager() {
 
   const isSaveDate =
     editingTemplate?.slug?.includes("save-the-date") ||
-    editingTemplate?.estiloPlantilla === "SAVE_THE_DATE_QUINCE_ROSADO";
+    editingTemplate?.estiloPlantilla === "SAVE_THE_DATE_QUINCE_ROSADO" ||
+    editingTemplate?.estiloPlantilla === "SAVE_THE_DATE_COQUETTE_PINK" ||
+    editingTemplate?.estiloPlantilla === "SAVE_OUR_DATE";
 
   const isGatsby =
     editingTemplate?.slug?.includes("gybsy") ||

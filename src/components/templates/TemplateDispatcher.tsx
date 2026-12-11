@@ -14,6 +14,8 @@ import BabyBlueTemplate from "./BabyBlueTemplate";
 import CoralineThemedTemplate from "./CoralineThemedTemplate";
 import QuinceRosadoTemplate from "./QuinceRosadoTemplate";
 import QuinceRosadoSaveTheDate from "../save-the-date/QuinceRosadoSaveTheDate";
+import CoquettePinkSaveTheDate from "../save-the-date/CoquettePinkSaveTheDate";
+import SaveOurDateSaveTheDate from "../save-the-date/SaveOurDateSaveTheDate";
 import Gatsby20sTemplate from "./Gatsby20sTemplate";
 import GypsyBurgundyTemplate from "./GypsyBurgundyTemplate";
 
@@ -24,6 +26,18 @@ export default function TemplateDispatcher({
   data: InvitationData;
   skipIntro?: boolean;
 }) {
+  if (data.estiloPlantilla === "SAVE_OUR_DATE" || data.slug?.includes("save-our-date")) {
+    return <SaveOurDateSaveTheDate data={data as any} skipIntro={skipIntro} />;
+  }
+
+  if (
+    data.estiloPlantilla === "SAVE_THE_DATE_COQUETTE_PINK" ||
+    data.estiloPlantilla === "COQUETTE_PINK" ||
+    data.slug?.includes("coquette-pink")
+  ) {
+    return <CoquettePinkSaveTheDate data={data as any} skipIntro={skipIntro} />;
+  }
+
   if (data.estiloPlantilla === "SAVE_THE_DATE_QUINCE_ROSADO" || data.slug?.includes("save-the-date")) {
     return <QuinceRosadoSaveTheDate data={data as any} skipIntro={skipIntro} />;
   }
