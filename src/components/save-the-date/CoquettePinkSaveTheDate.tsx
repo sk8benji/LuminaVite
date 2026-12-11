@@ -1118,7 +1118,7 @@ export default function CoquettePinkSaveTheDate({
               Sin evento vinculado (demos) no se muestra nada. En la vista
               previa del editor se muestra con preview (sin enviar nada). */}
           {/* ============================================================ */}
-          {mostrarRsvp && data.eventoSlug && (
+          {mostrarRsvp && (data.eventoSlug || preview) && (
             <section
               className="w-full px-5 pt-2 pb-4 rounded-2xl"
               style={
@@ -1127,8 +1127,18 @@ export default function CoquettePinkSaveTheDate({
                   : undefined
               }
             >
+              {preview && !data.eventoSlug && (
+                <p
+                  className="text-center text-[11px] tracking-wide pb-3"
+                  style={{ color: "rgba(250, 246, 240, 0.55)" }}
+                >
+                  {idioma === "EN"
+                    ? "No invitation linked — the form will use the linked invitation's guest list once you link it."
+                    : "Sin invitación vinculada — el formulario usará la lista de la invitación cuando la vincules."}
+                </p>
+              )}
               <DynamicRsvpForm
-                slug={data.eventoSlug}
+                slug={data.eventoSlug || data.slug || "preview"}
                 eventTitle={data.titulo}
                 eventDate={data.fechaEvento}
                 ceremoniaMapUrl={data.eventoCeremoniaMapUrl}

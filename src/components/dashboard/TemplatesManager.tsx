@@ -397,6 +397,9 @@ export default function TemplatesManager() {
       mostrarPreRsvp: extra.mostrarPreRsvp !== undefined ? extra.mostrarPreRsvp : true,
       textoPreRsvp: extra.textoPreRsvp || "¿Podrás Acompañarnos?",
       telefonoWhatsapp: editForm.telefonoWhatsappRsvp || extra.telefonoWhatsapp || "18181234567",
+      // Invitación vinculada: el STD muestra su mismo formulario RSVP
+      // (misma lista y mismo dashboard). Sin slug no hay formulario.
+      eventoSlug: (editForm as any).eventoSlug || extra.eventoSlug || null,
       // Títulos bilingües configurables
       tituloCalendarioEs: (editForm as any).tituloCalendarioEs || extra.tituloCalendarioEs || "RESERVA LA FECHA",
       tituloCalendarioEn: (editForm as any).tituloCalendarioEn || extra.tituloCalendarioEn || "SAVE THE DATE",
@@ -1346,6 +1349,27 @@ export default function TemplatesManager() {
                           />
                         </div>
 
+                        <div className="space-y-1">
+                          <label className="text-xs font-semibold text-stone-700">Invitación vinculada (slug del evento):</label>
+                          <input
+                            type="text"
+                            placeholder="emma-and-lucas"
+                            value={(editForm as any).eventoSlug || (editForm as any).configExtra?.eventoSlug || ""}
+                            onChange={(e) => {
+                              const val = e.target.value.trim().toLowerCase();
+                              setEditForm((prev: any) => ({
+                                ...prev,
+                                eventoSlug: val,
+                                configExtra: { ...(prev.configExtra || {}), eventoSlug: val },
+                              }));
+                            }}
+                            className="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-mono"
+                          />
+                          <p className="text-[11px] text-stone-500">
+                            El STD muestra el mismo formulario RSVP de esa invitación (misma lista de invitados y mismo dashboard). Vacío = sin formulario.
+                          </p>
+                        </div>
+
                         {/* Módulos On / Off */}
                         <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
                           <label className="block text-xs font-bold text-stone-800 uppercase tracking-wider">
@@ -1878,7 +1902,7 @@ export default function TemplatesManager() {
                 {/* Pantalla Interna con TemplateDispatcher en Tiempo Real */}
                 {/* translateZ(0): contiene los fixed del template (el sobre es fixed inset-0) dentro del teléfono; sin esto el sobre tapa todo el admin */}
                 <div className="w-full h-full bg-white rounded-[38px] overflow-y-auto overflow-x-hidden relative scrollbar-none [transform:translateZ(0)]">
-                  <TemplateDispatcher data={liveData} skipIntro={skipIntroPreview} />
+                  <TemplateDispatcher data={liveData} skipIntro={skipIntroPreview} preview />
                 </div>
 
                 {/* Barra inferior iOS */}
