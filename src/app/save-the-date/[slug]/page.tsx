@@ -438,6 +438,10 @@ async function getSaveTheDateData(rawSlug: string) {
         fontScaleTitulo: extra.fontScaleTitulo || "md",
         fontScaleSubtitulo: extra.fontScaleSubtitulo || "md",
         fontScaleTexto: extra.fontScaleTexto || "md",
+        // Colores por categoría ("" = default del template)
+        colorTitulo: extra.colorTitulo || "",
+        colorSubtitulo: extra.colorSubtitulo || "",
+        colorTexto: extra.colorTexto || "",
       };
     }
   } catch (mTplErr) {

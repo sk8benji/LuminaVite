@@ -1,6 +1,7 @@
 "use client";
 import { optimizarImagen } from "@/lib/optimize-image";
 import StdFontPicker from "./StdFontPicker";
+import StdColorPicker, { colorDefaultStd } from "./StdColorPicker";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -410,6 +411,9 @@ export default function TemplatesManager() {
       fontScaleTitulo: (editForm as any).fontScaleTitulo || extra.fontScaleTitulo || "md",
       fontScaleSubtitulo: (editForm as any).fontScaleSubtitulo || extra.fontScaleSubtitulo || "md",
       fontScaleTexto: (editForm as any).fontScaleTexto || extra.fontScaleTexto || "md",
+      colorTitulo: (editForm as any).colorTitulo || extra.colorTitulo || "",
+      colorSubtitulo: (editForm as any).colorSubtitulo || extra.colorSubtitulo || "",
+      colorTexto: (editForm as any).colorTexto || extra.colorTexto || "",
       // Títulos bilingües configurables
       tituloCalendarioEs: (editForm as any).tituloCalendarioEs || extra.tituloCalendarioEs || "RESERVA LA FECHA",
       tituloCalendarioEn: (editForm as any).tituloCalendarioEn || extra.tituloCalendarioEn || "SAVE THE DATE",
@@ -1068,6 +1072,28 @@ export default function TemplatesManager() {
                               }))
                             }
                           />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          {([
+                            ["colorTitulo", "Color de títulos y nombres", "titulo"],
+                            ["colorSubtitulo", "Color de subtítulos y etiquetas", "subtitulo"],
+                            ["colorTexto", "Color de textos", "texto"],
+                          ] as const).map(([key, label, categoria]) => (
+                            <StdColorPicker
+                              key={key}
+                              label={label}
+                              value={(editForm as any)[key] || (editForm as any).configExtra?.[key] || ""}
+                              defaultColor={colorDefaultStd(editingTemplate?.estiloPlantilla, categoria)}
+                              onChange={(v) =>
+                                setEditForm((prev: any) => ({
+                                  ...prev,
+                                  [key]: v,
+                                  configExtra: { ...(prev.configExtra || {}), [key]: v },
+                                }))
+                              }
+                            />
+                          ))}
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

@@ -25,6 +25,7 @@ import { TEXTOS_STD_DEFAULTS, conNombre, type TextoStdKey, type TextosStdData } 
 import {
   getSectionBgStyle,
   getTypographyVars,
+  getColorCss,
   hasCustomBg,
   resolveDespedidaBg,
 } from "@/lib/save-the-date-bg";
@@ -93,8 +94,10 @@ export default function QuinceRosadoSaveTheDate({
 }: SaveTheDateProps) {
   // Idioma activo (por defecto entra en inglés: 'EN')
   const [idioma, setIdioma] = useState<"EN" | "ES">("EN");
-  // Fuentes elegidas en el editor ("" = default del template)
-  const fontCss = getFontCss(data);
+  // Fuentes y colores elegidos en el editor ("" = default del template)
+  const tipografiaCss = [getFontCss(data), getColorCss(data)]
+    .filter(Boolean)
+    .join("\n");
 
   // Estado del sobre (abierto o cerrado)
   const [sobreAbierto, setSobreAbierto] = useState(
@@ -319,14 +322,16 @@ export default function QuinceRosadoSaveTheDate({
         overflowX: "clip",
       }}
     >
-      {/* Fuentes elegidas (Google Fonts / subidas); vacío = default del template */}
-      {fontCss ? (
-        <style dangerouslySetInnerHTML={{ __html: fontCss }} />
+      {/* Fuentes y colores elegidos; vacío = default del template */}
+      {tipografiaCss ? (
+        <style dangerouslySetInnerHTML={{ __html: tipografiaCss }} />
       ) : null}
       <style jsx>{`
-        h1 { font-size: calc(clamp(2.2rem, 6vw, 3.5rem) * var(--std-scale-title, 1)); }
-        h2 { font-size: calc(clamp(1.3rem, 4vw, 2.2rem) * var(--std-scale-title, 1)); }
-        h3 { font-size: calc(clamp(1.8rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
+        h1:not(.std-cat-subtitulo) { font-size: calc(clamp(2.2rem, 6vw, 3.5rem) * var(--std-scale-title, 1)); }
+        h2:not(.std-cat-subtitulo) { font-size: calc(clamp(1.3rem, 4vw, 2.2rem) * var(--std-scale-title, 1)); }
+        h3:not(.std-cat-subtitulo) { font-size: calc(clamp(1.8rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
+        .std-cat-subtitulo { zoom: var(--std-scale-sub, 1); }
+        .std-cat-texto { zoom: var(--std-scale-body, 1); }
       `}</style>
       {/* Selector Flotante de Idioma Superior Derecho (EN | ES, por defecto EN) */}
       <aside
@@ -440,7 +445,7 @@ export default function QuinceRosadoSaveTheDate({
             >
               {tituloSobre !== "" && (
                 <h2
-                  className="text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
+                  className="std-cat-titulo text-[2.4rem] sm:text-[2.7rem] leading-none font-normal tracking-wide"
                   style={{
                     fontFamily: "var(--std-font-title, 'Great Vibes', cursive)",
                     color: "#4a3b32",
@@ -503,11 +508,11 @@ export default function QuinceRosadoSaveTheDate({
                   className="absolute left-1/2 -translate-x-1/2 w-[62%] text-center pointer-events-none flex flex-col items-center justify-center"
                   style={{ top: "35%" }}
                 >
-                  <span className="font-serif text-[11px] sm:text-[13px] uppercase tracking-[0.24em] text-[#2A1B16] font-semibold block leading-tight">
+                  <span className="std-cat-subtitulo font-serif text-[11px] sm:text-[13px] uppercase tracking-[0.24em] text-[#2A1B16] font-semibold block leading-tight">
                     {subtituloTarjeta}
                   </span>
                   <span
-                    className="text-2xl sm:text-3xl text-[#3E2723] font-normal leading-tight mt-1"
+                    className="std-cat-titulo text-2xl sm:text-3xl text-[#3E2723] font-normal leading-tight mt-1"
                     style={{ fontFamily: "var(--std-font-title, 'Great Vibes', cursive)" }}
                   >
                     {nombreFestejada}
@@ -664,7 +669,7 @@ export default function QuinceRosadoSaveTheDate({
 
               {/* Texto de llamada a la acción */}
               <p
-                className="mt-2.5 text-[11px] sm:text-xs uppercase tracking-[0.25em] font-semibold text-[#8C6B38] text-center"
+                className="std-cat-subtitulo mt-2.5 text-[11px] sm:text-xs uppercase tracking-[0.25em] font-semibold text-[#8C6B38] text-center"
                 style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)" }}
               >
                 {reproduciendo ? musicaSonando : musicaPresiona}
@@ -672,7 +677,7 @@ export default function QuinceRosadoSaveTheDate({
               {/* Título de la canción (campo `musicaTitulo` del admin): solo si tiene valor. */}
               {data.musicaTitulo && (
                 <p
-                  className="mt-1 text-[11px] sm:text-xs italic text-[#8C6B38] text-center"
+                  className="std-cat-texto mt-1 text-[11px] sm:text-xs italic text-[#8C6B38] text-center"
                   style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)" }}
                 >
                   {data.musicaTitulo}
@@ -762,13 +767,13 @@ export default function QuinceRosadoSaveTheDate({
                 {/* 1. TÍTULO 'RESERVA LA FECHA' / 'SAVE THE DATE' FUERA Y ARRIBA DE CALENDARIO.PNG */}
                 <div className="w-full text-center mb-3 sm:mb-4">
                   <h2
-                    className="text-sm sm:text-base uppercase tracking-[0.22em] text-[#7A5C32] font-semibold"
+                    className="std-cat-subtitulo text-sm sm:text-base uppercase tracking-[0.22em] text-[#7A5C32] font-semibold"
                     style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)" }}
                   >
                     {tituloCalendario}
                   </h2>
                   {fechaTextoVisible !== "" && (
-                    <p className="text-xs text-[#7A5C32] mt-1">{fechaTextoVisible}</p>
+                    <p className="std-cat-texto text-xs text-[#7A5C32] mt-1">{fechaTextoVisible}</p>
                   )}
                 </div>
 
@@ -924,7 +929,7 @@ export default function QuinceRosadoSaveTheDate({
                 }
               >
                 <h3
-                  className="text-4xl sm:text-5xl text-[#7A5C32] leading-tight"
+                  className="std-cat-titulo text-4xl sm:text-5xl text-[#7A5C32] leading-tight"
                   style={{ fontFamily: "var(--std-font-title, 'Great Vibes', cursive)" }}
                 >
                   {tituloContador}
@@ -932,37 +937,37 @@ export default function QuinceRosadoSaveTheDate({
 
                 <div className="grid grid-cols-4 gap-2 sm:gap-3 max-w-[340px] mx-auto pt-1">
                   <div className="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-white/40 backdrop-blur-xs border border-[#C5A059]/25 shadow-xs">
-                    <span className="font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
+                    <span className="std-cat-texto font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
                       {tiempo.dias}
                     </span>
-                    <span className="text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
+                    <span className="std-cat-subtitulo text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
                       {labelDias}
                     </span>
                   </div>
 
                   <div className="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-white/40 backdrop-blur-xs border border-[#C5A059]/25 shadow-xs">
-                    <span className="font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
+                    <span className="std-cat-texto font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
                       {tiempo.horas}
                     </span>
-                    <span className="text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
+                    <span className="std-cat-subtitulo text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
                       {labelHoras}
                     </span>
                   </div>
 
                   <div className="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-white/40 backdrop-blur-xs border border-[#C5A059]/25 shadow-xs">
-                    <span className="font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
+                    <span className="std-cat-texto font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
                       {tiempo.minutos}
                     </span>
-                    <span className="text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
+                    <span className="std-cat-subtitulo text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
                       {labelMin}
                     </span>
                   </div>
 
                   <div className="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-white/40 backdrop-blur-xs border border-[#C5A059]/25 shadow-xs">
-                    <span className="font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
+                    <span className="std-cat-texto font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
                       {tiempo.segundos}
                     </span>
-                    <span className="text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
+                    <span className="std-cat-subtitulo text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
                       {labelSeg}
                     </span>
                   </div>
@@ -1044,13 +1049,13 @@ export default function QuinceRosadoSaveTheDate({
               />
               <div className="relative z-10 flex flex-col items-center space-y-3">
                 {despedidaLabel && (
-                  <p className="text-xs uppercase tracking-[0.26em] text-[#FAF6F0]/90 font-medium">
+                  <p className="std-cat-subtitulo text-xs uppercase tracking-[0.26em] text-[#FAF6F0]/90 font-medium">
                     {despedidaLabel}
                   </p>
                 )}
                 {despedida && (
                   <p
-                    className="text-4xl sm:text-5xl text-[#FAF6F0] leading-tight"
+                    className="std-cat-titulo text-4xl sm:text-5xl text-[#FAF6F0] leading-tight"
                     style={{ fontFamily: "var(--std-font-title, 'Great Vibes', cursive)" }}
                   >
                     {despedida}
