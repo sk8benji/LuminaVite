@@ -1005,27 +1005,24 @@ export default function QuinceRosadoSaveTheDate({
           {mostrarDespedida && (
             <section
               className="relative w-full py-12 px-5 flex flex-col items-center text-center overflow-hidden mt-6 rounded-2xl"
-              style={{ backgroundColor: despedidaOverlayColor }}
             >
               {despedidaFoto && (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={despedidaFoto}
-                    alt={nombreFestejada}
-                    className={`absolute inset-0 w-full h-full object-cover object-center ${
-                      despedidaBn ? "grayscale" : ""
-                    }`}
-                  />
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                      backgroundColor: despedidaOverlayColor,
-                      opacity: despedidaOpacity,
-                    }}
-                  />
-                </>
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={despedidaFoto}
+                  alt={nombreFestejada}
+                  className={`absolute inset-0 w-full h-full object-cover object-center ${
+                    despedidaBn ? "grayscale" : ""
+                  }`}
+                />
               )}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  backgroundColor: despedidaOverlayColor,
+                  opacity: despedidaOpacity,
+                }}
+              />
               <div className="relative z-10 flex flex-col items-center space-y-3">
                 {despedidaLabel && (
                   <p className="text-xs uppercase tracking-[0.26em] text-[#FAF6F0]/90 font-medium">

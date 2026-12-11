@@ -796,27 +796,24 @@ export default function SaveOurDateSaveTheDate({
           {mostrarDespedida && (
             <section
               className="relative w-full min-h-[65svh] flex flex-col items-center justify-center text-center px-6 py-16 overflow-hidden border-t border-[#C5A059]/20"
-              style={{ backgroundColor: despedidaOverlayColor }}
             >
               {despedidaFoto && (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={despedidaFoto}
-                    alt={nombreFestejada}
-                    className={`absolute inset-0 w-full h-full object-cover object-center ${
-                      despedidaBn ? "grayscale" : ""
-                    }`}
-                  />
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                      backgroundColor: despedidaOverlayColor,
-                      opacity: despedidaOpacity,
-                    }}
-                  />
-                </>
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={despedidaFoto}
+                  alt={nombreFestejada}
+                  className={`absolute inset-0 w-full h-full object-cover object-center ${
+                    despedidaBn ? "grayscale" : ""
+                  }`}
+                />
               )}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  backgroundColor: despedidaOverlayColor,
+                  opacity: despedidaOpacity,
+                }}
+              />
 
               <div className="relative z-10 max-w-md mx-auto flex flex-col items-center space-y-4">
                 {despedidaLabel && (
