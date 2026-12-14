@@ -228,6 +228,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
         totalPasesConfirmados: finalConfirmedPax,
         aforoTotal: evento.aforoTotal || 200,
         siteUrl,
+        fuente: fuenteRegistro,
       }).catch((err) => console.error("Error Email SES en segundo plano:", err));
     }
 
