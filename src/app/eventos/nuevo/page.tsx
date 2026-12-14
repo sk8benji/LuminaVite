@@ -40,6 +40,7 @@ import TemplateSectionBuilder from "@/components/admin/TemplateSectionBuilder";
 import EventSettingsConfig from "@/components/admin/EventSettingsConfig";
 import TemplatePickerGrid from "@/components/admin/TemplatePickerGrid";
 import { getDataTemplateBase, getDataTemplateTitles, splitTemplatePayload } from "@/lib/data-template";
+import { planInfo } from "@/lib/plan-info";
 
 // Valores de ejemplo con los que arranca el formulario en modo crear (hallazgo 15)
 const DEMO_INITIAL_VALUES = {
@@ -1062,6 +1063,28 @@ function NuevoEventoContent() {
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Plan contratado (visible siempre en modo edición) */}
+          {effectiveEditMode && (
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF6F0] text-[#7A002A] rounded-xl text-xs font-semibold border border-[#E8D9B8]"
+              title={
+                planInfo(formData.tipoPlan)?.notificaciones ||
+                "Sin orden registrada: las notificaciones se comportan como Express (sin SMS al invitado)."
+              }
+            >
+              <span className="hidden md:inline text-stone-500 font-normal">Plan:</span>
+              <span className="font-bold">
+                {planInfo(formData.tipoPlan)
+                  ? `${planInfo(formData.tipoPlan)!.nombre} ${planInfo(formData.tipoPlan)!.precio}`
+                  : "Sin plan"}
+              </span>
+              {planInfo(formData.tipoPlan)?.sms && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                  SMS
+                </span>
+              )}
+            </span>
+          )}
           {/* Selector y botón interactivo para cambiar plantilla */}
           <button
             type="button"

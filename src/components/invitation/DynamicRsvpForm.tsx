@@ -240,6 +240,24 @@ export default function DynamicRsvpForm({
   const [asistencia, setAsistencia] = useState<"SI" | "NO">("SI");
   const [confirmedPax, setConfirmedPax] = useState<number>(1);
   const [phone, setPhone] = useState("");
+  // Código de país del teléfono: fiesta en México con invitados de allá —
+  // un número mexicano de 10 dígitos sin +52 se confundiría con uno de USA.
+  const [codigoPais, setCodigoPais] = useState<"+1" | "+52">("+1");
+  const telefonoConCodigo = (raw: string): string => {
+    const limpio = raw.trim();
+    if (!limpio) return "";
+    if (limpio.startsWith("+")) return limpio;
+    const digitos = limpio.replace(/\D/g, "");
+    if (!digitos) return "";
+    if (codigoPais === "+52") {
+      const nacional =
+        digitos.length === 12 && digitos.startsWith("52")
+          ? digitos.slice(2)
+          : digitos;
+      return `+52${nacional}`;
+    }
+    return limpio;
+  };
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -358,7 +376,7 @@ export default function DynamicRsvpForm({
         guest_id: selectedGuest.id,
         status: asistencia === "SI" ? "attending" : "declined",
         confirmed_pax: asistencia === "SI" ? confirmedPax : 0,
-        phone: isSmsEnabled ? contactVal || undefined : undefined,
+        phone: isSmsEnabled ? telefonoConCodigo(contactVal) || undefined : undefined,
         email: !isSmsEnabled ? contactVal || undefined : undefined,
         notes: notes.trim() || undefined,
       };
@@ -448,7 +466,7 @@ export default function DynamicRsvpForm({
       const payload = {
         slug,
         nombreInvitado: manualName.trim(),
-        telefono: isSmsEnabled ? contactVal || undefined : undefined,
+        telefono: isSmsEnabled ? telefonoConCodigo(contactVal) || undefined : undefined,
         email: !isSmsEnabled ? contactVal || undefined : undefined,
         pases: Number(manualPax) || 1,
         asistira: true,
@@ -727,19 +745,34 @@ export default function DynamicRsvpForm({
                 <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-1`}>
                   {isSmsEnabled ? tx("telefonoLabel") : tx("emailLabel")}
                 </label>
-                <input
-                  type={isSmsEnabled ? "tel" : "email"}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder={
-                    isSmsEnabled
-                      ? "(818) 555-0123"
-                      : isEn
-                      ? "name@example.com"
-                      : "nombre@ejemplo.com"
-                  }
-                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2`}
-                />
+                <div className="flex gap-2">
+                  {isSmsEnabled && (
+                    <select
+                      value={codigoPais}
+                      onChange={(e) => setCodigoPais(e.target.value as "+1" | "+52")}
+                      aria-label={isEn ? "Country code" : "Código de país"}
+                      className={`shrink-0 border ${c.input} rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-2 font-medium`}
+                    >
+                      <option value="+1" className={c.option}>USA +1</option>
+                      <option value="+52" className={c.option}>México +52</option>
+                    </select>
+                  )}
+                  <input
+                    type={isSmsEnabled ? "tel" : "email"}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder={
+                      isSmsEnabled
+                        ? codigoPais === "+52"
+                          ? "55 1234 5678"
+                          : "(818) 555-0123"
+                        : isEn
+                        ? "name@example.com"
+                        : "nombre@ejemplo.com"
+                    }
+                    className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2`}
+                  />
+                </div>
                 <p className={`text-xs ${c.helperTel} mt-1 text-left`}>
                   {isSmsEnabled ? tx("telefonoAyuda") : tx("emailAyuda")}
                 </p>
@@ -986,14 +1019,33 @@ export default function DynamicRsvpForm({
               <label className={`block text-[10px] font-bold tracking-wider uppercase ${c.label} mb-1`}>
                 {isSmsEnabled ? tx("telefonoLabel") : tx("emailLabel")}
               </label>
-              <input
-                type={isSmsEnabled ? "tel" : "email"}
-                required
-                value={manualPhone}
-                onChange={(e) => setManualPhone(e.target.value)}
-                placeholder={isSmsEnabled ? "(818) 555-0123" : "nombre@ejemplo.com"}
-                className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2`}
-              />
+              <div className="flex gap-2">
+                {isSmsEnabled && (
+                  <select
+                    value={codigoPais}
+                    onChange={(e) => setCodigoPais(e.target.value as "+1" | "+52")}
+                    aria-label={isEn ? "Country code" : "Código de país"}
+                    className={`shrink-0 border ${c.input} rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-2 font-medium`}
+                  >
+                    <option value="+1" className={c.option}>USA +1</option>
+                    <option value="+52" className={c.option}>México +52</option>
+                  </select>
+                )}
+                <input
+                  type={isSmsEnabled ? "tel" : "email"}
+                  required
+                  value={manualPhone}
+                  onChange={(e) => setManualPhone(e.target.value)}
+                  placeholder={
+                    isSmsEnabled
+                      ? codigoPais === "+52"
+                        ? "55 1234 5678"
+                        : "(818) 555-0123"
+                      : "nombre@ejemplo.com"
+                  }
+                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2`}
+                />
+              </div>
               <p className={`text-xs ${c.helperTel} mt-1`}>
                 {isSmsEnabled ? tx("telefonoAyuda") : tx("emailAyuda")}
               </p>

@@ -15,6 +15,7 @@ import {
   Megaphone,
 } from "lucide-react";
 import type { InvitationData } from "@/components/invitation/InvitationMobileView";
+import { planInfo } from "@/lib/plan-info";
 import { TemplateId, TEMPLATES } from "@/lib/templates";
 import OpenGraphPreview from "./OpenGraphPreview";
 
@@ -567,6 +568,28 @@ export default function EventSettingsConfig({
             >
               Desactivadas
             </button>
+          </div>
+        </div>
+
+        {/* Plan contratado y qué notificaciones incluye */}
+        <div className="p-4 rounded-xl border border-[#E8D9B8] bg-[#FAF6F0] flex items-start gap-3">
+          <Bell className="w-4 h-4 text-[#7A002A] mt-0.5 shrink-0" />
+          <div>
+            <p className="text-xs font-bold text-stone-800">
+              Plan actual:{" "}
+              {planInfo(formData.tipoPlan)
+                ? `${planInfo(formData.tipoPlan)!.nombre} (${planInfo(formData.tipoPlan)!.precio})`
+                : "Sin plan registrado"}
+              {planInfo(formData.tipoPlan)?.sms && (
+                <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold align-middle">
+                  SMS incluido
+                </span>
+              )}
+            </p>
+            <p className="text-[11px] text-stone-500 mt-0.5">
+              {planInfo(formData.tipoPlan)?.notificaciones ||
+                "Sin orden registrada, las notificaciones se comportan como Express: sin SMS al invitado (email si deja correo) y email al anfitrión por cada confirmación."}
+            </p>
           </div>
         </div>
 
