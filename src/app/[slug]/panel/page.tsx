@@ -143,6 +143,8 @@ export default async function ClientMagicLinkPanelPage({
       confirmed_pax: g.confirmedPax,
       status: g.status,
       notes: g.notes,
+      fuente: g.fuente ?? null,
+      fecha_registro: g.fechaRegistro ?? null,
       created_at: g.createdAt,
       updated_at: g.updatedAt,
     })),

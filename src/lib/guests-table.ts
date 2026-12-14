@@ -34,6 +34,21 @@ export async function ensureGuestsTable(): Promise<void> {
         ALTER TABLE guests ADD COLUMN IF NOT EXISTS email VARCHAR(255);
       `);
 
+      // Origen y fecha de registro (panel del anfitrión, dic 2026)
+      await prisma.$executeRawUnsafe(`
+        ALTER TABLE guests ADD COLUMN IF NOT EXISTS fuente VARCHAR(30);
+      `);
+      await prisma.$executeRawUnsafe(`
+        ALTER TABLE guests ADD COLUMN IF NOT EXISTS fecha_registro TIMESTAMP WITH TIME ZONE;
+      `);
+      try {
+        await prisma.$executeRawUnsafe(`
+          ALTER TABLE "RsvpRegistro" ADD COLUMN IF NOT EXISTS fuente VARCHAR(30);
+        `);
+      } catch {
+        // La tabla puede no existir aún en entornos nuevos.
+      }
+
       await prisma.$executeRawUnsafe(`
         ALTER TABLE guests ALTER COLUMN status TYPE VARCHAR(50);
       `);

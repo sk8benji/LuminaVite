@@ -226,6 +226,11 @@ model Guest {
   confirmedPax Int       @default(0) @map("confirmed_pax")
   status       String    @default("pending") @db.VarChar(50) // 'pending', 'attending', 'declined', 'PENDIENTE_APROBACION'
   notes        String?   @db.Text
+  // Origen del registro: 'invitacion' | 'save-the-date' | 'manual' (agregado
+  // por el anfitrión). Null = registros anteriores a esta columna.
+  fuente       String?   @db.VarChar(30)
+  // Día en que el invitado se registró/confirmó por primera vez.
+  fechaRegistro DateTime? @map("fecha_registro")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at")
 
@@ -243,6 +248,7 @@ model RsvpRegistro {
   asistira       Boolean
   pases          Int      @default(1)
   acompanantes   String?
+  fuente         String?  // 'invitacion' | 'save-the-date'
   createdAt      DateTime @default(now())
   updatedAt      DateTime @default(now()) @updatedAt
 
