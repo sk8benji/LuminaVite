@@ -55,6 +55,8 @@ export interface GuestItem {
   confirmed_pax: number;
   status: "pending" | "attending" | "declined" | string;
   notes?: string | null;
+  fuente?: string | null;
+  fecha_registro?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -111,6 +113,11 @@ export const panelTranslations = {
     thConfirmed: "Confirmados",
     thStatus: "Estado",
     thPhoneNotes: "Teléfono / Notas",
+    thRegistro: "Registrado",
+    thOrigen: "Origen",
+    origenInvitacion: "Invitación",
+    origenSaveTheDate: "Save the Date",
+    origenManual: "Manual",
     thActions: "Acciones",
     statusAttending: "Confirmado",
     statusDeclined: "Declinado",
@@ -205,6 +212,11 @@ export const panelTranslations = {
     thConfirmed: "Confirmed",
     thStatus: "Status",
     thPhoneNotes: "Phone / Notes",
+    thRegistro: "Registered",
+    thOrigen: "Source",
+    origenInvitacion: "Invitation",
+    origenSaveTheDate: "Save the Date",
+    origenManual: "Manual",
     thActions: "Actions",
     statusAttending: "Confirmed",
     statusDeclined: "Declined",
@@ -326,6 +338,34 @@ export default function PanelView({
   };
 
   const t = panelTranslations[lang];
+
+  // Día de registro y origen (invitación / save the date / manual).
+  // Registros viejos sin fecha_registro: confirmados usan updated_at
+  // (día de la confirmación) y pendientes el día en que se agregaron.
+  const fechaRegistroGuest = (guest: GuestItem): string => {
+    const iso =
+      guest.fecha_registro ||
+      (guest.status === "attending" || guest.status === "declined"
+        ? guest.updated_at
+        : guest.created_at);
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "—";
+    return d.toLocaleDateString(lang === "es" ? "es-MX" : "en-US", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+  const origenGuest = (guest: GuestItem) => {
+    if (guest.fuente === "save-the-date")
+      return { label: t.origenSaveTheDate, cls: "text-amber-800 bg-amber-50 border-amber-200/70" };
+    if (guest.fuente === "invitacion")
+      return { label: t.origenInvitacion, cls: "text-[#8B2635] bg-[#FBF0F1] border-[#F2D5D9]" };
+    if (guest.fuente === "manual")
+      return { label: t.origenManual, cls: "text-stone-600 bg-stone-100 border-stone-200" };
+    return null;
+  };
 
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedGuestId, setCopiedGuestId] = useState<string | null>(null);
@@ -1297,6 +1337,18 @@ export default function PanelView({
                     </p>
                   )}
 
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#8C8077]">
+                    <span>
+                      {t.thRegistro}:{" "}
+                      <span className="font-semibold text-[#2C1F1B]">{fechaRegistroGuest(guest)}</span>
+                    </span>
+                    {origenGuest(guest) && (
+                      <span className={`inline-flex items-center py-0.5 px-2 rounded-full font-medium border ${origenGuest(guest)!.cls}`}>
+                        {origenGuest(guest)!.label}
+                      </span>
+                    )}
+                  </div>
+
                   <div className="mt-3 flex items-center gap-1.5">
                     <div className="flex items-center gap-1 bg-[#FAF6F0] p-0.5 rounded-xl border border-[#E8E3D9]">
                       <button
@@ -1360,6 +1412,8 @@ export default function PanelView({
                     <th className="py-3 px-4 text-center">{t.thConfirmed}</th>
                     <th className="py-3 px-4 text-center">{t.thStatus}</th>
                     <th className="py-3 px-4">{t.thPhoneNotes}</th>
+                    <th className="py-3 px-4">{t.thRegistro}</th>
+                    <th className="py-3 px-4 text-center">{t.thOrigen}</th>
                     <th className="py-3 px-4 text-right">{t.thActions}</th>
                   </tr>
                 </thead>
@@ -1400,6 +1454,18 @@ export default function PanelView({
                         </div>
                         {guest.notes && (
                           <div className="text-[11px] text-[#8C8077] italic line-clamp-1">{guest.notes}</div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#2C1F1B] whitespace-nowrap">
+                        {fechaRegistroGuest(guest)}
+                      </td>
+                      <td className="py-3.5 px-4 text-center">
+                        {origenGuest(guest) ? (
+                          <span className={`inline-flex items-center text-[11px] py-0.5 px-2 rounded-full font-medium border whitespace-nowrap ${origenGuest(guest)!.cls}`}>
+                            {origenGuest(guest)!.label}
+                          </span>
+                        ) : (
+                          <span className="text-stone-400">—</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-right">

@@ -7,6 +7,7 @@ import {
   sendHostNotificationEmail,
 } from "@/lib/notifications";
 import { formatE164 } from "@/lib/phoneValidator";
+import { ensureGuestsTable } from "@/lib/guests-table";
 import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { getSiteUrl } from "@/lib/url-safety";
 
@@ -28,7 +29,12 @@ export async function POST(req: NextRequest) {
       asistira = true,
       pases = 1,
       acompanantes,
+      fuente,
     } = body;
+    // Origen del registro (panel del anfitrión): invitación o save the date.
+    const fuenteRegistro =
+      fuente === "save-the-date" ? "save-the-date" : "invitacion";
+    await ensureGuestsTable();
 
     if ((!eventoId && !slug) || !nombreInvitado || !String(nombreInvitado).trim()) {
       return NextResponse.json(
@@ -169,6 +175,7 @@ export async function POST(req: NextRequest) {
             asistira: isAttending,
             pases: requestedPasses,
             acompanantes: acompanantes ?? rsvpExistente.acompanantes,
+            fuente: rsvpExistente.fuente || fuenteRegistro,
           },
         });
       } else {
@@ -181,6 +188,7 @@ export async function POST(req: NextRequest) {
             asistira: isAttending,
             pases: requestedPasses,
             acompanantes: acompanantes ?? null,
+            fuente: fuenteRegistro,
           },
         });
       }
@@ -206,6 +214,10 @@ export async function POST(req: NextRequest) {
               confirmedPax: isAttending ? requestedPasses : 0,
               phone: normalizedPhone || guestExistente.phone,
               email: cleanEmail || guestExistente.email,
+              // Primer registro: fecha y origen se conservan.
+              ...(guestExistente.fechaRegistro
+                ? {}
+                : { fechaRegistro: new Date(), fuente: fuenteRegistro }),
               updatedAt: new Date(),
             },
           });
@@ -219,6 +231,8 @@ export async function POST(req: NextRequest) {
               maxPax: requestedPasses,
               confirmedPax: isAttending ? requestedPasses : 0,
               status: isAttending ? "attending" : "declined",
+              fuente: fuenteRegistro,
+              fechaRegistro: new Date(),
             },
           });
         }
@@ -314,6 +328,7 @@ export async function POST(req: NextRequest) {
         totalPasesConfirmados,
         aforoTotal: evento.aforoTotal || 200,
         siteUrl,
+        fuente: fuenteRegistro,
       }).catch((err) => console.error("Error Email SES en segundo plano:", err));
     }
 

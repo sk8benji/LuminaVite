@@ -55,7 +55,11 @@ export async function POST(req: NextRequest, context: RouteContext) {
       phone,
       email,
       notes,
+      fuente,
     } = body;
+    // Origen del registro (panel del anfitrión): invitación o save the date.
+    const fuenteRegistro =
+      fuente === "save-the-date" ? "save-the-date" : "invitacion";
 
     if (!guest_id) {
       return NextResponse.json(
@@ -141,7 +145,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
     const cleanEmail = email ? String(email).trim().toLowerCase() : guest.email;
     const cleanNotes = notes !== undefined ? (notes ? String(notes).trim() : null) : guest.notes;
 
-    // Actualizar invitado en PostgreSQL
+    // Actualizar invitado en PostgreSQL. La fecha y el origen del primer
+    // registro se conservan (si ya se registró, no se pisan).
     const updatedGuest = await prisma.guest.update({
       where: { id: guest.id },
       data: {
@@ -150,6 +155,9 @@ export async function POST(req: NextRequest, context: RouteContext) {
         phone: cleanPhone,
         email: cleanEmail,
         notes: cleanNotes,
+        ...(guest.fechaRegistro
+          ? {}
+          : { fechaRegistro: new Date(), fuente: fuenteRegistro }),
         updatedAt: new Date(),
       },
     });
@@ -178,6 +186,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
             telefono: cleanPhoneDigits || existingRsvp.telefono,
             email: cleanEmail || existingRsvp.email,
             acompanantes: cleanNotes || existingRsvp.acompanantes,
+            fuente: existingRsvp.fuente || fuenteRegistro,
           },
         });
       } else {
@@ -190,6 +199,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
             telefono: cleanPhoneDigits,
             email: cleanEmail,
             acompanantes: cleanNotes,
+            fuente: fuenteRegistro,
           },
         });
       }
@@ -218,6 +228,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
         totalPasesConfirmados: finalConfirmedPax,
         aforoTotal: evento.aforoTotal || 200,
         siteUrl,
+        fuente: fuenteRegistro,
       }).catch((err) => console.error("Error Email SES en segundo plano:", err));
     }
 

@@ -69,6 +69,9 @@ interface DynamicRsvpFormProps {
   // son los mismos; solo cambian los textos visibles. Sin pasar = textos
   // de hoy. Ver src/lib/rsvp-textos.ts.
   textos?: RsvpTextosOverrides;
+  // Origen del registro para el panel del anfitrión: los Save the Date
+  // pasan "save-the-date"; las invitaciones quedan en "invitacion".
+  fuente?: "invitacion" | "save-the-date";
 }
 
 export default function DynamicRsvpForm({
@@ -99,6 +102,7 @@ export default function DynamicRsvpForm({
   permitirConfirmacionTelefono = true,
   preview = false,
   textos,
+  fuente = "invitacion",
 }: DynamicRsvpFormProps) {
   const isEn = lang === "en";
   // Texto visible: override del template o el de hoy.
@@ -379,6 +383,7 @@ export default function DynamicRsvpForm({
         phone: isSmsEnabled ? telefonoConCodigo(contactVal) || undefined : undefined,
         email: !isSmsEnabled ? contactVal || undefined : undefined,
         notes: notes.trim() || undefined,
+        fuente,
       };
 
       const res = await fetch(`/api/events/${encodeURIComponent(slug)}/rsvp`, {
@@ -471,6 +476,7 @@ export default function DynamicRsvpForm({
         pases: Number(manualPax) || 1,
         asistira: true,
         acompanantes: notes.trim() || undefined,
+        fuente,
       };
 
       const res = await fetch("/api/rsvp", {

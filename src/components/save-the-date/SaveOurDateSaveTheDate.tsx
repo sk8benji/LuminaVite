@@ -820,6 +820,7 @@ export default function SaveOurDateSaveTheDate({
                   rsvpTelefonoTitulo={rsvpProps.rsvpTelefonoTitulo}
                   rsvpTelefonoTituloEn={rsvpProps.rsvpTelefonoTituloEn}
                   textos={rsvpProps.textos}
+                  fuente="save-the-date"
                   lang={idioma === "EN" ? "en" : "es"}
                   modalidadRsvp={data.eventoModalidadRsvp || undefined}
                   maxPasesPorInvitado={data.eventoMaxPases ?? undefined}

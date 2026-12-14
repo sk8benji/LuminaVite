@@ -25,6 +25,8 @@ export interface HostEmailParams {
   totalPasesConfirmados: number;
   aforoTotal: number;
   siteUrl?: string;
+  // Origen del registro: 'invitacion' | 'save-the-date'. Sin dato = invitación.
+  fuente?: string | null;
 }
 
 export interface GuestSmsParams {
@@ -69,13 +71,18 @@ export async function sendHostNotificationEmail(params: HostEmailParams): Promis
     totalPasesConfirmados,
     aforoTotal,
     siteUrl = getSiteUrl(),
+    fuente,
   } = params;
 
   const magicLink = panelToken
     ? `${siteUrl}/${slug}/panel?key=${panelToken}`
     : `${siteUrl}/${slug}/panel`;
 
-  const subject = `¡Nueva confirmación! ${nombreInvitado} (${pases} ${pases === 1 ? "pase" : "pases"}) • ${eventoTitulo}`;
+  // Origen visible en asunto y cuerpo: el anfitrión sabe si el registro
+  // vino del Save the Date o de la invitación sin abrir el panel.
+  const esSaveTheDate = fuente === "save-the-date";
+  const origenLabel = esSaveTheDate ? "Save the Date" : "Invitación";
+  const subject = `¡Nueva confirmación! ${nombreInvitado} (${pases} ${pases === 1 ? "pase" : "pases"}) • ${eventoTitulo} • desde ${origenLabel}`;
   const porcentaje = Math.min(100, Math.round((totalPasesConfirmados / (aforoTotal || 200)) * 100));
 
   const htmlBody = `
@@ -114,13 +121,17 @@ export async function sendHostNotificationEmail(params: HostEmailParams): Promis
 
     <div class="content">
       <p style="font-size: 15px; line-height: 1.5; margin-top: 0;">
-        ¡Buenas noticias! Una familia acaba de confirmar su asistencia a través de la invitación digital:
+        ¡Buenas noticias! Una familia acaba de confirmar su asistencia a través de ${esSaveTheDate ? "el Save the Date" : "la invitación digital"}:
       </p>
 
       <div class="card">
         <div class="field">
           <div class="label">Invitado / Familia</div>
           <div class="value">${nombreInvitado}</div>
+        </div>
+        <div class="field">
+          <div class="label">Origen del registro</div>
+          <div class="value">${origenLabel}</div>
         </div>
         <div class="field">
           <div class="label">Pases Confirmados</div>
@@ -202,7 +213,7 @@ export async function sendHostNotificationEmail(params: HostEmailParams): Promis
             Charset: "UTF-8",
           },
           Text: {
-            Data: `¡Nueva confirmación! ${nombreInvitado} confirmó ${pases} pases para ${eventoTitulo}.\nLlevas ${totalPasesConfirmados} de ${aforoTotal} pases confirmados.\nVer lista completa en: ${magicLink}`,
+            Data: `¡Nueva confirmación! ${nombreInvitado} confirmó ${pases} pases para ${eventoTitulo} (desde ${origenLabel}).\nLlevas ${totalPasesConfirmados} de ${aforoTotal} pases confirmados.\nVer lista completa en: ${magicLink}`,
             Charset: "UTF-8",
           },
         },

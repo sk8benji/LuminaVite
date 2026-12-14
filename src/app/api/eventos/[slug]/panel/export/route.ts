@@ -40,7 +40,7 @@ export async function GET(
       return NextResponse.json({ error: "Evento no encontrado." }, { status: 404 });
     }
 
-    const headers = ["Nombre Invitado", "Telefono", "Asistencia", "Pases", "Acompanantes", "Fecha Confirmacion"];
+    const headers = ["Nombre Invitado", "Telefono", "Asistencia", "Pases", "Acompanantes", "Fecha Confirmacion", "Origen"];
     const rows = (evento.rsvps || []).map((r) => [
       `"${(r.nombreInvitado || "").replace(/"/g, '""')}"`,
       `"${(r.telefono || "").replace(/"/g, '""')}"`,
@@ -48,6 +48,7 @@ export async function GET(
       r.pases,
       `"${(r.acompanantes || "").replace(/"/g, '""')}"`,
       `"${new Date(r.createdAt).toLocaleString("es-ES")}"`,
+      r.fuente === "save-the-date" ? "Save the Date" : r.fuente === "invitacion" ? "Invitacion" : "",
     ]);
 
     const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((row) => row.join(","))].join("\r\n");

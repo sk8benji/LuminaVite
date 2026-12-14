@@ -95,6 +95,8 @@ export async function GET(req: NextRequest, context: RouteContext) {
         confirmed_pax: g.confirmedPax,
         status: g.status,
         notes: g.notes,
+        fuente: g.fuente,
+        fecha_registro: g.fechaRegistro,
         created_at: g.createdAt,
         updated_at: g.updatedAt,
       })),
@@ -153,6 +155,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
             notes: item.notes ? String(item.notes).trim() : null,
             status: item.status && ["attending", "declined", "pending"].includes(item.status) ? item.status : "pending",
             confirmedPax: item.status === "attending" ? Number(item.confirmed_pax || item.confirmedPax || 1) : 0,
+            fuente: "manual",
           },
         });
         created.push(newGuest);
@@ -185,6 +188,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
         notes: notes ? String(notes).trim() : null,
         status: "pending",
         confirmedPax: 0,
+        fuente: "manual",
       },
     });
 
@@ -198,6 +202,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
         confirmed_pax: newGuest.confirmedPax,
         status: newGuest.status,
         notes: newGuest.notes,
+        fuente: newGuest.fuente,
+        fecha_registro: newGuest.fechaRegistro,
         created_at: newGuest.createdAt,
         updated_at: newGuest.updatedAt,
       },
