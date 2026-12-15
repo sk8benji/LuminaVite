@@ -881,7 +881,9 @@ function NuevoEventoContent() {
             };
           }
 
-          const paquete = ev.ordenesCompra?.[0]?.paqueteId || ev.tipoPlan || null;
+          // Plan manual (tipoPlan) manda sobre el de la orden; el de la
+          // orden se guarda aparte solo para mostrarlo en el selector.
+          const planOrden = ev.ordenesCompra?.[0]?.paqueteId || null;
 
           // Hallazgo 7: el input datetime-local trabaja en hora LOCAL del navegador;
           // construir su valor con componentes locales (toISOString es UTC y corre la hora)
@@ -894,7 +896,8 @@ function NuevoEventoContent() {
           setFormData((prev) => ({
             ...prev,
             ...ev,
-            tipoPlan: paquete || prev.tipoPlan,
+            tipoPlan: ev.tipoPlan || "",
+            planOrden,
             configPlantilla: parsedConfig,
             fechaEvento: fechaEventoLocal ?? prev.fechaEvento,
           }));
@@ -1068,17 +1071,17 @@ function NuevoEventoContent() {
             <span
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF6F0] text-[#7A002A] rounded-xl text-xs font-semibold border border-[#E8D9B8]"
               title={
-                planInfo(formData.tipoPlan)?.notificaciones ||
+                planInfo(formData.tipoPlan || formData.planOrden)?.notificaciones ||
                 "Sin orden registrada: las notificaciones se comportan como Express (sin SMS al invitado)."
               }
             >
               <span className="hidden md:inline text-stone-500 font-normal">Plan:</span>
               <span className="font-bold">
-                {planInfo(formData.tipoPlan)
-                  ? `${planInfo(formData.tipoPlan)!.nombre} ${planInfo(formData.tipoPlan)!.precio}`
+                {planInfo(formData.tipoPlan || formData.planOrden)
+                  ? `${planInfo(formData.tipoPlan || formData.planOrden)!.nombre} ${planInfo(formData.tipoPlan || formData.planOrden)!.precio}`
                   : "Sin plan"}
               </span>
-              {planInfo(formData.tipoPlan)?.sms && (
+              {planInfo(formData.tipoPlan || formData.planOrden)?.sms && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
                   SMS
                 </span>

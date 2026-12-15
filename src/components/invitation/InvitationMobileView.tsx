@@ -139,6 +139,8 @@ export interface InvitationData {
   configPlantilla?: Record<string, any> | null;
   idiomaDefault?: string;
   tipoPlan?: string | null;
+  /** Plan de la orden de compra (solo lectura, para mostrar en el editor). */
+  planOrden?: string | null;
   permiteSms?: boolean;
   modalidadRsvp?: "ESTRICTO" | "HIBRIDO" | "ABIERTO" | string | null;
   permitirConfirmacionTelefono?: boolean;
