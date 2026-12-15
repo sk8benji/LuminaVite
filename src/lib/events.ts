@@ -38,6 +38,29 @@ export function normalizeKey(rawKey: string | null | undefined): string {
   return String(rawKey).trim().toLowerCase();
 }
 
+// El `prisma db push` del arranque no siempre agrega columnas nuevas en
+// producción (pasó con tipoPlan el 14 dic 2026: P2022 en todo Evento).
+// Asegurar la columna de forma perezosa, mismo patrón que panelShortCode.
+let tipoPlanEnsured = false;
+let tipoPlanEnsuring: Promise<void> | null = null;
+
+export async function ensureTipoPlanColumn(): Promise<void> {
+  if (tipoPlanEnsured) return;
+  if (tipoPlanEnsuring) return tipoPlanEnsuring;
+  tipoPlanEnsuring = (async () => {
+    try {
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "Evento" ADD COLUMN IF NOT EXISTS "tipoPlan" TEXT;`
+      );
+      tipoPlanEnsured = true;
+    } catch (err) {
+      tipoPlanEnsuring = null;
+      console.warn("Aviso al asegurar columna tipoPlan:", err);
+    }
+  })();
+  return tipoPlanEnsuring;
+}
+
 /**
  * ÚNICA FUENTE DE VERDAD: Consulta un evento en PostgreSQL por slug.
  * Sin reintentos a S3 ni cachés en memoria para garantizar consistencia ACID.
@@ -46,6 +69,7 @@ export async function getEventBySlug(rawSlug: string): Promise<EventWithRsvps | 
   const cleanSlug = normalizeSlug(rawSlug);
   if (!cleanSlug) return null;
 
+  await ensureTipoPlanColumn();
   try {
     const evento = await prisma.evento.findUnique({
       where: { slug: cleanSlug },
