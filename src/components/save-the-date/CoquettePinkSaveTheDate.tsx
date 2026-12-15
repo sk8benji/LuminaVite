@@ -891,7 +891,7 @@ export default function CoquettePinkSaveTheDate({
                   {/* Cuadrícula del mes */}
                   <div className="relative z-10 w-[88%] max-w-[260px] mx-auto">
                     <div
-                      className="grid grid-cols-7 gap-1 text-center font-semibold text-[11px] sm:text-[11.5px] tracking-wider mb-2 uppercase"
+                      className="grid grid-cols-7 gap-1 text-center font-semibold text-xs tracking-wider mb-2 uppercase"
                       style={{ color: "#9A8A90" }}
                     >
                       {diasSemanaHeaders.map((header) => (
@@ -899,10 +899,10 @@ export default function CoquettePinkSaveTheDate({
                       ))}
                     </div>
 
-                    <div className="grid grid-cols-7 gap-1 text-center text-xs">
+                    <div className="grid grid-cols-7 gap-1 text-center text-[15px]">
                       {matrizDias.map((dia, idx) => {
                         if (dia === null) {
-                          return <div key={`empty-${idx}`} className="h-8" />;
+                          return <div key={`empty-${idx}`} className="h-9" />;
                         }
 
                         const esElDia = dia === diaEvento;
@@ -910,7 +910,7 @@ export default function CoquettePinkSaveTheDate({
                         return (
                           <div
                             key={`dia-${dia}`}
-                            className={`h-8 flex items-center justify-center text-xs relative ${
+                            className={`h-9 flex items-center justify-center text-[15px] relative ${
                               esElDia ? "font-bold" : "font-medium"
                             }`}
                             style={{ color: "#1A1216" }}

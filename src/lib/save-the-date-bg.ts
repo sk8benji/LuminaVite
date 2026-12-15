@@ -4,8 +4,8 @@ import { TEXTOS_STD_DEFAULTS, type TextosStdData } from "./save-the-date-textos"
 const SCALE_MAP: Record<string, number> = {
   sm: 0.85,
   md: 1,
-  lg: 1.15,
-  xl: 1.3,
+  lg: 1.2,
+  xl: 1.45,
 };
 
 function resolveScale(val: string | null | undefined): number {

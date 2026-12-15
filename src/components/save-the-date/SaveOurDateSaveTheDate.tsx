@@ -610,19 +610,19 @@ export default function SaveOurDateSaveTheDate({
                   {anio}
                 </span>
 
-                <div className="grid grid-cols-7 gap-1 text-[11px] font-bold tracking-wider text-[#7A545E] mb-2">
+                <div className="grid grid-cols-7 gap-1 text-xs font-bold tracking-wider text-[#7A545E] mb-2">
                   {diasSemanaHeaders.map((h) => (
                     <span key={h}>{h}</span>
                   ))}
                 </div>
-                <div className="grid grid-cols-7 gap-1 text-xs">
+                <div className="grid grid-cols-7 gap-1 text-[15px]">
                   {matrizDias.map((dia, idx) =>
                     dia === null ? (
-                      <div key={`e-${idx}`} className="h-8" />
+                      <div key={`e-${idx}`} className="h-9" />
                     ) : (
                       <div
                         key={`d-${dia}`}
-                        className={`h-8 flex items-center justify-center relative ${
+                        className={`h-9 flex items-center justify-center relative ${
                           dia === diaEvento
                             ? "font-bold text-[#6E1226]"
                             : "text-[#3A2228]"

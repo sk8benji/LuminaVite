@@ -813,16 +813,16 @@ export default function QuinceRosadoSaveTheDate({
 
                   {/* Cuadrícula interactiva del mes: Días de 3 letras */}
                   <div className="w-[86%] max-w-[250px] mx-auto">
-                    <div className="grid grid-cols-7 gap-1 text-center font-bold text-[11px] sm:text-[11.5px] text-[#A68A68] tracking-wider mb-2 uppercase">
+                    <div className="grid grid-cols-7 gap-1 text-center font-bold text-xs text-[#A68A68] tracking-wider mb-2 uppercase">
                       {diasSemanaHeaders.map((header) => (
                         <span key={header}>{header}</span>
                       ))}
                     </div>
 
-                    <div className="grid grid-cols-7 gap-1 text-center text-xs">
+                    <div className="grid grid-cols-7 gap-1 text-center text-[15px]">
                       {matrizDias.map((dia, idx) => {
                         if (dia === null) {
-                          return <div key={`empty-${idx}`} className="h-8" />;
+                          return <div key={`empty-${idx}`} className="h-9" />;
                         }
 
                         const esElDia = dia === diaEvento;
@@ -830,7 +830,7 @@ export default function QuinceRosadoSaveTheDate({
                         return (
                           <div
                             key={`dia-${dia}`}
-                            className={`h-8 flex items-center justify-center text-xs relative ${
+                            className={`h-9 flex items-center justify-center text-[15px] relative ${
                               esElDia
                                 ? "text-[#7A5C32] font-bold"
                                 : "text-[#5C4538] font-medium"
