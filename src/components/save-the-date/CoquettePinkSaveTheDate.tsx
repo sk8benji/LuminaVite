@@ -653,7 +653,7 @@ export default function CoquettePinkSaveTheDate({
                 </div>
 
                 {/* Contador de tiempo */}
-                <span className="text-[10px] text-white/80 tabular-nums font-mono shrink-0">
+                <span className="text-[11.5px] text-white/80 tabular-nums font-mono shrink-0">
                   {formatAudioTime(currentTime)} / {formatAudioTime(duration || 287)}
                 </span>
               </div>
@@ -661,7 +661,7 @@ export default function CoquettePinkSaveTheDate({
 
             {/* Título de la canción (campo `musicaTitulo` del admin): solo si tiene valor. */}
             {data.musicaUrl && data.musicaTitulo && (
-              <p className="std-cat-texto text-[11px] italic text-white/75 text-center mb-2.5">
+              <p className="std-cat-texto text-sm italic text-white/95 text-center mb-2.5 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)]">
                 {data.musicaTitulo}
               </p>
             )}
@@ -671,7 +671,7 @@ export default function CoquettePinkSaveTheDate({
               <button
                 type="button"
                 onClick={scrollHaciaDetalles}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-[11px] font-medium text-white/95 border border-white/25 cursor-pointer transition active:scale-95 shadow-sm"
+                className="std-cat-texto inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-[13px] font-medium text-white/95 border border-white/25 cursor-pointer transition active:scale-95 shadow-sm"
               >
                 <span>{verDetalles}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-white/90" />
@@ -730,7 +730,7 @@ export default function CoquettePinkSaveTheDate({
                   )}
 
                   <div
-                    className="inline-flex items-center justify-center gap-1 mt-2.5 text-[10px] sm:text-[11px] uppercase font-medium"
+                    className="inline-flex items-center justify-center gap-1 mt-2.5 text-[11.5px] sm:text-[11px] uppercase font-medium"
                     style={{
                       color: "#E8B4C4",
                       letterSpacing: "0.26em",
@@ -801,7 +801,7 @@ export default function CoquettePinkSaveTheDate({
                     style={{ backgroundColor: "rgba(197, 160, 89, 0.55)" }}
                   />
                   <span
-                    className="std-cat-subtitulo text-[10.5px] sm:text-[11.5px] uppercase tracking-[0.3em] font-medium shrink-0"
+                    className="std-cat-subtitulo text-[12px] sm:text-[11.5px] uppercase tracking-[0.3em] font-medium shrink-0"
                     style={{
                       fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)",
                       color: "#FAF6F0",
@@ -891,7 +891,7 @@ export default function CoquettePinkSaveTheDate({
                   {/* Cuadrícula del mes */}
                   <div className="relative z-10 w-[88%] max-w-[260px] mx-auto">
                     <div
-                      className="grid grid-cols-7 gap-1 text-center font-semibold text-[9px] sm:text-[10px] tracking-wider mb-2 uppercase"
+                      className="grid grid-cols-7 gap-1 text-center font-semibold text-[11px] sm:text-[11.5px] tracking-wider mb-2 uppercase"
                       style={{ color: "#9A8A90" }}
                     >
                       {diasSemanaHeaders.map((header) => (
@@ -1061,7 +1061,7 @@ export default function CoquettePinkSaveTheDate({
                       {tiempo.dias}
                     </span>
                     <span
-                      className="std-cat-subtitulo text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
+                      className="std-cat-subtitulo text-[11px] uppercase tracking-widest font-semibold mt-1.5"
                       style={{ color: "#E8B4C4" }}
                     >
                       {labelDias}
@@ -1082,7 +1082,7 @@ export default function CoquettePinkSaveTheDate({
                       {tiempo.horas}
                     </span>
                     <span
-                      className="std-cat-subtitulo text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
+                      className="std-cat-subtitulo text-[11px] uppercase tracking-widest font-semibold mt-1.5"
                       style={{ color: "#E8B4C4" }}
                     >
                       {labelHoras}
@@ -1103,7 +1103,7 @@ export default function CoquettePinkSaveTheDate({
                       {tiempo.minutos}
                     </span>
                     <span
-                      className="std-cat-subtitulo text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
+                      className="std-cat-subtitulo text-[11px] uppercase tracking-widest font-semibold mt-1.5"
                       style={{ color: "#E8B4C4" }}
                     >
                       {labelMin}
@@ -1124,7 +1124,7 @@ export default function CoquettePinkSaveTheDate({
                       {tiempo.segundos}
                     </span>
                     <span
-                      className="std-cat-subtitulo text-[9.5px] uppercase tracking-widest font-semibold mt-1.5"
+                      className="std-cat-subtitulo text-[11px] uppercase tracking-widest font-semibold mt-1.5"
                       style={{ color: "#E8B4C4" }}
                     >
                       {labelSeg}
@@ -1237,7 +1237,7 @@ export default function CoquettePinkSaveTheDate({
                 <button
                   type="button"
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="mb-8 inline-flex items-center gap-2 px-6 py-2 rounded-full border border-[#FAF6F0]/70 bg-black/25 text-[10px] uppercase tracking-[0.24em] text-[#FAF6F0] hover:bg-white/15 transition cursor-pointer"
+                  className="mb-8 inline-flex items-center gap-2 px-6 py-2 rounded-full border border-[#FAF6F0]/70 bg-black/25 text-[11.5px] uppercase tracking-[0.24em] text-[#FAF6F0] hover:bg-white/15 transition cursor-pointer"
                 >
                   ↑ {volverArribaTxt}
                 </button>
