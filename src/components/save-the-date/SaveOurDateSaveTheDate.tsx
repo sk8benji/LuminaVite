@@ -615,7 +615,7 @@ export default function SaveOurDateSaveTheDate({
                     <span key={h}>{h}</span>
                   ))}
                 </div>
-                <div className="grid grid-cols-7 gap-1 text-[15px]">
+                <div className="grid grid-cols-7 gap-1 text-[15px] font-sans">
                   {matrizDias.map((dia, idx) =>
                     dia === null ? (
                       <div key={`e-${idx}`} className="h-9" />

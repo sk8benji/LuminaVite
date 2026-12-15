@@ -819,7 +819,7 @@ export default function QuinceRosadoSaveTheDate({
                       ))}
                     </div>
 
-                    <div className="grid grid-cols-7 gap-1 text-center text-[15px]">
+                    <div className="grid grid-cols-7 gap-1 text-center text-[15px] font-sans">
                       {matrizDias.map((dia, idx) => {
                         if (dia === null) {
                           return <div key={`empty-${idx}`} className="h-9" />;
