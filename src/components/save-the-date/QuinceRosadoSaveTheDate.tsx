@@ -813,7 +813,7 @@ export default function QuinceRosadoSaveTheDate({
 
                   {/* Cuadrícula interactiva del mes: Días de 3 letras */}
                   <div className="w-[86%] max-w-[250px] mx-auto">
-                    <div className="grid grid-cols-7 gap-1 text-center font-bold text-[9px] sm:text-[10px] text-[#A68A68] tracking-wider mb-2 uppercase">
+                    <div className="grid grid-cols-7 gap-1 text-center font-bold text-[11px] sm:text-[11.5px] text-[#A68A68] tracking-wider mb-2 uppercase">
                       {diasSemanaHeaders.map((header) => (
                         <span key={header}>{header}</span>
                       ))}
@@ -950,7 +950,7 @@ export default function QuinceRosadoSaveTheDate({
                     <span className="std-cat-texto font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
                       {tiempo.dias}
                     </span>
-                    <span className="std-cat-subtitulo text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
+                    <span className="std-cat-subtitulo text-[11.5px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
                       {labelDias}
                     </span>
                   </div>
@@ -959,7 +959,7 @@ export default function QuinceRosadoSaveTheDate({
                     <span className="std-cat-texto font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
                       {tiempo.horas}
                     </span>
-                    <span className="std-cat-subtitulo text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
+                    <span className="std-cat-subtitulo text-[11.5px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
                       {labelHoras}
                     </span>
                   </div>
@@ -968,7 +968,7 @@ export default function QuinceRosadoSaveTheDate({
                     <span className="std-cat-texto font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
                       {tiempo.minutos}
                     </span>
-                    <span className="std-cat-subtitulo text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
+                    <span className="std-cat-subtitulo text-[11.5px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
                       {labelMin}
                     </span>
                   </div>
@@ -977,7 +977,7 @@ export default function QuinceRosadoSaveTheDate({
                     <span className="std-cat-texto font-serif text-3xl sm:text-4xl font-normal text-[#5C4538] leading-none">
                       {tiempo.segundos}
                     </span>
-                    <span className="std-cat-subtitulo text-[10px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
+                    <span className="std-cat-subtitulo text-[11.5px] uppercase tracking-widest text-[#8C6B38] font-medium mt-1.5">
                       {labelSeg}
                     </span>
                   </div>
@@ -1076,7 +1076,7 @@ export default function QuinceRosadoSaveTheDate({
                 <button
                   type="button"
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="mt-2 inline-flex items-center gap-2 px-6 py-2 rounded-full border border-[#FAF6F0]/75 bg-black/25 text-[10px] uppercase tracking-[0.24em] text-[#FAF6F0] hover:bg-white/15 transition cursor-pointer"
+                  className="mt-2 inline-flex items-center gap-2 px-6 py-2 rounded-full border border-[#FAF6F0]/75 bg-black/25 text-[11.5px] uppercase tracking-[0.24em] text-[#FAF6F0] hover:bg-white/15 transition cursor-pointer"
                 >
                   ↑ {volverArribaTxt}
                 </button>

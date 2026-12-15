@@ -557,7 +557,7 @@ export default function SaveOurDateSaveTheDate({
                   </h2>
                 )}
                 {galeriaLista.length > 2 && (
-                  <p className="std-cat-subtitulo text-[10px] uppercase tracking-[0.28em] text-[#C5A059] mt-2">
+                  <p className="std-cat-subtitulo text-[11.5px] uppercase tracking-[0.28em] text-[#C5A059] mt-2">
                     {pistaGaleria}
                   </p>
                 )}
@@ -610,7 +610,7 @@ export default function SaveOurDateSaveTheDate({
                   {anio}
                 </span>
 
-                <div className="grid grid-cols-7 gap-1 text-[9px] font-bold tracking-wider text-[#7A545E] mb-2">
+                <div className="grid grid-cols-7 gap-1 text-[11px] font-bold tracking-wider text-[#7A545E] mb-2">
                   {diasSemanaHeaders.map((h) => (
                     <span key={h}>{h}</span>
                   ))}
@@ -760,7 +760,7 @@ export default function SaveOurDateSaveTheDate({
                         <span className="std-cat-texto text-3xl sm:text-4xl font-normal text-[#FAF6F0] tabular-nums leading-none">
                           {item.val}
                         </span>
-                        <span className="std-cat-subtitulo text-[9px] uppercase tracking-[0.22em] text-[#FAF6F0]/80 mt-2">
+                        <span className="std-cat-subtitulo text-[11px] uppercase tracking-[0.22em] text-[#FAF6F0]/80 mt-2">
                           {item.label}
                         </span>
                       </div>
@@ -776,7 +776,7 @@ export default function SaveOurDateSaveTheDate({
                     <button
                       type="button"
                       onClick={scrollToRsvp}
-                      className="inline-flex items-center justify-center px-7 py-2.5 border border-[#FAF6F0]/70 rounded-full text-[10px] uppercase tracking-[0.24em] text-[#FAF6F0] hover:bg-white/10 transition cursor-pointer"
+                      className="inline-flex items-center justify-center px-7 py-2.5 border border-[#FAF6F0]/70 rounded-full text-[11.5px] uppercase tracking-[0.24em] text-[#FAF6F0] hover:bg-white/10 transition cursor-pointer"
                     >
                       {compartirDireccionTxt}
                     </button>
@@ -882,7 +882,7 @@ export default function SaveOurDateSaveTheDate({
                 <button
                   type="button"
                   onClick={scrollToTop}
-                  className="mt-4 inline-flex items-center gap-2 px-7 py-2.5 rounded-full border border-[#FAF6F0]/75 bg-black/25 backdrop-blur-xs text-[10px] uppercase tracking-[0.26em] text-[#FAF6F0] hover:bg-white/15 transition cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-2 px-7 py-2.5 rounded-full border border-[#FAF6F0]/75 bg-black/25 backdrop-blur-xs text-[11.5px] uppercase tracking-[0.26em] text-[#FAF6F0] hover:bg-white/15 transition cursor-pointer"
                 >
                   <ArrowUp className="w-3 h-3" />
                   <span>{volverArribaTxt}</span>
