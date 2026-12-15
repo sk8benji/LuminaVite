@@ -550,7 +550,7 @@ export default function DynamicRsvpForm({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={tx("buscarPlaceholder")}
-                className={`w-full pl-9 pr-8 py-2.5 border ${c.input} rounded-2xl text-base focus:outline-none focus:ring-2 transition`}
+                className={`w-full pl-9 pr-8 py-2.5 border ${c.input} rounded-2xl text-base font-sans focus:outline-none focus:ring-2 transition`}
               />
               <Search className={`w-4 h-4 ${c.muted} absolute left-3 top-1/2 -translate-y-1/2`} />
               {isSearching && (
@@ -642,7 +642,7 @@ export default function DynamicRsvpForm({
               )}
               <a
                 href={`tel:${dialPhone}`}
-                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full border ${c.phonePill} text-sm font-semibold transition shadow-xs active:scale-95`}
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full border ${c.phonePill} text-sm font-sans font-semibold transition shadow-xs active:scale-95`}
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>{tx("llamar")}</span>
@@ -719,7 +719,7 @@ export default function DynamicRsvpForm({
                 <select
                   value={confirmedPax}
                   onChange={(e) => setConfirmedPax(Number(e.target.value))}
-                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2 font-medium`}
+                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base font-sans focus:outline-none focus:ring-2 font-medium`}
                 >
                   {Array.from({ length: selectedGuest.max_pax }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n} className={c.option}>
@@ -744,7 +744,7 @@ export default function DynamicRsvpForm({
                         ? "name@example.com"
                         : "nombre@ejemplo.com"
                     }
-                    className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2`}
+                    className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base font-sans focus:outline-none focus:ring-2`}
                   />
                 <p className={`text-sm ${c.helperTel} mt-1 text-left`}>
                   {isSmsEnabled ? tx("telefonoAyuda") : tx("emailAyuda")}
@@ -762,7 +762,7 @@ export default function DynamicRsvpForm({
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
                 placeholder={tx("mensajePlaceholder")}
-                className={`w-full border ${c.input} rounded-xl p-2.5 text-base focus:outline-none focus:ring-2 resize-none`}
+                className={`w-full border ${c.input} rounded-xl p-2.5 text-base font-sans focus:outline-none focus:ring-2 resize-none`}
               />
             </div>
           )}
@@ -984,7 +984,7 @@ export default function DynamicRsvpForm({
                 value={manualName}
                 onChange={(e) => setManualName(e.target.value)}
                 placeholder={tx("nombrePlaceholder")}
-                className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2`}
+                className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base font-sans focus:outline-none focus:ring-2`}
               />
             </div>
 
@@ -1002,7 +1002,7 @@ export default function DynamicRsvpForm({
                       ? "(818) 555-0123"
                       : "nombre@ejemplo.com"
                   }
-                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2`}
+                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base font-sans focus:outline-none focus:ring-2`}
                 />
               <p className={`text-sm ${c.helperTel} mt-1`}>
                 {isSmsEnabled ? tx("telefonoAyuda") : tx("emailAyuda")}
@@ -1031,7 +1031,7 @@ export default function DynamicRsvpForm({
                     max={200}
                     value={manualPax}
                     onChange={(e) => setManualPax(e.target.value.replace(/[^0-9]/g, ""))}
-                    className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base text-center focus:outline-none focus:ring-2 font-medium`}
+                    className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base font-sans text-center focus:outline-none focus:ring-2 font-medium`}
                   />
                   <button
                     type="button"
@@ -1046,7 +1046,7 @@ export default function DynamicRsvpForm({
                 <select
                   value={manualPax}
                   onChange={(e) => setManualPax(e.target.value)}
-                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2 font-medium`}
+                  className={`w-full border ${c.input} rounded-xl px-3 py-2 text-base font-sans focus:outline-none focus:ring-2 font-medium`}
                 >
                   {Array.from({ length: Math.max(1, maxPasesPorInvitado) }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={String(n)} className={c.option}>
@@ -1098,7 +1098,7 @@ export default function DynamicRsvpForm({
               )}
               <a
                 href={`tel:${dialPhone}`}
-                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full border ${c.phonePill} text-sm font-semibold transition shadow-xs active:scale-95`}
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full border ${c.phonePill} text-sm font-sans font-semibold transition shadow-xs active:scale-95`}
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>{tx("llamar")}</span>
