@@ -90,7 +90,7 @@ END:VCALENDAR`;
         }}
       >
         <Download className="w-4 h-4 opacity-75" />
-        Apple / Outlook (.ics)
+        Apple Calendar
       </button>
     </div>
   );

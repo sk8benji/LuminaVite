@@ -1000,7 +1000,7 @@ export default function CoquettePinkSaveTheDate({
                       }}
                     >
                       <Calendar className="w-3.5 h-3.5" style={{ color: "#C5A059" }} />
-                      <span>Apple / Outlook (.ics)</span>
+                      <span>Apple Calendar</span>
                     </button>
                   </div>
                 </div>

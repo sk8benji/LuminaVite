@@ -901,7 +901,7 @@ export default function QuinceRosadoSaveTheDate({
                       className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white/70 backdrop-blur-md text-[#7A5C32] font-medium text-[13px] border border-[#C5A059]/45 shadow-xs hover:bg-white/95 hover:border-[#C5A059] transition active:scale-95 cursor-pointer"
                     >
                       <Calendar className="w-3.5 h-3.5 text-[#C5A059]" />
-                      <span>Apple / Outlook (.ics)</span>
+                      <span>Apple Calendar</span>
                     </button>
                   </div>
                 </div>
