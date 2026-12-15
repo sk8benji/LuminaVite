@@ -15,7 +15,7 @@ import {
   Megaphone,
 } from "lucide-react";
 import type { InvitationData } from "@/components/invitation/InvitationMobileView";
-import { planInfo } from "@/lib/plan-info";
+import { planInfo, PLANES_LISTA } from "@/lib/plan-info";
 import { TemplateId, TEMPLATES } from "@/lib/templates";
 import OpenGraphPreview from "./OpenGraphPreview";
 
@@ -571,23 +571,41 @@ export default function EventSettingsConfig({
           </div>
         </div>
 
-        {/* Plan contratado y qué notificaciones incluye */}
+        {/* Plan contratado: selector (solo admin). Vacío = manda la orden. */}
         <div className="p-4 rounded-xl border border-[#E8D9B8] bg-[#FAF6F0] flex items-start gap-3">
           <Bell className="w-4 h-4 text-[#7A002A] mt-0.5 shrink-0" />
-          <div>
-            <p className="text-xs font-bold text-stone-800">
-              Plan actual:{" "}
-              {planInfo(formData.tipoPlan)
-                ? `${planInfo(formData.tipoPlan)!.nombre} (${planInfo(formData.tipoPlan)!.precio})`
-                : "Sin plan registrado"}
-              {planInfo(formData.tipoPlan)?.sms && (
+          <div className="flex-1">
+            <label className="block text-xs font-bold text-stone-800 mb-1.5">
+              Plan del evento
+              {planInfo(formData.tipoPlan || formData.planOrden)?.sms && (
                 <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold align-middle">
                   SMS incluido
                 </span>
               )}
-            </p>
-            <p className="text-[11px] text-stone-500 mt-0.5">
-              {planInfo(formData.tipoPlan)?.notificaciones ||
+            </label>
+            <select
+              value={formData.tipoPlan || ""}
+              onChange={(e) => updateField("tipoPlan", e.target.value)}
+              className="w-full sm:w-72 px-3 py-2.5 bg-white border border-stone-200 rounded-xl text-xs text-stone-900 font-semibold focus:outline-none focus:border-[#7A002A]"
+            >
+              <option value="">
+                Automático
+                {planInfo(formData.planOrden)
+                  ? ` (orden: ${planInfo(formData.planOrden)!.nombre} ${planInfo(formData.planOrden)!.precio})`
+                  : " (sin orden registrada)"}
+              </option>
+              {PLANES_LISTA.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nombre} {p.precio}
+                  {p.sms ? " — con SMS" : " — sin SMS"}
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px] text-stone-500 mt-1.5">
+              {formData.tipoPlan
+                ? "Plan fijado a mano: manda sobre la orden de compra. "
+                : ""}
+              {planInfo(formData.tipoPlan || formData.planOrden)?.notificaciones ||
                 "Sin orden registrada, las notificaciones se comportan como Express: sin SMS al invitado (email si deja correo) y email al anfitrión por cada confirmación."}
             </p>
           </div>

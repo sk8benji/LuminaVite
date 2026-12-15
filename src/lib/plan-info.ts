@@ -39,6 +39,23 @@ const PLANES: Record<string, PlanInfo> = {
   },
 };
 
+/** Planes elegibles en el selector del editor (orden de precio). */
+export const PLANES_LISTA: PlanInfo[] = [PLANES.express, PLANES.assisted, PLANES.vip];
+
+/**
+ * Plan efectivo del evento: el fijado a mano por el admin (tipoPlan) manda
+ * sobre el de la orden de compra (paqueteId). null si no hay ninguno.
+ */
+export function planEfectivoId(
+  tipoPlanManual: string | null | undefined,
+  paqueteOrden: string | null | undefined
+): string | null {
+  const manual = tipoPlanManual ? String(tipoPlanManual).toLowerCase() : "";
+  if (PLANES[manual]) return manual;
+  const orden = paqueteOrden ? String(paqueteOrden).toLowerCase() : "";
+  return PLANES[orden] ? orden : null;
+}
+
 /** Plan del evento desde tipoPlan/paqueteId; null si no hay orden registrada. */
 export function planInfo(tipoPlan: string | null | undefined): PlanInfo | null {
   if (!tipoPlan) return null;

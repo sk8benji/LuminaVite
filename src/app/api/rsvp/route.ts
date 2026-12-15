@@ -129,8 +129,31 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      // Regla de deduplicación: Si ya tiene confirmación activa, prevenir duplicado y alertar
+      // Huérfano: registro RSVP cuyo invitado ya no está en la tabla del
+      // panel (el anfitrión lo borró) no bloquea un nuevo registro.
+      let rsvpHuerfano = false;
       if (rsvpExistente && rsvpExistente.asistira && isAttending && !body.permitirActualizacion) {
+        const guestEnTabla = await tx.guest.findFirst({
+          where: {
+            eventId: evento.id,
+            OR: [
+              ...(rsvpExistente.telefono ? [{ phone: rsvpExistente.telefono }] : []),
+              ...(rsvpExistente.email ? [{ email: rsvpExistente.email }] : []),
+              {
+                name: {
+                  equals: rsvpExistente.nombreInvitado.trim(),
+                  mode: "insensitive",
+                },
+              },
+            ],
+          },
+          select: { id: true },
+        });
+        rsvpHuerfano = !guestEnTabla;
+      }
+
+      // Regla de deduplicación: Si ya tiene confirmación activa, prevenir duplicado y alertar
+      if (rsvpExistente && rsvpExistente.asistira && isAttending && !body.permitirActualizacion && !rsvpHuerfano) {
         const canal = (normalizedPhone && rsvpExistente.telefono === normalizedPhone) ? "número" : "correo";
         throw new Error(`ALREADY_CONFIRMED:${canal}:${rsvpExistente.pases}:${rsvpExistente.nombreInvitado}`);
       }
@@ -265,6 +288,7 @@ export async function POST(req: NextRequest) {
     const { evento, rsvp, isUpdate, seatsChanged, totalPasesConfirmados } = txResult;
 
     // 7. Disparar notificaciones en segundo plano (no bloqueantes)
+    const planManual = ((evento as any).tipoPlan || "").toLowerCase();
     const paquete = ((evento as any).ordenesCompra?.[0]?.paqueteId || "").toLowerCase();
     // B1+H2: SMS solo con orden pagada de un plan que lo incluye (IDs reales de PACKAGES).
     // Sin orden no hay SMS gratis (antes el default era true).
@@ -273,10 +297,12 @@ export async function POST(req: NextRequest) {
     // tengan orden de compra. Un cliente nunca tiene rol ADMIN, así que
     // esta excepción no se puede aprovechar desde cuentas de clientes.
     const esEventoDelAdmin = (evento as any).usuario?.rol === "ADMIN";
-    const planConSms =
-      esEventoDelAdmin ||
-      (Boolean((evento as any).ordenesCompra?.length) &&
-        PLANES_CON_SMS.includes(paquete));
+    // Plan fijado a mano por el admin manda sobre todo lo demás.
+    const planConSms = planManual
+      ? PLANES_CON_SMS.includes(planManual)
+      : esEventoDelAdmin ||
+        (Boolean((evento as any).ordenesCompra?.length) &&
+          PLANES_CON_SMS.includes(paquete));
 
     // H2: no reenviar SMS en actualizaciones (permitirActualizacion no debe
     // poder disparar SMS repetidos a números arbitrarios)

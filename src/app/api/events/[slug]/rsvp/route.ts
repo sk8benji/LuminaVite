@@ -233,6 +233,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
     }
 
     // 2. Notificación al invitado: SMS Twilio (Planes VIP/Custom) vs Email AWS SES (Plan Básico / Digital Basic)
+    const planManual = ((evento as any).tipoPlan || "").toLowerCase();
     const paquete = (evento.ordenesCompra?.[0]?.paqueteId || "").toLowerCase();
     // B1+H2: SMS solo con orden pagada de un plan que lo incluye (IDs reales de PACKAGES).
     // Sin orden no hay SMS gratis (antes el default era true).
@@ -242,10 +243,12 @@ export async function POST(req: NextRequest, context: RouteContext) {
     // tengan orden de compra. Un cliente nunca tiene rol ADMIN, así que
     // esta excepción no se puede aprovechar desde cuentas de clientes.
     const esEventoDelAdmin = (evento.usuario as any)?.rol === "ADMIN";
-    const planConSms =
-      esEventoDelAdmin ||
-      (Boolean(evento.ordenesCompra?.length) &&
-        PLANES_CON_SMS.includes(paquete));
+    // Plan fijado a mano por el admin manda sobre todo lo demás.
+    const planConSms = planManual
+      ? PLANES_CON_SMS.includes(planManual)
+      : esEventoDelAdmin ||
+        (Boolean(evento.ordenesCompra?.length) &&
+          PLANES_CON_SMS.includes(paquete));
     const yaEstabaConfirmado = guest.status === "attending";
 
     if (planConSms && status === "attending" && cleanPhone && !yaEstabaConfirmado) {

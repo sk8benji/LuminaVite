@@ -15,6 +15,14 @@ export const revalidate = 0;
 // Validación de modalidad RSVP (igual que el PATCH del panel)
 const VALID_MODALIDADES_RSVP = ["ESTRICTO", "HIBRIDO", "ABIERTO"];
 
+// Plan fijado a mano por el admin; vacío/null = manda la orden de compra.
+const VALID_PLANES = ["express", "assisted", "vip"];
+function parseTipoPlan(val: any): { ok: boolean; value: string | null } {
+  if (val === undefined || val === null || val === "") return { ok: true, value: null };
+  const v = String(val).toLowerCase();
+  return VALID_PLANES.includes(v) ? { ok: true, value: v } : { ok: false, value: null };
+}
+
 export async function GET(req: NextRequest) {
   const unauthorized = await requireAdmin(req);
   if (unauthorized) return unauthorized;
@@ -99,6 +107,14 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Modalidad inválida. Debe ser ESTRICTO, HIBRIDO o ABIERTO." },
+        { status: 400 }
+      );
+    }
+
+    const tipoPlanParsed = parseTipoPlan(body.tipoPlan);
+    if (!tipoPlanParsed.ok) {
+      return NextResponse.json(
+        { error: "Plan inválido. Debe ser express, assisted, vip o vacío." },
         { status: 400 }
       );
     }
@@ -253,6 +269,7 @@ export async function POST(req: NextRequest) {
         slug: cleanSlug,
         panelToken: secretPanelKey,
         panelShortCode: newPanelShortCode,
+        tipoPlan: tipoPlanParsed.value,
         tipoEvento,
         estiloPlantilla,
         subtitulo: subtitulo || null,
@@ -397,6 +414,14 @@ export async function PUT(req: NextRequest) {
       );
     }
 
+    const tipoPlanParsed = parseTipoPlan(body.tipoPlan);
+    if (!tipoPlanParsed.ok) {
+      return NextResponse.json(
+        { error: "Plan inválido. Debe ser express, assisted, vip o vacío." },
+        { status: 400 }
+      );
+    }
+
     // C6: sanitizar URLs — solo http(s), rechaza javascript:/data:
     sanitizeEventUrls(body);
 
@@ -418,6 +443,8 @@ export async function PUT(req: NextRequest) {
       where: { slug: cleanSlug },
       data: {
         titulo: body.titulo,
+        // Solo se toca si el editor lo manda (undefined = no cambiar).
+        ...(body.tipoPlan !== undefined ? { tipoPlan: tipoPlanParsed.value } : {}),
         tipoEvento: body.tipoEvento,
         estiloPlantilla: body.estiloPlantilla,
         subtitulo: body.subtitulo ?? null,

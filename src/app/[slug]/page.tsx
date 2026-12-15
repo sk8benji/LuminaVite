@@ -197,10 +197,20 @@ async function getEventoData(rawSlug: string): Promise<InvitationData | null> {
       transporteJson: dbEvento.transporteJson,
       historiaHitosJson: dbEvento.historiaHitosJson,
       configPlantilla: (dbEvento as any).configPlantilla ?? {},
-      tipoPlan: (dbEvento as any).ordenesCompra?.[0]?.paqueteId?.toLowerCase() || "signature",
-      permiteSms:
-        !(dbEvento as any).ordenesCompra?.length ||
-        (!((dbEvento as any).ordenesCompra?.[0]?.paqueteId?.toLowerCase() || "").includes("basic")),
+      // Plan efectivo: el fijado a mano por el admin manda sobre la orden.
+      tipoPlan:
+        (dbEvento as any).tipoPlan?.toLowerCase() ||
+        (dbEvento as any).ordenesCompra?.[0]?.paqueteId?.toLowerCase() ||
+        "signature",
+      permiteSms: (() => {
+        const plan =
+          (dbEvento as any).tipoPlan?.toLowerCase() ||
+          (dbEvento as any).ordenesCompra?.[0]?.paqueteId?.toLowerCase() ||
+          "";
+        if (plan === "assisted" || plan === "vip") return true;
+        if (plan === "express" || plan.includes("basic")) return false;
+        return true; // sin plan/orden: comportamiento de siempre
+      })(),
       modalidadRsvp: (dbEvento as any).modalidadRsvp || "HIBRIDO",
       permitirConfirmacionTelefono: (dbEvento as any).permitirConfirmacionTelefono !== false,
       bannerContactoActivo: (dbEvento as any).bannerContactoActivo === true,

@@ -62,6 +62,38 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
       );
     }
 
+    // Borrar también su registro RSVP: la deduplicación del formulario lee
+    // RsvpRegistro (teléfono/correo/nombre); si solo se borra el Guest, el
+    // número queda "ya usado" y la persona no puede volver a registrarse.
+    const phoneDigits = (guest.phone || "").replace(/\D/g, "");
+    const possiblePhones = Array.from(
+      new Set(
+        [
+          guest.phone,
+          phoneDigits || null,
+          phoneDigits.length === 10 ? `+1${phoneDigits}` : null,
+          phoneDigits.length === 11 && phoneDigits.startsWith("1")
+            ? `+${phoneDigits}`
+            : null,
+          phoneDigits.length === 11 && phoneDigits.startsWith("1")
+            ? phoneDigits.slice(1)
+            : null,
+        ].filter(Boolean) as string[]
+      )
+    );
+    await prisma.rsvpRegistro.deleteMany({
+      where: {
+        eventoId: evento.id,
+        OR: [
+          ...(possiblePhones.length ? [{ telefono: { in: possiblePhones } }] : []),
+          ...(guest.email
+            ? [{ email: guest.email.trim().toLowerCase() }]
+            : []),
+          { nombreInvitado: { equals: guest.name.trim(), mode: "insensitive" as const } },
+        ],
+      },
+    });
+
     await prisma.guest.delete({
       where: { id },
     });
