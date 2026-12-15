@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
-import { normalizeSlug } from "@/lib/events";
+import { normalizeSlug, ensureTipoPlanColumn } from "@/lib/events";
 import {
   sendGuestConfirmationSms,
   sendGuestConfirmationEmail,
@@ -52,6 +52,7 @@ export async function POST(req: NextRequest) {
     // Ejecutar verificación y registro atómico dentro de una transacción Prisma
     const txResult = await prisma.$transaction(async (tx) => {
       // 1. Bloquear y consultar el evento
+      await ensureTipoPlanColumn();
       const evento = await tx.evento.findFirst({
         where: {
           OR: [

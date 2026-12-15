@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
-import { normalizeSlug } from "@/lib/events";
+import { normalizeSlug, ensureTipoPlanColumn } from "@/lib/events";
 import { ensureGuestsTable } from "@/lib/guests-table";
 import {
   sendHostNotificationEmail,
@@ -76,6 +76,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
     }
 
     // Buscar evento
+    await ensureTipoPlanColumn();
     const evento = await prisma.evento.findFirst({
       where: { slug: cleanSlug },
       include: {

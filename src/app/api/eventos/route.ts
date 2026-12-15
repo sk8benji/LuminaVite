@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 import prisma from "@/lib/db";
-import { normalizeSlug, getEventBySlug, stripSensitiveEventFields } from "@/lib/events";
+import { normalizeSlug, getEventBySlug, stripSensitiveEventFields, ensureTipoPlanColumn } from "@/lib/events";
 import { requireAdmin } from "@/lib/auth";
 import { sanitizeEventUrls } from "@/lib/url-safety";
 import {
@@ -33,6 +33,7 @@ export async function GET(req: NextRequest) {
   try {
     // Las consultas de Evento leen todas las columnas: asegurar panelShortCode
     await ensurePanelShortCodeColumn();
+    await ensureTipoPlanColumn();
     // 1. Si se solicita un evento específico por slug
     if (slug) {
       const cleanSlug = normalizeSlug(slug);
@@ -94,6 +95,7 @@ export async function POST(req: NextRequest) {
 
   try {
     await ensurePanelShortCodeColumn();
+    await ensureTipoPlanColumn();
     const body = await req.json();
 
     // C6: sanitizar URLs — solo http(s), rechaza javascript:/data:
@@ -393,6 +395,7 @@ export async function PUT(req: NextRequest) {
     // OJO: panelShortCode NO va en la lista de campos editables del PUT;
     // el link corto solo se genera/regenera desde sus endpoints de admin.
     await ensurePanelShortCodeColumn();
+    await ensureTipoPlanColumn();
     const body = await req.json();
     const { slug } = body;
 

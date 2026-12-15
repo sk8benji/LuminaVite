@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/db";
 import { ensureGuestsTable } from "@/lib/guests-table";
-import { normalizeKey, validateEventKey } from "@/lib/events";
+import { normalizeKey, validateEventKey, ensureTipoPlanColumn } from "@/lib/events";
 import { getMasterPanelKey } from "@/lib/auth";
 import PanelView, { PanelData } from "./PanelView";
 
@@ -55,6 +55,7 @@ export default async function ClientMagicLinkPanelPage({
     const include: any = withGuests
       ? includeFull
       : { rsvps: { orderBy: { createdAt: "desc" } }, usuario: true };
+    await ensureTipoPlanColumn();
     const found = await prisma.evento.findUnique({
       where: { slug: cleanSlug },
       include,
