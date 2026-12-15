@@ -231,6 +231,76 @@ function Campo({
   );
 }
 
+/**
+ * Background de sección: color hex o imagen. Si hay imagen puesta se ve la
+ * miniatura (antes solo se veía la URL y no se sabía qué imagen era).
+ */
+function CampoBackground({
+  label,
+  value,
+  defaultColor,
+  onChange,
+  onSubir,
+  onAmpliar,
+}: {
+  label: string;
+  value: string;
+  defaultColor: string;
+  onChange: (v: string) => void;
+  onSubir: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onAmpliar: (url: string) => void;
+}) {
+  const esImagen = /^(https?:\/\/|\/)/.test((value || "").trim());
+  return (
+    <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
+      <label className="block text-[11px] font-bold text-stone-700">
+        {label}{" "}
+        <span className="font-semibold text-stone-400">
+          {esImagen ? "· imagen puesta" : value ? "· color" : "· sin fondo"}
+        </span>
+      </label>
+      {esImagen && (
+        <div className="relative rounded-lg overflow-hidden border border-stone-200">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={value}
+            alt={label}
+            className="w-full h-28 object-cover cursor-pointer"
+            onClick={() => onAmpliar(value)}
+          />
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            title="Quitar imagen"
+            className="absolute top-1.5 right-1.5 bg-black/50 text-white p-1 rounded-full hover:bg-red-600"
+          >
+            <Trash2 size={12} />
+          </button>
+        </div>
+      )}
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          value={/^#[0-9a-fA-F]{6}$/.test(value || "") ? value : defaultColor}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
+        />
+        <input
+          type="text"
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={`${defaultColor} o https://...`}
+          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
+        />
+        <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
+          Subir
+          <input type="file" accept="image/*" className="hidden" onChange={onSubir} />
+        </label>
+      </div>
+    </div>
+  );
+}
+
 /** Bloque plegable dentro de una sección (textos automáticos de §8). Arranca cerrado. */
 function GrupoPlegable({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   const [abierto, setAbierto] = useState(false);
@@ -797,28 +867,14 @@ export default function SaveTheDateEditor({
                     className="w-4 h-4 rounded accent-[#7A002A]"
                   />
                 </label>
-                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-stone-700">Background del Sobre (Color o Imagen)</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgSobre || "") ? formData.bgSobre : "#4A1420"}
-                      onChange={(e) => set({ bgSobre: e.target.value })}
-                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      value={formData.bgSobre ?? ""}
-                      onChange={(e) => set({ bgSobre: e.target.value })}
-                      placeholder="#4A1420 o https://..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
-                    />
-                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
-                      Subir
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgSobre")} />
-                    </label>
-                  </div>
-                </div>
+                <CampoBackground
+                  label="Background del Sobre (Color o Imagen)"
+                  value={formData.bgSobre ?? ""}
+                  defaultColor="#4A1420"
+                  onChange={(v) => set({ bgSobre: v })}
+                  onSubir={(e) => handleSubirArchivo(e, "bgSobre")}
+                  onAmpliar={setFotoAmpliada}
+                />
                 <ParBilingue label="Subtítulo superior" esKey="subtituloSobreEs" enKey="subtituloSobreEn" formData={formData} set={set} titulo />
                 <ParBilingue label="Título principal del sobre" esKey="tituloSobreEs" enKey="tituloSobreEn" formData={formData} set={set} titulo />
                 <ParBilingue label="Texto inferior para abrir" esKey="abrirInvitacionEs" enKey="abrirInvitacionEn" formData={formData} set={set} />
@@ -861,28 +917,14 @@ export default function SaveTheDateEditor({
                     className="w-4 h-4 rounded accent-[#7A002A]"
                   />
                 </label>
-                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 1 (Color o Imagen)</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgHero || "") ? formData.bgHero : "#43131E"}
-                      onChange={(e) => set({ bgHero: e.target.value })}
-                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      value={formData.bgHero ?? ""}
-                      onChange={(e) => set({ bgHero: e.target.value })}
-                      placeholder="#43131E o https://..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
-                    />
-                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
-                      Subir
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgHero")} />
-                    </label>
-                  </div>
-                </div>
+                <CampoBackground
+                  label="Background Sección 1 (Color o Imagen)"
+                  value={formData.bgHero ?? ""}
+                  defaultColor="#43131E"
+                  onChange={(v) => set({ bgHero: v })}
+                  onSubir={(e) => handleSubirArchivo(e, "bgHero")}
+                  onAmpliar={setFotoAmpliada}
+                />
                 <Campo label="Nombre(s) *" value={formData.titulo} onChange={(v) => set({ titulo: v })} placeholder="Ej. Emma Johnson" />
                 <ParBilingue label="Título sobre el nombre" esKey="heroTituloEs" enKey="heroTituloEn" formData={formData} set={set} titulo />
                 <ParBilingue label="Botón / Texto ver detalles" esKey="verDetallesEs" enKey="verDetallesEn" formData={formData} set={set} />
@@ -925,28 +967,14 @@ export default function SaveTheDateEditor({
                     className="w-4 h-4 rounded accent-[#7A002A]"
                   />
                 </label>
-                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 2 (Color o Imagen)</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgGaleria || "") ? formData.bgGaleria : "#43131E"}
-                      onChange={(e) => set({ bgGaleria: e.target.value })}
-                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      value={formData.bgGaleria ?? ""}
-                      onChange={(e) => set({ bgGaleria: e.target.value })}
-                      placeholder="#43131E o https://..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
-                    />
-                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
-                      Subir
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgGaleria")} />
-                    </label>
-                  </div>
-                </div>
+                <CampoBackground
+                  label="Background Sección 2 (Color o Imagen)"
+                  value={formData.bgGaleria ?? ""}
+                  defaultColor="#43131E"
+                  onChange={(v) => set({ bgGaleria: v })}
+                  onSubir={(e) => handleSubirArchivo(e, "bgGaleria")}
+                  onAmpliar={setFotoAmpliada}
+                />
                 <ParBilingue label="Título de la galería" esKey="galeriaTituloEs" enKey="galeriaTituloEn" formData={formData} set={set} titulo />
                 <ParBilingue label="Pista deslizar (cuando hay más de 2)" esKey="galeriaPistaEs" enKey="galeriaPistaEn" formData={formData} set={set} />
                 {!esSaveOurDate && (
@@ -1012,28 +1040,14 @@ export default function SaveTheDateEditor({
                     className="w-4 h-4 rounded accent-[#7A002A]"
                   />
                 </label>
-                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 3 (Color o Imagen)</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgCalendario || "") ? formData.bgCalendario : "#43131E"}
-                      onChange={(e) => set({ bgCalendario: e.target.value })}
-                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      value={formData.bgCalendario ?? ""}
-                      onChange={(e) => set({ bgCalendario: e.target.value })}
-                      placeholder="#43131E o https://..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
-                    />
-                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
-                      Subir
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgCalendario")} />
-                    </label>
-                  </div>
-                </div>
+                <CampoBackground
+                  label="Background Sección 3 (Color o Imagen)"
+                  value={formData.bgCalendario ?? ""}
+                  defaultColor="#43131E"
+                  onChange={(v) => set({ bgCalendario: v })}
+                  onSubir={(e) => handleSubirArchivo(e, "bgCalendario")}
+                  onAmpliar={setFotoAmpliada}
+                />
                 <Campo
                   label="Fecha y Hora del Evento *"
                   type="datetime-local"
@@ -1062,28 +1076,14 @@ export default function SaveTheDateEditor({
                     className="w-4 h-4 rounded accent-[#7A002A]"
                   />
                 </label>
-                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-stone-700">Background Sección RSVP (Color o Imagen)</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgPreRsvp || "") ? formData.bgPreRsvp : "#43131E"}
-                      onChange={(e) => set({ bgPreRsvp: e.target.value })}
-                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      value={formData.bgPreRsvp ?? ""}
-                      onChange={(e) => set({ bgPreRsvp: e.target.value })}
-                      placeholder="#43131E o https://..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
-                    />
-                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
-                      Subir
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgPreRsvp")} />
-                    </label>
-                  </div>
-                </div>
+                <CampoBackground
+                  label="Background Sección RSVP (Color o Imagen)"
+                  value={formData.bgPreRsvp ?? ""}
+                  defaultColor="#43131E"
+                  onChange={(v) => set({ bgPreRsvp: v })}
+                  onSubir={(e) => handleSubirArchivo(e, "bgPreRsvp")}
+                  onAmpliar={setFotoAmpliada}
+                />
                 <Campo
                   label="Teléfono / WhatsApp (respaldo si no hay invitación vinculada)"
                   value={formData.telefonoWhatsapp}
@@ -1108,28 +1108,14 @@ export default function SaveTheDateEditor({
                     className="w-4 h-4 rounded accent-[#7A002A]"
                   />
                 </label>
-                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 5 (Color o Imagen)</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgArreglo || "") ? formData.bgArreglo : "#43131E"}
-                      onChange={(e) => set({ bgArreglo: e.target.value })}
-                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      value={formData.bgArreglo ?? ""}
-                      onChange={(e) => set({ bgArreglo: e.target.value })}
-                      placeholder="#43131E o https://..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
-                    />
-                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
-                      Subir
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgArreglo")} />
-                    </label>
-                  </div>
-                </div>
+                <CampoBackground
+                  label="Background Sección 5 (Color o Imagen)"
+                  value={formData.bgArreglo ?? ""}
+                  defaultColor="#43131E"
+                  onChange={(v) => set({ bgArreglo: v })}
+                  onSubir={(e) => handleSubirArchivo(e, "bgArreglo")}
+                  onAmpliar={setFotoAmpliada}
+                />
                 <div>
                   <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Foto del Arreglo</label>
                   {formData.arregloFotoUrl ? (
@@ -1190,28 +1176,14 @@ export default function SaveTheDateEditor({
                     className="w-4 h-4 rounded accent-[#7A002A]"
                   />
                 </label>
-                <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-stone-700">Background Sección 6 (Color o Imagen)</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(formData.bgContador || "") ? formData.bgContador : "#43131E"}
-                      onChange={(e) => set({ bgContador: e.target.value })}
-                      className="w-8 h-8 rounded cursor-pointer border border-stone-200 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      value={formData.bgContador ?? ""}
-                      onChange={(e) => set({ bgContador: e.target.value })}
-                      placeholder="#43131E o https://..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-mono bg-white"
-                    />
-                    <label className="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-[10px] font-bold text-stone-800 cursor-pointer shrink-0">
-                      Subir
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgContador")} />
-                    </label>
-                  </div>
-                </div>
+                <CampoBackground
+                  label="Background Sección 6 (Color o Imagen)"
+                  value={formData.bgContador ?? ""}
+                  defaultColor="#43131E"
+                  onChange={(v) => set({ bgContador: v })}
+                  onSubir={(e) => handleSubirArchivo(e, "bgContador")}
+                  onAmpliar={setFotoAmpliada}
+                />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <Campo label="Título Countdown (ES)" value={formData.tituloContadorEs} onChange={(v) => set({ tituloContadorEs: v })} placeholder="Esperamos verte ahí" />
                   <Campo label="Título Countdown (EN)" value={formData.tituloContadorEn} onChange={(v) => set({ tituloContadorEn: v })} placeholder="We hope to see you there" />
@@ -1263,6 +1235,17 @@ export default function SaveTheDateEditor({
                         <input type="file" accept="image/*" className="hidden" onChange={(e) => handleSubirArchivo(e, "bgDespedida")} />
                       </label>
                     </div>
+                    {/^(https?:\/\/|\/)/.test((formData.bgDespedida || "").trim()) && (
+                      <div className="relative rounded-lg overflow-hidden border border-stone-200 mt-1.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={formData.bgDespedida}
+                          alt="Imagen de Fondo Sección 7"
+                          className="w-full h-28 object-cover cursor-pointer"
+                          onClick={() => setFotoAmpliada(formData.bgDespedida)}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <div>
