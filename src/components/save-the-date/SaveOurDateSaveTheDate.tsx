@@ -351,7 +351,7 @@ export default function SaveOurDateSaveTheDate({
         .std-cat-texto { zoom: var(--std-scale-body, 1); }
         /* El formulario RSVP sigue la escala de Textos/Botones; el ancho se
            compensa para que la tarjeta no se salga en el teléfono. */
-        .rsvp-form-card { zoom: var(--std-scale-body, 1); max-width: calc(340px / var(--std-scale-body, 1)); }
+        :global(.rsvp-form-card) { zoom: var(--std-scale-body, 1); max-width: calc(340px / var(--std-scale-body, 1)); }
       `}</style>
       {/* Fuentes locales de Save Our Date */}
       <style jsx global>{`
@@ -513,7 +513,7 @@ export default function SaveOurDateSaveTheDate({
               {/* Bloque inferior: "JOIN US TO CELEBRATE" + Nombre en script */}
               <div className="w-full max-w-md mx-auto px-6 pt-4 pb-10 text-center space-y-2">
                 {joinUsTxt && (
-                  <p className="std-cat-subtitulo text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#FAF6F0]/90 font-medium">
+                  <p className="std-cat-subtitulo text-[13px] uppercase tracking-[0.28em] text-[#FAF6F0]/90 font-medium">
                     {joinUsTxt}
                   </p>
                 )}
@@ -528,7 +528,7 @@ export default function SaveOurDateSaveTheDate({
                 </h1>
                 {/* Subtítulo bajo el nombre (como en las otras templates) */}
                 {subtituloTarjeta && (
-                  <p className="std-cat-subtitulo text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#FAF6F0]/90 font-medium pt-1">
+                  <p className="std-cat-subtitulo text-[13px] uppercase tracking-[0.28em] text-[#FAF6F0]/90 font-medium pt-1">
                     {subtituloTarjeta}
                   </p>
                 )}
@@ -640,12 +640,15 @@ export default function SaveOurDateSaveTheDate({
 
               <div className="w-full max-w-[330px] mt-5 flex flex-col items-center gap-3">
                 {data.ciudad && (
-                  <div className="std-cat-texto inline-flex items-center gap-1.5 text-xs text-[#FAF6F0]/90">
+                  <div className="std-cat-texto inline-flex items-center gap-1.5 text-sm text-[#FAF6F0]/90">
                     <MapPin className="w-3.5 h-3.5 text-[#C5A059]" />
                     <span>{data.ciudad}</span>
                   </div>
                 )}
-                <div className="flex gap-2 w-full">
+                <div
+                  className="std-cat-texto flex gap-2"
+                  style={{ width: "calc(100% / var(--std-scale-body, 1))" }}
+                >
                   <a
                     href={generateGoogleCalendarUrl({
                       titulo: `Save Our Date · ${nombreFestejada}`,
@@ -660,7 +663,7 @@ export default function SaveOurDateSaveTheDate({
                     })}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border border-[#C5A059] text-[11px] text-[#FAF6F0] hover:bg-white/10 transition"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border border-[#C5A059] text-[13px] text-[#FAF6F0] hover:bg-white/10 transition"
                   >
                     <CalendarPlus className="w-3.5 h-3.5 text-[#C5A059]" />
                     <span>Google Calendar</span>
@@ -680,7 +683,7 @@ export default function SaveOurDateSaveTheDate({
                         ciudad: data.ciudad || "",
                       })
                     }
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border border-[#C5A059] text-[11px] text-[#FAF6F0] hover:bg-white/10 transition cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border border-[#C5A059] text-[13px] text-[#FAF6F0] hover:bg-white/10 transition cursor-pointer"
                   >
                     <Calendar className="w-3.5 h-3.5 text-[#C5A059]" />
                     <span>Apple / Outlook</span>
