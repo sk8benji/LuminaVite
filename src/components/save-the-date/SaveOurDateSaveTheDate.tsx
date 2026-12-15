@@ -686,7 +686,7 @@ export default function SaveOurDateSaveTheDate({
                     className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full border border-[#C5A059] text-[13px] text-[#FAF6F0] hover:bg-white/10 transition cursor-pointer"
                   >
                     <Calendar className="w-3.5 h-3.5 text-[#C5A059]" />
-                    <span>Apple / Outlook</span>
+                    <span>Apple Calendar</span>
                   </button>
                 </div>
               </div>
