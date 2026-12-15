@@ -498,7 +498,7 @@ export default function DynamicRsvpForm({
   };
 
   return (
-    <div className={`w-full max-w-[340px] mx-auto p-5 sm:p-6 shadow-xl border ${c.card} ${accentBgColor} text-center select-none`}>
+    <div className={`rsvp-form-card w-full max-w-[340px] mx-auto p-5 sm:p-6 shadow-xl border ${c.card} ${accentBgColor} text-center select-none`}>
       {/* En vista previa el formulario se muestra pero no envía nada: el
           fieldset deshabilitado bloquea todos los controles (clic y
           teclado) y los envíos están bloqueados en los handlers. */}

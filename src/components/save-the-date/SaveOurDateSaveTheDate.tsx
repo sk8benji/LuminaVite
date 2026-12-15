@@ -349,6 +349,9 @@ export default function SaveOurDateSaveTheDate({
         .min-h-screen h2:not(.std-cat-subtitulo) { font-size: calc(clamp(1.85rem, 4.5vw, 2.75rem) * var(--std-scale-title, 1)); }
         .std-cat-subtitulo { zoom: var(--std-scale-sub, 1); }
         .std-cat-texto { zoom: var(--std-scale-body, 1); }
+        /* El formulario RSVP sigue la escala de Textos/Botones; el ancho se
+           compensa para que la tarjeta no se salga en el teléfono. */
+        .rsvp-form-card { zoom: var(--std-scale-body, 1); max-width: calc(340px / var(--std-scale-body, 1)); }
       `}</style>
       {/* Fuentes locales de Save Our Date */}
       <style jsx global>{`
