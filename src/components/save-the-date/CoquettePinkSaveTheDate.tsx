@@ -403,7 +403,7 @@ export default function CoquettePinkSaveTheDate({
         .std-cat-texto { zoom: var(--std-scale-body, 1); }
         /* El formulario RSVP sigue la escala de Textos/Botones; el ancho se
            compensa para que la tarjeta no se salga en el teléfono. */
-        .rsvp-form-card { zoom: var(--std-scale-body, 1); max-width: calc(340px / var(--std-scale-body, 1)); }
+        :global(.rsvp-form-card) { zoom: var(--std-scale-body, 1); max-width: calc(340px / var(--std-scale-body, 1)); }
       `}</style>
       {/* Selector Flotante de Idioma Superior Derecho (EN | ES, por defecto EN) */}
       <aside
@@ -615,7 +615,7 @@ export default function CoquettePinkSaveTheDate({
             </h1>
 
             {/* Subtítulo (como en Quince Rosado: bajo el nombre). */}
-            <p className="std-cat-subtitulo text-[11px] sm:text-xs uppercase tracking-[0.28em] text-white/85 font-medium text-center mb-3">
+            <p className="std-cat-subtitulo text-[13px] uppercase tracking-[0.28em] text-white/85 font-medium text-center mb-3">
               {subtituloTarjeta}
             </p>
 
@@ -951,7 +951,7 @@ export default function CoquettePinkSaveTheDate({
                   {/* Ubicación en ivory #FAF6F0 con pin dorado #C5A059 */}
                   {data.ciudad && (
                     <div
-                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide"
+                      className="std-cat-texto inline-flex items-center gap-1.5 text-sm font-medium tracking-wide"
                       style={{ color: "#FAF6F0" }}
                     >
                       <MapPin className="w-3.5 h-3.5" style={{ color: "#C5A059" }} />
@@ -960,7 +960,10 @@ export default function CoquettePinkSaveTheDate({
                   )}
 
                   {/* Dos botones lado a lado: fondo transparente, borde 1px dorado #C5A059, texto ivory #FAF6F0 */}
-                  <div className="flex flex-row items-center justify-center gap-2.5 w-full">
+                  <div
+                    className="std-cat-texto flex flex-row items-center justify-center gap-2.5"
+                    style={{ width: "calc(100% / var(--std-scale-body, 1))" }}
+                  >
                     <a
                       href={generateGoogleCalendarUrl({
                         titulo: `Save the Date · ${nombreFestejada}`,
@@ -970,7 +973,7 @@ export default function CoquettePinkSaveTheDate({
                       })}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-transparent font-medium text-[11px] sm:text-xs transition hover:bg-white/5 active:scale-95"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-transparent font-medium text-[13px] transition hover:bg-white/5 active:scale-95"
                       style={{
                         border: "1px solid #C5A059",
                         color: "#FAF6F0",
@@ -990,7 +993,7 @@ export default function CoquettePinkSaveTheDate({
                           ciudad: data.ciudad || "Salón de Eventos",
                         })
                       }
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-transparent font-medium text-[11px] sm:text-xs transition hover:bg-white/5 active:scale-95 cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-transparent font-medium text-[13px] transition hover:bg-white/5 active:scale-95 cursor-pointer"
                       style={{
                         border: "1px solid #C5A059",
                         color: "#FAF6F0",

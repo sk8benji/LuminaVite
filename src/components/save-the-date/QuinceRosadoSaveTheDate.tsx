@@ -338,7 +338,7 @@ export default function QuinceRosadoSaveTheDate({
         .std-cat-texto { zoom: var(--std-scale-body, 1); }
         /* El formulario RSVP sigue la escala de Textos/Botones; el ancho se
            compensa para que la tarjeta no se salga en el teléfono. */
-        .rsvp-form-card { zoom: var(--std-scale-body, 1); max-width: calc(340px / var(--std-scale-body, 1)); }
+        :global(.rsvp-form-card) { zoom: var(--std-scale-body, 1); max-width: calc(340px / var(--std-scale-body, 1)); }
       `}</style>
       {/* Selector Flotante de Idioma Superior Derecho (EN | ES, por defecto EN) */}
       <aside
@@ -676,7 +676,7 @@ export default function QuinceRosadoSaveTheDate({
 
               {/* Texto de llamada a la acción */}
               <p
-                className="std-cat-subtitulo mt-2.5 text-[11px] sm:text-xs uppercase tracking-[0.25em] font-semibold text-[#8C6B38] text-center"
+                className="std-cat-subtitulo mt-2.5 text-[13px] uppercase tracking-[0.25em] font-semibold text-[#8C6B38] text-center"
                 style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)" }}
               >
                 {reproduciendo ? musicaSonando : musicaPresiona}
@@ -684,7 +684,7 @@ export default function QuinceRosadoSaveTheDate({
               {/* Título de la canción (campo `musicaTitulo` del admin): solo si tiene valor. */}
               {data.musicaTitulo && (
                 <p
-                  className="std-cat-texto mt-1 text-[11px] sm:text-xs italic text-[#8C6B38] text-center"
+                  className="std-cat-texto mt-1 text-[13px] italic text-[#8C6B38] text-center"
                   style={{ fontFamily: "var(--std-font-body, 'Cormorant Garamond', Georgia, serif)" }}
                 >
                   {data.musicaTitulo}
@@ -862,14 +862,17 @@ export default function QuinceRosadoSaveTheDate({
                 <div className="w-full max-w-[340px] mt-4 flex flex-col items-center gap-2.5">
                   {/* Ubicación */}
                   {data.ciudad && (
-                    <div className="inline-flex items-center gap-1.5 text-xs text-[#7A5C32] font-medium tracking-wide">
+                    <div className="std-cat-texto inline-flex items-center gap-1.5 text-sm text-[#7A5C32] font-medium tracking-wide">
                       <MapPin className="w-3.5 h-3.5 text-[#C5A059]" />
                       <span>{data.ciudad}</span>
                     </div>
                   )}
 
                   {/* Botones translúcidos con borde dorado fino */}
-                  <div className="flex flex-row items-center justify-center gap-2 w-full">
+                  <div
+                    className="std-cat-texto flex flex-row items-center justify-center gap-2"
+                    style={{ width: "calc(100% / var(--std-scale-body, 1))" }}
+                  >
                     <a
                       href={generateGoogleCalendarUrl({
                         titulo: `Save the Date · ${nombreFestejada}`,
@@ -879,7 +882,7 @@ export default function QuinceRosadoSaveTheDate({
                       })}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white/70 backdrop-blur-md text-[#7A5C32] font-medium text-[11px] sm:text-xs border border-[#C5A059]/45 shadow-xs hover:bg-white/95 hover:border-[#C5A059] transition active:scale-95"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white/70 backdrop-blur-md text-[#7A5C32] font-medium text-[13px] border border-[#C5A059]/45 shadow-xs hover:bg-white/95 hover:border-[#C5A059] transition active:scale-95"
                     >
                       <CalendarPlus className="w-3.5 h-3.5 text-[#C5A059]" />
                       <span>Google Calendar</span>
@@ -895,7 +898,7 @@ export default function QuinceRosadoSaveTheDate({
                           ciudad: data.ciudad || "Salón de Eventos",
                         })
                       }
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white/70 backdrop-blur-md text-[#7A5C32] font-medium text-[11px] sm:text-xs border border-[#C5A059]/45 shadow-xs hover:bg-white/95 hover:border-[#C5A059] transition active:scale-95 cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white/70 backdrop-blur-md text-[#7A5C32] font-medium text-[13px] border border-[#C5A059]/45 shadow-xs hover:bg-white/95 hover:border-[#C5A059] transition active:scale-95 cursor-pointer"
                     >
                       <Calendar className="w-3.5 h-3.5 text-[#C5A059]" />
                       <span>Apple / Outlook (.ics)</span>
