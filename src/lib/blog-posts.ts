@@ -660,6 +660,382 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "precios-de-invitaciones-digitales",
+    image: "/blog/xv-melisa-103.jpg",
+    category: "Precios",
+    title: "Precio de Invitaciones Digitales en 2026: Qué Incluye Cada Plan",
+    description: "Precio de invitaciones digitales en 2026: Express $99, Assisted $199 y VIP $279. Qué incluye cada plan, sin costo por invitado.",
+    datePublished: "2026-12-23",
+    readMinutes: 5,
+    lang: "es",
+    landing: {
+      href: "/es/precios",
+      label: "Precios de invitaciones digitales",
+    },
+    intro: [
+      "El precio de una invitación digital depende de qué compras: una plantilla que armas tú, o un servicio completo con confirmación de invitados. En Click & Love es un pago único y fijo: Express $99, Assisted $199 y VIP $279, sin costo por invitado y sin impresión ni envío por correo. El Save the Date viene incluido en el VIP. Esta guía explica qué incluye cada precio para que compares bien. El detalle completo está en la página de [precios de invitaciones digitales](https://clickandlove.app/es/precios).",
+    ],
+    sections: [
+      {
+        heading: "¿Cuánto se cobra por una tarjeta digital?",
+        paragraphs: [
+          "Se cobra de dos formas: por plantilla, cuando solo recibes el diseño, o por paquete completo, cuando el precio incluye confirmación, panel y ayuda. Por eso dos invitaciones que se ven parecidas pueden costar muy distinto. La pregunta correcta no es solo cuánto cuesta, sino qué incluye ese precio.",
+          "Una plantilla editable es solo la tarjeta: tú cambias los datos, la envías y llevas la lista de confirmados a mano. Un servicio completo incluye el sistema entero: enlace, confirmación, recordatorios y ayuda si algo sale mal.",
+          "Para comparar: las invitaciones impresas promedian $400 a $600 para la mayoría de las parejas, según Yeah Weddings, sin contar sobres ni correo. La digital se paga una vez.",
+        ],
+      },
+      {
+        heading: "¿Qué incluye cada plan de Click & Love?",
+        paragraphs: [
+          "Los tres planes incluyen la invitación digital con sobre 3D con música, botón de ubicación GPS y panel de confirmación. La diferencia está en cómo confirman los invitados y en el acompañamiento: Express confirma por panel web, Assisted y VIP suman confirmaciones por SMS y ayuda para armar todo.",
+          "El pago es único y sin costo por invitado: si tu lista crece de 80 a 150 invitados, el precio es el mismo. Pagas el sistema, no cada tarjeta.",
+        ],
+        table: {
+          headers: [
+            "",
+            "Express $99",
+            "Assisted $199",
+            "VIP $279",
+          ],
+          rows: [
+            [
+              "Invitación con sobre 3D y música",
+              "Sí",
+              "Sí",
+              "Sí",
+            ],
+            [
+              "Ubicación GPS",
+              "Sí",
+              "Sí",
+              "Sí",
+            ],
+            [
+              "Confirmación",
+              "Panel web, sin SMS",
+              "Hasta 300 por SMS",
+              "Hasta 400 por SMS",
+            ],
+            [
+              "Quién la arma",
+              "Tú envías tus datos",
+              "Nosotros, por WhatsApp",
+              "Nosotros, por WhatsApp",
+            ],
+            [
+              "Cambios",
+              "Según tu envío",
+              "4 rondas incluidas",
+              "Ilimitados hasta el evento",
+            ],
+            [
+              "Save the Date",
+              "No incluido",
+              "No incluido",
+              "Incluido",
+            ],
+            [
+              "Álbum de fotos en vivo",
+              "No",
+              "No",
+              "Sí, con QR para las mesas",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "¿Cuánto cuesta una invitación digital de 15 años?",
+        paragraphs: [
+          "Lo mismo que una de boda: $99, $199 o $279 según el plan, sin costo por invitado. Las invitaciones de quinceañera usan los mismos tres planes y las mismas funciones. El Save the Date viene incluido en el VIP, igual que en bodas.",
+          "La comparación honesta contra lo impreso está en la guía de [invitaciones de quinceañera digitales vs. impresas](https://clickandlove.app/blog/invitaciones-de-quinceanera-digitales-vs-impresas). En resumen: la impresa se paga por pieza y la digital por paquete.",
+        ],
+      },
+      {
+        heading: "¿Por qué una plantilla cuesta menos que un servicio completo?",
+        paragraphs: [
+          "Porque la plantilla es solo el diseño. No incluye confirmación automática, ni recordatorios, ni panel con la lista de invitados, ni ayuda si un invitado no puede abrir el enlace. Todo ese trabajo lo haces tú, llamada por llamada, y ese tiempo también cuesta.",
+          "El servicio completo cobra por quitarte ese trabajo: el invitado confirma desde el enlace, sin app, tú ves la lista en vivo con los pases de cada familia y el recordatorio va solo a los que faltan.",
+          "También cambia el riesgo: con el servicio revisas una vista previa antes de publicar, y si cambia la hora o el salón, se edita el enlace una vez y todos ven el dato nuevo.",
+        ],
+      },
+      {
+        heading: "¿Cómo hacer una invitación desde mi celular?",
+        paragraphs: [
+          "Desde el celular puedes hacerla de dos maneras: editar una plantilla en una app de diseño, o mandar tus datos y fotos por WhatsApp para que el equipo arme la invitación por ti. La segunda es la vía del plan Assisted: sin computadora y sin aprender ningún programa.",
+          "Si la haces tú, eliges la plantilla, cambias los datos, descargas la imagen y la envías por WhatsApp. El problema viene después: cada confirmación llega suelta y la lista final la armas a mano.",
+          "El paso a paso del envío está en la guía de [cómo mandar invitaciones por WhatsApp](https://clickandlove.app/blog/como-mandar-invitaciones-por-whatsapp), con el mensaje listo para copiar.",
+        ],
+      },
+      {
+        heading: "¿Cuál es el tamaño ideal para una invitación digital de WhatsApp?",
+        paragraphs: [
+          "Si tu invitación es un enlace web, no hay tamaño de imagen que cuidar: el invitado toca el enlace y la invitación se abre completa en su teléfono, con música, mapa y botón para confirmar. El tamaño ideal importa solo cuando envías una imagen suelta, que se puede ver borrosa o cortada.",
+          "La imagen suelta tampoco confirma ni se puede corregir: si cambia la hora, envías otra y esperas que todos lean la nueva. Con el enlace, el cambio se hace una vez.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "¿Cuánto cuesta una invitación digital en 2026?",
+        answer: "En Click & Love, de $99 a $279 según el plan: Express $99, Assisted $199 y VIP $279, con un solo pago y sin costo por invitado.",
+      },
+      {
+        question: "¿El precio cambia según la cantidad de invitados?",
+        answer: "No. El precio es fijo por paquete: el mismo para 50 o para 200 invitados.",
+      },
+      {
+        question: "¿Cuánto cuesta una invitación digital de 15 años?",
+        answer: "Lo mismo que una de boda: $99, $199 o $279 según el plan. Las invitaciones de quinceañera usan los mismos tres planes, con las mismas funciones y sin costo por invitado.",
+      },
+      {
+        question: "¿Qué incluye el plan Express de $99?",
+        answer: "La invitación digital con sobre 3D con música, botón de ubicación GPS y panel web de confirmación. Las confirmaciones por SMS vienen en los planes Assisted y VIP.",
+      },
+      {
+        question: "¿Cuánto cuesta el Save the Date digital?",
+        answer: "Viene incluido en el plan VIP de $279.",
+      },
+      {
+        question: "¿Los invitados necesitan una app para confirmar?",
+        answer: "No. Se abre en el navegador del teléfono desde el enlace, sin descargar nada y sin contraseña.",
+      },
+    ],
+  },
+  {
+    slug: "wedding-invitation-examples",
+    image: "/blog/wedding-invitation-examples.jpg",
+    category: "Wording",
+    title: "Wedding Invitation Examples: Classic to Modern Wording",
+    description: "Wedding invitation examples you can copy: classic, modern, casual and text-message wording, plus what every invitation must include and when to send it.",
+    datePublished: "2026-12-23",
+    readMinutes: 16,
+    landing: {
+      href: "/wedding-invitations-los-angeles",
+      label: "Wedding Invitations in Los Angeles",
+    },
+    intro: [
+      "Wedding invitation examples all follow the same order: who is hosting, a line asking guests to come, the couple's names, the date and time, the venue, and how to reply. Classic wording spells everything out and lets the hosts do the inviting. Modern wording keeps that order but sounds like the couple talking. Below are copy-ready examples for both, plus casual, bilingual and text-message versions, wording for adults-only and dress code, and the timeline for sending them. Swap the names, date and venue, and the wording is yours to send.",
+      "Every example works as written in our [wedding invitations in Los Angeles](https://clickandlove.app/wedding-invitations-los-angeles), where the RSVP link travels inside the invitation itself, so guests confirm from the same message they just read — no separate card to mail back, no phone number nobody calls.",
+    ],
+    sections: [
+      {
+        heading: "What do you write in a wedding invitation?",
+        paragraphs: [
+          "Write six things, in this order: the hosts, the request line, the couple's names, the date and time, the venue, and the reception and reply details. That order is the whole secret. Every example in this guide — classic, modern or casual — is those six lines with a different tone wrapped around them.",
+          "Line by line, here is what each one does:",
+          "What does not go on the invitation: gift registry details. Registry information belongs on the wedding website or a details card, never on the invitation itself — putting it there reads as asking for a gift. Dress code is the one optional line most couples do include, at the bottom.",
+        ],
+        table: {
+          headers: [
+            "Tone",
+            "Who is hosting",
+            "Opening line",
+            "Date style",
+            "Best for",
+          ],
+          rows: [
+            [
+              "Classic formal",
+              "Parents",
+              "\"Mr. and Mrs. Carter request the honor of your presence…\"",
+              "Spelled out in words",
+              "Church ceremony, black tie, grandparents hosting",
+            ],
+            [
+              "Modern",
+              "Couple, with their families",
+              "\"Together with their families, Emma and James invite you…\"",
+              "Numerals",
+              "Garden, ballroom and restaurant weddings",
+            ],
+            [
+              "Casual",
+              "The couple",
+              "\"We're getting married! Join us…\"",
+              "Numerals, short",
+              "Backyard, beach and relaxed celebrations",
+            ],
+            [
+              "SMS / WhatsApp",
+              "The couple",
+              "\"You're invited to Emma and James's wedding…\"",
+              "Numerals + link",
+              "Reminders and guests who live on their phone",
+            ],
+          ],
+        },
+        bullets: [
+          "Host line: who is inviting, traditionally whoever is hosting or paying. It can be one set of parents, both sets, the couple with their families, or nobody at all when the couple hosts alone.",
+          "Request line: the actual ask. \"Request the honor of your presence\" is the traditional phrase for a house of worship; \"request the pleasure of your company\" fits every other venue. Modern versions say \"invite you to celebrate\" instead.",
+          "Couple's names: full names on formal invitations, first names on casual ones. Traditionally the bride's name goes first; many couples now use alphabetical order or simply the order that sounds best to them.",
+          "Date and time: spelled out in words for formal (\"Saturday, the twelfth of June, two thousand twenty-seven, at half after four o'clock\"), numerals for modern and casual (\"Saturday, June 12, 2027, at 4:30 p.m.\"). Always include the day of the week — it is the detail guests check first.",
+          "Venue: the name of the place, and enough address for guests to find it. On a digital invitation the map is one tap away, so the venue name alone is enough in the text.",
+          "Reception and reply: one line for what happens after the ceremony (\"Reception to follow\" or \"Dinner and dancing to follow\") and one clear way to reply, with a deadline.",
+        ],
+      },
+      {
+        heading: "What are classic wedding invitation examples?",
+        paragraphs: [
+          "Classic examples name the hosts first, use \"request the honor of your presence\" for a church ceremony or \"request the pleasure of your company\" elsewhere, and spell out the date, year and time in words. Full names and titles throughout, no abbreviations, no numerals. These four cover the hosting setups couples ask about most.",
+          "Divorced parents hosting together: list each parent on their own line, mother first, with no \"and\" joining names that are no longer a couple:",
+          "Two classic rules worth keeping even in modern wording: spell out \"and\" instead of using an ampersand between names, and read the finished text out loud once. If a line makes you stumble reading it, your guests will stumble too.",
+        ],
+        quotes: [
+          "One set of parents hosting, church ceremony:: Mr. and Mrs. David Carter request the honor of your presence at the marriage of their daughter Emma Rose to James Lee Park Saturday, the twelfth of June two thousand twenty-seven at half after four o'clock in the afternoon St. Mary Church Reception to follow at the Rosewood Ballroom",
+          "Both sets of parents hosting:: Mr. and Mrs. David Carter and Mr. and Mrs. Daniel Park request the pleasure of your company at the marriage of their children Emma Rose Carter and James Lee Park Saturday, the eighteenth of September two thousand twenty-seven at five o'clock in the evening The Garden Pavilion Dinner and dancing to follow",
+          "The couple hosting, still formal:: Emma Rose Carter and James Lee Park request the pleasure of your company at the celebration of their marriage Saturday, the sixteenth of October two thousand twenty-seven at four o'clock in the afternoon The Rosewood Ballroom Reception to follow",
+          "Divorced parents hosting together:: Ms. Sarah Carter Mr. David Carter request the pleasure of your company at the marriage of their daughter Emma Rose to James Lee Park Saturday, June 12, 2027, at 4:30 p.m. The Garden Pavilion Reception to follow",
+        ],
+      },
+      {
+        heading: "What are modern and casual wedding invitation examples?",
+        paragraphs: [
+          "Modern examples keep the classic order but drop the formal machinery: first names, numerals for the date, and the couple speaking in their own voice. \"Together with their families\" is the modern host line — it credits both families without naming every parent. Casual goes one step further and sounds like a friend.",
+          "Casual does not mean incomplete. Even the shortest example above still answers who, when, where and how to reply. What casual drops is only the costume: spelled-out dates, third-person hosting lines and full titles. Keep jokes away from the date, time and venue lines, where a guest skimming on their phone needs facts, not punchlines.",
+          "Showing both versions side by side means nobody has to guess the details, and on a digital invitation the second language costs nothing extra.",
+          "Three more situations couples ask about, worded the modern way:",
+          "Destination wedding: name the place early and point guests to the details, because travel planning starts the moment they read it.",
+          "Small, intimate wedding: say the size out loud, kindly, so nobody wonders why the guest list is short.",
+          "Private ceremony, party for everyone: when the ceremony is just the two of you (or a handful of people) and the celebration is for all, invite guests to the party by name so nobody arrives expecting vows.",
+        ],
+        quotes: [
+          "Together with their families (the modern standard):: Together with their families Emma Carter and James Park invite you to celebrate their marriage Saturday, June 12, 2027, at 4:30 p.m. The Garden Pavilion Dinner and dancing to follow Kindly reply by May 15 through the invitation link",
+          "Warm and personal:: With joyful hearts, Emma and James invite you to share in their wedding day Saturday, September 18, 2027, at 5 p.m. The Rosewood Ballroom Ceremony, dinner and dancing Please confirm through the invitation link so we can save your seats",
+          "Casual:: We're getting married! Emma and James would love for you to join us Saturday, October 16, 2027, at 4 p.m. The Garden Pavilion Food, drinks and dancing to follow RSVP through the link — we can't wait to celebrate with you",
+          "Playful, for couples who want a smile:: We said yes, now we're saying I do! Emma and James are getting married Saturday, June 12, 2027, at 4:30 p.m. The Garden Pavilion Eat, drink and dance with us Confirm through the invitation link by May 15",
+          "Bilingual version, for families with guests in both languages:: Together with their families, Emma and James invite you to celebrate their marriage on Saturday, June 12, 2027, at 4:30 p.m. at The Garden Pavilion. Dinner and dancing to follow. Kindly reply through the invitation link.",
+          "Junto con sus familias, Emma y James les invitan a celebrar su matrimonio el sábado 12 de junio de 2027, a las 4:30 p.m., en The Garden Pavilion. Cena y baile a continuación. Favor de confirmar por el enlace de la invitación.",
+          "Destination wedding:: Emma and James are getting married by the sea! Join us on Saturday, September 18, 2027, at 5 p.m. The Garden Pavilion Travel, hotel and weekend details are inside the invitation link Please reply by July 1 so we can plan with you",
+          "Small, intimate wedding:: With our closest family and friends, Emma and James invite you to an intimate celebration of their marriage Saturday, October 16, 2027, at 4 p.m. The Rosewood Ballroom Dinner to follow Kindly reply through the invitation link",
+          "Private ceremony, party for everyone:: Emma and James will exchange vows in a private ceremony and invite you to celebrate with them afterward Saturday, June 12, 2027, at 6 p.m. The Garden Pavilion Dinner, drinks and dancing Please confirm through the invitation link by May 15",
+        ],
+      },
+      {
+        heading: "What are some catchy phrases to use in an invitation?",
+        paragraphs: [
+          "Catchy phrases work as the opening line, before the facts: they set the tone in five to ten words, then the invitation gets down to names, date and venue. Pick one that matches your celebration, and never let the phrase replace a fact a guest needs. These are the ones couples copy most.",
+          "One phrase is enough. An invitation with a catchy opener, a playful reception line and jokes in the RSVP text stops sounding like you and starts sounding like a greeting card. Choose the one line your guests will actually remember a week later, and keep every other line clean, short and easy to skim on a phone screen.",
+        ],
+        bullets: [
+          "Warm and romantic::",
+          "\"Two hearts, one celebration — join us as we say I do.\"",
+          "\"With joyful hearts, we invite you to share our day.\"",
+          "\"Love brought us together; family and friends make it a celebration.\"",
+          "\"Forever starts here, and we want you there.\"",
+          "Short and modern::",
+          "\"We're getting married — come celebrate with us.\"",
+          "\"Emma and James, June 12, 2027. Be there.\"",
+          "\"The party of the year starts with 'I do.'\"",
+          "\"Dinner, dancing and one very happy couple.\"",
+          "Playful::",
+          "\"We swiped, we matched, we're getting married.\"",
+          "\"Finally! Emma and James are tying the knot.\"",
+          "\"Free food, free drinks, and a wedding somewhere in between.\"",
+          "\"Come for the vows, stay for the dance floor.\"",
+          "For the reception line, instead of \"reception to follow\"::",
+          "\"Dinner and dancing to follow.\"",
+          "\"The celebration continues with dinner and dancing.\"",
+          "\"Join us after the ceremony for food, drinks and music.\"",
+          "\"Party to follow — bring your dancing shoes.\"",
+        ],
+      },
+      {
+        heading: "What are 10 examples of invitation sentences?",
+        paragraphs: [
+          "An invitation sentence is the single line that does the asking, and it changes with the tone: formal sentences let the hosts speak, modern ones let the couple speak, and casual ones sound like a text from a friend. Here are ten, from most formal to most relaxed, ready to drop into any example above.",
+          "Notice what none of them do: none mention gifts, none apologize for the guest list, and none bury the ask in a paragraph. One clear sentence, then the facts. If your sentence needs a comma splice and two \"ands\" to survive, split it — guests read invitations standing up, often on a phone, and clarity is the whole point.",
+        ],
+        bullets: [
+          "\"Mr. and Mrs. Carter request the honor of your presence at the marriage of their daughter.\" — The classic church-ceremony sentence, hosts speaking.",
+          "\"Mr. and Mrs. Carter and Mr. and Mrs. Park request the pleasure of your company at the marriage of their children.\" — Both families hosting, non-religious venue.",
+          "\"Emma Rose Carter and James Lee Park request the pleasure of your company at the celebration of their marriage.\" — The couple hosting, still formal.",
+          "\"Together with their families, Emma and James invite you to celebrate their marriage.\" — The modern standard; credits everyone, names no parents.",
+          "\"With joyful hearts, Emma and James invite you to share in their wedding day.\" — Warm and romantic, works for any venue.",
+          "\"Emma and James would love for you to join them as they say I do.\" — Friendly modern, first person plural energy without slang.",
+          "\"We're getting married! Join us for dinner, drinks and dancing.\" — Casual and direct; the couple speaking.",
+          "\"We said yes, now we're saying I do — come celebrate with us.\" — Playful opener for relaxed celebrations.",
+          "\"You're invited to Emma and James's wedding.\" — The text-message sentence: shortest possible, link does the rest.",
+          "\"Emma and James invite you to celebrate with them after their private ceremony.\" — For elopements and small ceremonies with a big party after.",
+        ],
+      },
+      {
+        heading: "How do you word adults-only, dress code, and gift details?",
+        paragraphs: [
+          "Say each one once, kindly, near the bottom of the invitation — never in the opening lines. Adults-only and dress code are facts guests need to plan; gift wording is the delicate one, and the rule is simple: your presence is the gift, and anything else is optional and unnamed. Here is wording for each.",
+          "Shorter, for the bottom of the invitation: \"Adult reception to follow.\" Naming only the invited guests on each invitation does the same job quietly — with a digital invitation, the passes are set per guest, so the number on the text and the number in your panel always match.",
+          "Gifts and registry: registry details never go on the invitation itself; they live on the wedding website or a details card. If your families prefer an envelope gift, one gentle line is the accepted way to say it:",
+          "Never name an amount, and never make the gift sound required. Put the line after the RSVP instruction, not before it — guests decide about a gift after they know they are coming.",
+          "That one line prevents the most awkward conversation in wedding planning, because nobody has to guess whether their invitation includes a guest.",
+        ],
+        quotes: [
+          "Adults-only celebration:: We love your little ones, but our celebration will be adults only. Thank you for understanding, and we hope you enjoy a night out with us.",
+          "Gifts and registry:: Your presence is the best gift. If you wish to honor us with a gift, a monetary gift in an envelope is deeply appreciated as we begin our life together.",
+          "Plus-ones and reserved seats:: We have reserved seats for 2 guests. Please confirm only the names listed on your invitation.",
+        ],
+        bullets: [
+          "Dress code::",
+          "Black tie: \"Black tie requested.\"",
+          "Formal: \"Formal attire requested.\"",
+          "Cocktail: \"Cocktail attire.\"",
+          "Semi-formal / dressy casual: \"Dressy casual — sundresses, slacks and button-downs welcome.\"",
+          "Outdoor warning, said kindly: \"The ceremony is on grass — block heels or flats recommended.\"",
+        ],
+      },
+      {
+        heading: "What should I write in a wedding invitation message?",
+        paragraphs: [
+          "Keep it short: your names, the date and time, the venue, and the RSVP link in the same message. A text without a link is a text nobody answers, so the link goes in the first message, not a follow-up. Formal details like dress code fit in one short line at the end.",
+          "The message is the envelope; the invitation behind the link carries the full wording, the map, the dress code and the RSVP. That is why the text itself can stay short. If you want the full mechanics of sending this way, see how to [send the invitation by text message](https://clickandlove.app/blog/how-to-send-text-message-invitations) to your whole guest list without printing a single card.",
+        ],
+        quotes: [
+          "Short version for SMS:: \"You're invited to Emma and James's wedding on Saturday, June 12, 2027, at 4:30 p.m. at The Garden Pavilion. Dinner and dancing to follow. Confirm here: [your invitation link]. Formal attire.\"",
+          "Warm version for WhatsApp:: \"We're getting married! Emma and James invite you to celebrate with us on Saturday, June 12, 2027, at 4:30 p.m. at The Garden Pavilion. Your presence is the best gift. Please confirm through the invitation link so we can save your seats: [your invitation link].\"",
+          "Reminder version, two weeks before the reply deadline:: \"Hi! Emma and James here — a friendly reminder to confirm for our wedding on Saturday, June 12, 2027. It takes ten seconds here: [your invitation link]. We hope you can make it!\"",
+        ],
+      },
+      {
+        heading: "How far in advance should wedding invitations be sent out?",
+        paragraphs: [
+          "Send invitations six to eight weeks before the wedding, with an RSVP deadline three to four weeks before the day. That gives guests time to plan and gives you final numbers for the venue and caterer. Destination weddings need more room: send those three to four months ahead, after a save the date.",
+          "A simple timeline that works for most couples:",
+          "The reminder is where digital quietly wins. When you can [track RSVPs by text](https://clickandlove.app/blog/how-to-track-event-rsvps-via-sms), you see exactly who has confirmed and who has not, so the reminder goes only to the people who need it — instead of a group message that annoys the guests who already replied. And if a detail changes after sending — a new start time, a different venue — you edit the invitation and the link every guest already has shows the new information. Nothing to reprint, nothing to re-mail.",
+        ],
+        bullets: [
+          "Save the date: six to twelve months before, as soon as the date and venue are set — earlier for destination weddings. Ours is $49 on its own, or included in the VIP plan.",
+          "Invitations: six to eight weeks before the wedding. Digital invitations arrive the same day you send them, so there is no printing or mailing time to add.",
+          "RSVP deadline: three to four weeks before, which leaves a buffer to chase late replies before final counts are due.",
+          "Reminder: one friendly message about two weeks before the deadline, only to guests who have not replied.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What usually goes on a wedding invitation?",
+        answer: "The hosts, the request line, the couple's names, the date and time, the venue, the reception line and how to reply. Dress code is the one optional line most couples add. Gift registry details never go on the invitation itself — they belong on the wedding website or a details card, where guests who want them will look.",
+      },
+      {
+        question: "How do I create my wedding invitation?",
+        answer: "Pick a tone first — classic, modern or casual — then copy the matching example above and swap in your names, date and venue. With Click & Love you pick a design, we build the invitation with your wording, music and RSVP, and you share one link by SMS or WhatsApp. Plans are Express $99, Assisted $199 and VIP $279.",
+      },
+      {
+        question: "How do I invite guests to a wedding?",
+        answer: "Send each guest the invitation with a clear way to reply and a deadline, six to eight weeks before the day. The format matters less than the reply path: a link guests can tap and confirm in seconds gets more answers than a card they have to mail back or a number they have to call.",
+      },
+      {
+        question: "What is the difference between \"honor of your presence\" and \"pleasure of your company\"?",
+        answer: "\"Request the honor of your presence\" is the traditional phrase when the ceremony is in a house of worship. \"Request the pleasure of your company\" is used for every other venue — ballrooms, gardens, restaurants. Modern invitations often skip both and say \"invite you to celebrate\" instead. All three are correct; the venue decides.",
+      },
+      {
+        question: "Can you send wedding invitations by text message?",
+        answer: "Yes. A text with your names, date, venue and an RSVP link reaches guests the same day, and replies come back to one panel instead of scattered calls. Many couples send the digital invitation to everyone and print a few paper copies as keepsakes for parents and grandparents.",
+      },
+      {
+        question: "When should guests reply by?",
+        answer: "Set the RSVP deadline three to four weeks before the wedding. That leaves time to follow up with guests who have not replied and to give the venue and caterer final numbers. Send one friendly reminder about two weeks before the deadline, only to guests still outstanding.",
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
