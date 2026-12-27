@@ -1036,6 +1036,199 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "textos-para-invitaciones-de-boda",
+    image: "/blog/textos-invitaciones-boda.jpg",
+    category: "Bodas",
+    title: "Textos para Invitaciones de Boda: De lo Clásico a lo Moderno",
+    description:
+      "Textos para invitaciones de boda listos para copiar: clásicos, modernos, religiosos y cortos, con frases de vestimenta, regalos y confirmación.",
+    datePublished: "2026-12-27",
+    readMinutes: 10,
+    lang: "es",
+    landing: {
+      href: "/wedding-invitations-los-angeles",
+      label: "Invitaciones para boda",
+    },
+    intro: [
+      "Un buen texto para invitaciones de boda lleva cinco datos claros: quién invita, los nombres de los novios, la fecha con la hora, el lugar y cómo confirmar. Encima va una frase corta que marque el tono, clásica, moderna o religiosa. Aquí tienes textos completos listos para copiar, más las frases difíciles: vestimenta, lluvia de sobres, pases por familia y boda sin niños. Si quieres ver cómo se ven dentro de [invitaciones para boda](https://clickandlove.app/wedding-invitations-los-angeles) digitales con sobre 3D y música, ahí están los demos en vivo.",
+    ],
+    sections: [
+      {
+        heading: "¿Cómo redactar una invitación para una boda?",
+        paragraphs: [
+          "Se redacta en orden: frase de apertura, quién invita, nombres de los novios, la invitación en sí, fecha y hora, lugar de la ceremonia, recepción y forma de confirmar. Cada dato en su línea y sin rodeos. Si el invitado entiende todo en diez segundos, el texto está bien escrito.",
+          "El error más común es mezclar los datos con la frase bonita. La frase va arriba, corta, y los datos van abajo, claros. Cuando la fecha queda escondida dentro de un poema, la gente pregunta por mensaje lo que la invitación ya decía.",
+          "El orden que funciona en casi todos los casos es este:",
+        ],
+        bullets: [
+          "Frase de apertura: una línea, o una cita corta si la boda es religiosa.",
+          "Quién invita: los padres, los novios, o los dos juntos.",
+          "Nombres de los novios: como quieren que los recuerden, con apellidos o sin ellos.",
+          "Fecha y hora: día de la semana, día, mes, año y hora exacta.",
+          "Lugares: ceremonia y recepción por separado, aunque sean el mismo salón.",
+          "Confirmación: cómo confirmar y hasta qué fecha.",
+        ],
+      },
+      {
+        heading: "¿Qué tono le va a tu boda?",
+        paragraphs: [
+          "El tono se elige por el tipo de ceremonia y por cómo habla la pareja, no por moda. Boda religiosa con misa pide texto clásico con los padres invitando. Boda civil en jardín aguanta texto moderno y directo. La tabla resume qué tono usar y con qué frase abrir cada uno.",
+          "La prueba simple: lee el texto en voz alta. Si suena a ustedes, es el correcto. Si suena a otra pareja, cámbialo aunque se vea elegante.",
+        ],
+        table: {
+          headers: ["Tono", "Cuándo usarlo", "Frase de apertura"],
+          rows: [
+            [
+              "Clásico religioso",
+              "Misa o ceremonia en iglesia, padres invitando",
+              "Con la bendición de Dios y de nuestros padres",
+            ],
+            [
+              "Clásico civil",
+              "Ceremonia formal sin religión",
+              "Tenemos el honor de invitarles",
+            ],
+            [
+              "Moderno",
+              "Jardín, salón o boda civil relajada",
+              "Nos casamos, y queremos celebrarlo contigo",
+            ],
+            [
+              "Corto y directo",
+              "Invitación digital que se lee en el teléfono",
+              "Aparta la fecha: nos casamos",
+            ],
+            [
+              "Con humor suave",
+              "Parejas que hablan así en la vida real",
+              "Después de pensarlo mucho, dijimos que sí",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "¿Qué frase bonita puedo poner en una invitación?",
+        paragraphs: [
+          "La frase bonita va en una sola línea y dice algo verdadero de la pareja, sin copiar poemas largos. Funciona mejor una frase corta y propia que una cita famosa que nadie lee completa. Aquí van opciones por tono, listas para copiar tal cual o ajustar con una palabra.",
+          "Van por tono: primero las clásicas y emotivas, luego las modernas y cortas, y al final las de humor suave, solo si así hablan ustedes.",
+          "Si ninguna suena a ustedes, escribe la tuya con un dato real: los años juntos, cómo se conocieron o una frase que se dicen siempre. Eso vale más que cualquier cita de internet.",
+        ],
+        quotes: [
+          "Dos caminos se cruzan y desde hoy caminan juntos.",
+          "El amor nos unió, y queremos compartirlo con quienes más queremos.",
+          "Con gratitud en el corazón, comenzamos esta nueva etapa.",
+          "Nos casamos. Solo faltas tú.",
+          "Ya elegimos la fecha y el lugar. Ahora elige tu mejor sonrisa.",
+          "Un sí, dos familias y una gran fiesta.",
+          "Después de años de práctica, por fin lo hacemos oficial.",
+          "Dijimos que sí. Ahora toca celebrar como se debe.",
+        ],
+      },
+      {
+        heading: "¿Cómo se escribe el texto clásico con los padres invitando?",
+        paragraphs: [
+          "En el texto clásico invitan los padres y los novios se nombran con apellidos. Se abre con la bendición o con el honor de invitar, y los datos van completos y formales. Es el formato de la boda religiosa y también sirve para una ceremonia civil elegante. Este es el ejemplo completo, listo para copiar:",
+          "Si solo invitan los padres de un lado, o si un padre ya no vive, se ajusta la línea de quién invita sin cambiar el resto. Y si los novios pagan su boda, invitan ellos mismos con el texto moderno de la siguiente sección.",
+        ],
+        quotes: [
+          "Con la bendición de Dios y de nuestros padres · Roberto Salinas y Carmen Vega, junto con Jorge Medina y Lucía Prado, tienen el honor de invitarles a la boda de sus hijos · Valeria Salinas Vega y Diego Medina Prado · que se celebrará el sábado 12 de junio de 2027 a las 5:00 de la tarde, en la Parroquia de San Miguel. Después de la ceremonia les esperamos en la recepción en el Salón Jardín Las Palmas. · Vestimenta formal. Por favor confirmen su asistencia antes del 12 de mayo.",
+        ],
+      },
+      {
+        heading: "¿Qué texto bíblico puedo usar para una invitación de boda?",
+        paragraphs: [
+          "Los textos bíblicos más usados en invitaciones son cortos y hablan del amor y de la unión. Se ponen como frase de apertura, arriba de los nombres, con la cita al final. Con una línea basta: el versículo completo casi nadie lo lee en una invitación. Estas son las opciones seguras y breves:",
+          "Elige uno solo y déjalo respirar con espacio alrededor. Si la invitación es digital, el versículo puede ir en la primera pantalla, justo cuando se abre el sobre, y los datos completos aparecen al bajar.",
+        ],
+        quotes: [
+          "Lo que Dios ha unido, que no lo separe el hombre. (Marcos 10:9)",
+          "El amor es paciente, es bondadoso. (1 Corintios 13:4)",
+          "Donde tú vayas, iré yo; donde tú vivas, viviré yo. (Rut 1:16)",
+          "Y sobre todo, vístanse de amor, que es el vínculo perfecto. (Colosenses 3:14)",
+          "El cordón de tres dobleces no se rompe pronto. (Eclesiastés 4:12)",
+        ],
+      },
+      {
+        heading: "¿Qué poner en una invitación de boda original?",
+        paragraphs: [
+          "Una invitación original pone un dato verdadero de la pareja donde otros ponen una frase genérica. Los años juntos, la ciudad donde se conocieron o una línea que solo ustedes dirían. Lo original no es el diseño raro: es que el texto no podría ser de otra pareja. Este es un ejemplo moderno y completo, y después uno corto, pensado para leerse en el teléfono:",
+          "Si tu familia es mixta y parte de los invitados lee en inglés, la versión en inglés de estos textos está en la guía de [wedding invitation examples](https://clickandlove.app/blog/wedding-invitation-examples), con los mismos tonos. En una invitación digital bilingüe cada invitado lee en su idioma sin imprimir dos versiones.",
+        ],
+        quotes: [
+          "Después de seis años, dos mudanzas y un perro, firmamos lo que ya sabíamos. · Valeria y Diego · Nos casamos el sábado 18 de septiembre de 2027 a las 4:30 de la tarde, en el Jardín Los Olivos. Ceremonia y fiesta en el mismo lugar. · Trae zapatos cómodos, que se baila hasta tarde. Confirma tu asistencia antes del 18 de agosto, por favor.",
+          "Valeria + Diego · Sábado 18 de septiembre de 2027, 4:30 p. m. · Jardín Los Olivos · Guarden la fecha y las ganas de bailar.",
+        ],
+      },
+      {
+        heading: "¿Cómo se escriben vestimenta, regalos y pases sin sonar mal?",
+        paragraphs: [
+          "Se escriben cortos, positivos y al final de la invitación, nunca en la frase de apertura. La vestimenta se dice en dos palabras. El regalo se sugiere sin pedir monto. Los pases se dicen por familia, con el número exacto, para que nadie adivine. Estas son las frases listas para copiar:",
+          "El truco está en el tono: cada frase explica el porqué o da las gracias. Así se lee como cuidado al invitado y no como orden.",
+        ],
+        bullets: [
+          "Vestimenta formal: \"Vestimenta formal. Ellas de vestido largo, ellos de traje.\"",
+          "Vestimenta de jardín: \"Vestimenta elegante de jardín. El pasto agradece tacón ancho.\"",
+          "Colores reservados: \"El blanco es para la novia y el vino para la corte. Gracias por evitarlos.\"",
+          "Lluvia de sobres: \"Tu presencia es nuestro mejor regalo. Si deseas tener un detalle con nosotros, tendremos lluvia de sobres.\"",
+          "Mesa de regalos: \"Mesa de regalos en línea. El enlace está en la invitación digital.\"",
+          "Pases por familia: \"Hemos reservado 2 lugares para tu familia. Por favor confirma quiénes asisten.\"",
+          "Boda solo adultos: \"Celebración solo para adultos. Queremos que bailes sin preocuparte por nada.\"",
+          "Fecha límite: \"Por favor confirma antes del 18 de agosto para guardar tu lugar.\"",
+        ],
+      },
+      {
+        heading: "¿Dónde puedo encontrar invitaciones de boda digitales?",
+        paragraphs: [
+          "Las invitaciones de boda digitales se encuentran en tres tipos de servicio: plantillas que armas tú, creadores gratuitos con diseño básico y servicios completos que arman la invitación contigo. La diferencia real no es el diseño: es si incluye confirmación de invitados, panel en vivo y ayuda cuando algo sale mal.",
+          "Con una plantilla, el texto lo pegas tú y las confirmaciones te llegan sueltas por mensaje. Con un servicio completo, el invitado confirma desde el enlace, sin app y sin contraseña, y tú ves la lista en vivo con los pases de cada familia.",
+          "En Click & Love el precio es fijo y único: Express $99, Assisted $199 y VIP $279, sin costo por invitado. El Save the Date viene incluido en el plan VIP. Los textos de esta guía se pueden pegar tal cual en cualquiera de los tres planes.",
+        ],
+      },
+      {
+        heading: "¿Qué mensaje poner para enviar una invitación?",
+        paragraphs: [
+          "El mensaje para enviar la invitación va corto, con los nombres, la fecha y el enlace, y pide la confirmación en la misma línea. Nada de párrafos largos: el detalle completo ya vive dentro de la invitación. Un mensaje claro se lee, se toca y se confirma en menos de un minuto. Este es el mensaje listo para copiar:",
+          "Si el mensaje va por WhatsApp, el paso a paso completo está en la guía de [cómo mandar invitaciones por WhatsApp](https://clickandlove.app/blog/como-mandar-invitaciones-por-whatsapp), sin crear grupos molestos y con recordatorio solo para los que faltan.",
+        ],
+        quotes: [
+          "Hola, soy Valeria. Diego y yo nos casamos el sábado 18 de septiembre de 2027 y queremos que nos acompañes. Aquí está tu invitación con todos los detalles y el botón para confirmar: [enlace]. Por favor confirma antes del 18 de agosto. ¡Te esperamos!",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "¿Qué debe llevar el texto de una invitación de boda?",
+        answer:
+          "Cinco datos: quién invita, nombres de los novios, fecha y hora, lugar de la ceremonia y recepción, y cómo y hasta cuándo confirmar. Encima va una frase corta de apertura que marque el tono.",
+      },
+      {
+        question: "¿Quién invita en el texto, los padres o los novios?",
+        answer:
+          "En la boda clásica o religiosa invitan los padres y los novios van con apellidos. En la boda moderna invitan los novios con su nombre de pila. Las dos formas están bien si coinciden con el tono de la ceremonia.",
+      },
+      {
+        question: "¿Puedo poner la invitación en español y en inglés?",
+        answer:
+          "Sí. En una invitación digital bilingüe cada invitado lee en su idioma desde el mismo enlace, sin imprimir dos versiones. Los textos de esta guía se adaptan línea por línea al inglés.",
+      },
+      {
+        question: "¿Cómo digo que es boda sin niños sin ofender?",
+        answer:
+          "Con una frase corta y positiva al final: \"Celebración solo para adultos. Queremos que bailes sin preocuparte por nada.\" Y suma los pases exactos por familia para que no haya dudas.",
+      },
+      {
+        question: "¿Cuánto cuesta una invitación de boda digital con estos textos?",
+        answer:
+          "En Click & Love es un pago único: Express $99, Assisted $199 y VIP $279, sin costo por invitado. El Save the Date viene incluido en el plan VIP.",
+      },
+      {
+        question: "¿Con cuánta anticipación se manda el texto de la invitación?",
+        answer:
+          "La invitación se manda de 2 a 3 meses antes de la boda, y la confirmación se pide 3 o 4 semanas antes del evento. Si hay invitados que viajan, el Save the Date sale antes, de 6 a 8 meses.",
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
