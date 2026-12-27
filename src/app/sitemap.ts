@@ -14,20 +14,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: {
         languages: {
           en: `${baseUrl}/`,
-          es: `${baseUrl}/es/`,
+          es: `${baseUrl}/es`,
           "x-default": `${baseUrl}/`,
         },
       },
     },
     {
-      url: `${baseUrl}/es/`,
+      url: `${baseUrl}/es`,
       lastModified,
       changeFrequency: "daily",
       priority: 1.0,
       alternates: {
         languages: {
           en: `${baseUrl}/`,
-          es: `${baseUrl}/es/`,
+          es: `${baseUrl}/es`,
           "x-default": `${baseUrl}/`,
         },
       },
@@ -153,6 +153,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/es/invitaciones-por-texto`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${baseUrl}/whatsapp-invitations`,
+          es: `${baseUrl}/es/invitaciones-por-texto`,
+          "x-default": `${baseUrl}/whatsapp-invitations`,
+        },
+      },
+    },
+    {
       url: `${baseUrl}/rsvp-tracking`,
       lastModified,
       changeFrequency: "weekly",
@@ -163,6 +176,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${baseUrl}/whatsapp-invitations`,
+          es: `${baseUrl}/es/invitaciones-por-texto`,
+          "x-default": `${baseUrl}/whatsapp-invitations`,
+        },
+      },
     },
     {
       url: `${baseUrl}/save-the-date`,

@@ -9,10 +9,10 @@ export const metadata: Metadata = {
     "Invitaciones digitales personalizadas en Los Ángeles para bodas, quinceañeras y galas: sobres 3D, música y RSVP por SMS en tiempo real.",
   metadataBase: new URL("https://clickandlove.app"),
   alternates: {
-    canonical: "https://clickandlove.app/es/",
+    canonical: "https://clickandlove.app/es",
     languages: {
       en: "https://clickandlove.app/",
-      es: "https://clickandlove.app/es/",
+      es: "https://clickandlove.app/es",
       "x-default": "https://clickandlove.app/",
     },
   },
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: "Invitaciones Digitales con RSVP por SMS | Click & Love",
     description:
       "Invitaciones digitales personalizadas en Los Ángeles para bodas, quinceañeras y galas: sobres 3D, música y RSVP por SMS en tiempo real.",
-    url: "https://clickandlove.app/es/",
+    url: "https://clickandlove.app/es",
     siteName: "Click & Love",
     locale: "es_US",
     type: "website",
@@ -51,7 +51,7 @@ export default function SpanishHomePage() {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: "Click & Love Invitaciones Digitales",
-    url: "https://clickandlove.app/es/",
+    url: "https://clickandlove.app/es",
     logo: "https://clickandlove.app/logo.png",
     image: "https://clickandlove.app/assets/og-banner.png",
     description:

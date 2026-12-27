@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     canonical: "https://clickandlove.app/",
     languages: {
       en: "https://clickandlove.app/",
-      es: "https://clickandlove.app/es/",
+      es: "https://clickandlove.app/es",
       "x-default": "https://clickandlove.app/",
     },
   },
