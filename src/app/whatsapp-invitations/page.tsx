@@ -8,6 +8,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://clickandlove.app"),
   alternates: {
     canonical: "https://clickandlove.app/whatsapp-invitations",
+    languages: {
+      en: "https://clickandlove.app/whatsapp-invitations",
+      es: "https://clickandlove.app/es/invitaciones-por-texto",
+      "x-default": "https://clickandlove.app/whatsapp-invitations",
+    },
   },
   openGraph: {
     title: "WhatsApp Invitation Links with 3D Unboxing & Live RSVP | Click & Love",

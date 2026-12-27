@@ -219,10 +219,10 @@ export default function SiteFooter({ lang = "en" }: SiteFooterProps) {
               </li>
               <li>
                 <Link
-                  href="/whatsapp-invitations"
+                  href={isEs ? "/es/invitaciones-por-texto" : "/whatsapp-invitations"}
                   className="hover:text-white transition-colors"
                 >
-                  {isEs ? "Enlaces Ricos de WhatsApp" : "Rich WhatsApp Invitations"}
+                  {isEs ? "Invitaciones por WhatsApp" : "Rich WhatsApp Invitations"}
                 </Link>
               </li>
               <li>

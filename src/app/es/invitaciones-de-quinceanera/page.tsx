@@ -20,7 +20,7 @@ export const metadata: Metadata = {
       "Sobres interactivos en 3D con música personalizada, confirmaciones instantáneas por SMS y control estricto de pases para familias en Los Ángeles.",
     url: "https://clickandlove.app/es/invitaciones-de-quinceanera",
     siteName: "Click & Love",
-    locale: "es_MX",
+    locale: "es_US",
     type: "website",
     images: [
       {

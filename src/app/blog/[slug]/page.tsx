@@ -27,7 +27,7 @@ export async function generateMetadata({
       description: post.description,
       url: `https://clickandlove.app/blog/${post.slug}`,
       siteName: "Click & Love",
-      locale: post.lang === "es" ? "es_ES" : "en_US",
+      locale: post.lang === "es" ? "es_US" : "en_US",
       type: "article",
     },
   };

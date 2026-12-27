@@ -20,7 +20,7 @@ export const metadata: Metadata = {
       "Envía un Save the Date digital en minutos: sobre, cuenta regresiva, guardar en calendario y Confirmación Anticipada. Solo $49, o gratis en VIP.",
     url: "https://clickandlove.app/es/save-the-date",
     siteName: "Click & Love",
-    locale: "es_ES",
+    locale: "es_US",
     type: "website",
     images: [
       {

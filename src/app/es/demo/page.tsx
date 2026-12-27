@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkles, ArrowRight, ExternalLink, MessageSquare } from "lucide-react";
 import TrackLink from "@/components/analytics/TrackLink";
@@ -7,9 +8,18 @@ import { INITIAL_MASTER_TEMPLATES } from "@/lib/templates-data";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Catálogo de Colecciones Interactivas | Click & Love",
   description: "Explora nuestras 8+ colecciones interactivas con sobre virtual 3D, música y confirmación RSVP.",
+  metadataBase: new URL("https://clickandlove.app"),
+  alternates: {
+    canonical: "https://clickandlove.app/es/demo",
+    languages: {
+      en: "https://clickandlove.app/demo",
+      es: "https://clickandlove.app/es/demo",
+      "x-default": "https://clickandlove.app/demo",
+    },
+  },
 };
 
 const DEMO_CARDS = [

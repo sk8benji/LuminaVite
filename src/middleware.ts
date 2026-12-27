@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth";
+import { BLOG_POSTS } from "@/lib/blog-posts";
 
 // Idioma del <html lang> por ruta (SEO home, nov 2026): /es/* -> "es",
 // todo lo demás -> "en". El root layout lee este header vía headers().
@@ -9,9 +10,25 @@ import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth";
 // También se pasa x-pathname para que el layout decida si la ruta lleva el
 // header/footer compartidos (allowlist de marketing) o va pelada (app,
 // invitaciones, demos, admin).
+//
+// Los posts del blog en español viven bajo /blog/* (fuera de /es/*), así
+// que su locale se resuelve por slug contra post.lang de blog-posts.ts
+// (fuente única: un post ES nuevo queda cubierto sin tocar el middleware).
+const ES_BLOG_SLUGS = new Set(
+  BLOG_POSTS.filter((post) => post.lang === "es").map((post) => post.slug)
+);
+
 function nextWithLocale(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const locale = pathname === "/es" || pathname.startsWith("/es/") ? "es" : "en";
+  const blogSlug = pathname.startsWith("/blog/")
+    ? pathname.slice("/blog/".length)
+    : null;
+  const locale =
+    pathname === "/es" ||
+    pathname.startsWith("/es/") ||
+    (blogSlug !== null && ES_BLOG_SLUGS.has(blogSlug))
+      ? "es"
+      : "en";
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-locale", locale);
   requestHeaders.set("x-pathname", pathname);
